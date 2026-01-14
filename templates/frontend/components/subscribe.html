@@ -1,0 +1,79 @@
+{% extends "frontend/base.html" %}
+{% load custom_filters %}
+{% load static %} 
+{% block content %}
+
+<!-- pricing plan section start -->
+<section class="pricing-section slick-between slick-shadow pricing-inner">
+    <div class="container">
+        <div class="row">
+            <div class="col">
+                <div class="title-2">
+                    <h2>Subscription Plans</h2>
+                    {% if current_subscription %}
+                        <p>Your current subscription package: <strong>{{ current_subscription.subscription_package }}</strong></p>
+                    {% else %}
+                    <p>You do not have a subscription yet.</p>
+                    {% endif %}
+                    <h3>NOTE: ALL PAYMENTS ARE ONLY MADE TO MIRAKO INVESTMENTS LIMITED THROUGH PESAPAL OR PAYPAL ONLY</h3>
+                </div>
+                <div>
+                    {% for package in packages %}
+                        <br/>
+                        <br/>
+                        <div class="pricing-option">
+                            <!-- Wrap each package in its own form so that selecting a package submits its ID -->
+                            <form method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="package_id" value="{{ package.id }}">
+                                <div class="pricing-box">
+                                    <div class="pricing-details">
+                                        {% if current_subscription and package.id == current_subscription.subscription_package.id %}
+                                            <i data-feather="check-square">Selected</i>
+                                        {% endif %}
+                                        <h3>
+                                            {{ package.name|capfirst }} Subscription Package
+                                            {% if package.name == 'standard' %}
+                                                (Recommended)
+                                            {% endif %}
+                                            .
+                                        </h3>
+                                        
+                                    </div>
+                                    <ul>
+                                        {% for feature in package.features|split:"," %}
+                                            <li>{{ feature }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                    <div class="price">
+                                        {% if package.price == 0 %}
+                                            <button type="button" class="label label-light label-flat color-2" disabled style="opacity: 0.5; cursor: not-allowed;">
+                                                Selected
+                                            </button>
+                                        {% else %}
+                                            <button type="submit" class="label label-light label-flat color-2">
+                                                Select Package.
+                                            </button>
+                                        {% endif %}
+                                        <h4>
+                                            {% if package.price == 0 %}
+                                                FREE
+                                            {% else %}
+                                                KES {{ package.price|compact_number }}
+                                            {% endif %}
+                                        </h4>
+                                        <span class="light-text">Per</span>
+                                        <span class="label label-light label-flat color-2">Month</span>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</section>
+<!-- pricing plan section end -->
+{% endblock  %}

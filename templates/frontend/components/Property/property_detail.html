@@ -1,0 +1,1681 @@
+{% extends "frontend/base.html" %}
+{% load static custom_filters session_tags %}
+
+{% block title %}{{ property.property_name }} | Mirako Homes{% endblock title %}
+{% block description %}{{property.property_brief_description|truncatewords:20}}{% endblock description %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+
+<!-- home section start -->
+<section class="home_section p-0">
+    
+</section>
+<!-- home section end -->
+
+<!-- single property header start -->
+<section class="without-top property-main small-section">
+    <div class="single-property-section">
+        <div class="container">
+            <div class="single-title">
+                <div class="left-single">
+                    <div class="d-flex">
+                        <h2 class="mb-0">{{ property.property_name }}</h2>
+                        <span>
+                            <span class="label label-shadow ms-2">{{ property.get_property_status_display }}</span>
+                        </span>
+                    </div>
+
+                    {% if user.is_authenticated and user_profile and user_profile.is_manager %}
+                    <p class="mt-1">(Reported By: {{property.report_count }} {{ property.report_count|pluralize:"User,Users" }})</p>
+                    {% endif %}
+                    <p class="mt-1">{{ property.location }}, {{ property.city.name }}</p>
+                    <p class="mt-1">Property ID: {{ property.id}}</p>
+
+                    <ul>
+                        <li>
+                            <div>
+                                <img src="{% static 'assets/images/svg/icon/double-bed.svg' %}" class="img-fluid" alt="" loading="lazy" decoding="async">
+                                <span>{{ property.property_beds|default:"-" }} Bedrooms</span>
+                            </div>
+                        </li>
+                        <li>
+                            <div>
+                                <img src="{% static 'assets/images/svg/icon/bathroom.svg' %}" class="img-fluid" alt="" loading="lazy" decoding="async">
+                                <span>{{ property.property_baths|default:"-" }} Bathrooms</span>
+                            </div>
+                        </li>
+                        <li>
+                            <div>
+                                <img src="{% static 'assets/images/svg/icon/bathroom.svg' %}" class="img-fluid" alt="" loading="lazy" decoding="async">
+                                <span>{{ property.bedrooms_ensuite|default:"-" }} Bathrooms En Suite</span>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <div>
+                                <img src="{% static 'assets/images/svg/icon/double-bed.svg' %}" class="img-fluid ruler-tool" alt="" loading="lazy" decoding="async">
+                                <span>{{ property.property_rooms|default:"-" }} Property Rooms</span>
+                            </div>
+                        </li>
+                        
+                    </ul>
+                    <ul>
+                        <div class="d-inline-block">
+                        {% if can_view_details %}
+                            {% if property.landlord_type and property.landlord_agent_name and property.landlord_agent_phone %}
+                                <li>
+                                    <a class="btn btn-gradient btn-pill color-2 ms-md-2 ms-1 effect-round">
+                                        <i class="far fa-user"></i>
+                                        {{ property.get_landlord_type_display }} Name: {{ property.landlord_agent_name }}
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#"
+                                        class="showPhone btn btn-gradient btn-pill color-2 ms-md-2 ms-1 effect-round"
+                                        data-phone="{{ property.landlord_agent_phone }}">
+                                        <i class="fas fa-phone"></i>
+                                        Call {{ property.get_landlord_type_display }} {{ property.landlord_agent_name }}
+                                    </a>
+                                </li>
+                            {% elif property.landlord_type and property.landlord_agent_name %}
+                                <li>
+                                    <a href="#"
+                                        class="showPhone btn btn-gradient btn-pill color-2 ms-md-2 ms-1 effect-round"
+                                        data-phone="{{ property.landlord_agent_phone }}">
+                                        <i class="fas fa-phone"></i>
+                                        Call {{ property.get_landlord_type_display }} {{ property.landlord_agent_name }}
+                                    </a>
+                                </li>
+                            {% else %}
+                            <li>
+                                <a href="#"
+                                    class="showPhone btn btn-gradient btn-pill color-2 ms-md-2 ms-1 effect-round">
+                                    <i class="fas fa-info-circle"></i>
+                                    No data available
+                                </a>
+                            </li>
+                            {% endif %}
+                            
+                        {% else %}
+                            {# Show appropriate CTA when details are locked #}
+                            <li>
+                                {% if not user_profile %}
+                                    <a href="{% url 'auth_signin' %}" class="btn btn-gradient btn-pill color-2 ms-md-2 ms-1 effect-round">
+                                        <i class="fas fa-lock"></i> Login to view contact details
+                                    </a>
+                                {% elif user_profile.is_property_owner %}
+                                    <a href="{% url 'change_subscription' %}" class="btn btn-gradient btn-pill color-2 ms-md-2 ms-1 effect-round">
+                                        <i class="fas fa-lock"></i> Upgrade to Premium to view details
+                                    </a>
+                                {% elif user_profile.is_property_seeker or user_profile.is_writer %}
+                                    <a href="javascript:void(0)"
+                                        class="btn btn-gradient btn-pill color-2 ms-md-2 ms-1 effect-round"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#payForPropertyAccessModal">
+                                        <i class="fas fa-lock"></i>
+                                        {% if has_existing_payment %}
+                                            Complete Payment to View Details
+                                        {% else %}
+                                            Pay KES 300 to access pin location and Landlord/Agent Contacts
+                                        {% endif %}
+                                    </a>
+                                {% endif %}
+                            </li>
+                        {% endif %}
+                        </div>
+                    </ul>
+                    <div class="share-buttons">
+                        <div class="d-inline-block">
+                            <a href="javascript:void(0)" class="btn btn-gradient btn-pill color-2" onclick="toggleShare()">
+                                <i class="far fa-share-square"></i> Share
+                            </a>
+                            
+                            <div class="share-hover" id="share-container" style="display: none;">
+                                <ul>
+                                    <li>
+                                        <a href="#" class="icon-facebook" id="share-facebook" target="_blank">
+                                            <i data-feather="facebook"></i>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="#" class="icon-twitter" id="share-twitter" target="_blank">
+                                            <i data-feather="twitter"></i>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="#" class="icon-whatsapp" id="share-whatsapp" target="_blank">
+                                            <i data-feather="message-circle"></i>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="javascript:void(0)" class="icon-link" onclick="copyLink()">
+                                            <i data-feather="link"></i>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <a href="{% url 'save_property' property.id %}" 
+                            class="btn btn-dashed btn-pill color-2 ms-md-2 ms-1 save-btn effect-round like save-property 
+                                    {% if user.is_authenticated and property in user.userprofile.saved_properties.all %}
+                                        added
+                                    {% elif property.id|stringformat:"s" in request.session.saved_properties %}
+                                        added
+                                    {% endif %}"
+                                    data-property-id="{{ property.id }}" 
+                                    data-bs-toggle="tooltip" 
+                                    data-bs-placement="left" 
+                                    title="{% if user.is_authenticated and property in user.userprofile.saved_properties.all %}
+                                        Remove from Likes/saved
+                                    {% elif property.id|stringformat:"s" in request.session.saved_properties %}
+                                        Remove from Likes/saved
+                                    {% else %}
+                                        Save to Favorites
+                                    {% endif %}">
+                                    <i data-feather="heart" 
+                                        {% if user.is_authenticated and property in user.userprofile.saved_properties.all or property.id|stringformat:"s" in request.session.saved_properties %}
+                                        style="color: green; fill: green; stroke: green;"
+                                        {% else %}
+                                        style=""
+                                        {% endif %}>
+                                    </i>
+                                    <span class="save-text">
+                                        {% if user.is_authenticated and property in user.userprofile.saved_properties.all %}
+                                            Saved
+                                        {% elif property.id|stringformat:"s" in request.session.saved_properties %}
+                                            Saved
+                                        {% else %}
+                                            Save
+                                        {% endif %}
+                                    </span>
+                        </a>
+                        {% if can_view_details %}
+                            {# User has access - show map pin #}
+                            {% if property.latitude and property.longitude %}
+                                <div class="d-inline-block">
+                                    <a href="javascript:void(0)" class="btn btn-gradient btn-pill color-2" onclick="toggleMapShare()">
+                                        <i class="fas fa-map-marker-alt"></i> Map Pin
+                                    </a>
+                                    
+                                    <div class="share-hover" id="map-share-container" style="display: none;">
+                                        <ul>
+                                            <li>
+                                                <a href="https://www.google.com/maps?q={{ property.latitude }},{{ property.longitude }}" 
+                                                class="icon-map" 
+                                                target="_blank"
+                                                title="Open in Google Maps">
+                                                    <i data-feather="map"></i>
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="https://www.google.com/maps/dir/?api=1&destination={{ property.latitude }},{{ property.longitude }}" 
+                                                class="icon-navigation" 
+                                                target="_blank"
+                                                title="Get Directions">
+                                                    <i data-feather="navigation"></i>
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="https://www.uber.com/go/?destination={{ property.latitude }},{{ property.longitude }}" 
+                                                class="icon-uber" 
+                                                target="_blank"
+                                                title="Open in Uber">
+                                                    <i data-feather="truck"></i>
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="https://wa.me/?text=Check%20out%20this%20property%20location:%20https://www.google.com/maps?q={{ property.latitude }},{{ property.longitude }}" 
+                                                class="icon-whatsapp" 
+                                                target="_blank"
+                                                title="Share via WhatsApp">
+                                                    <i data-feather="message-circle"></i>
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="javascript:void(0)" 
+                                                class="icon-link" 
+                                                onclick="copyCoordinates({{ property.latitude }}, {{ property.longitude }})"
+                                                title="Copy Coordinates">
+                                                    <i data-feather="copy"></i>
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        {% else %}
+                            {# User doesn't have access - show appropriate CTA #}
+                            <div class="d-inline-block">
+                                {% if not user_profile %}
+                                    <a href="{% url 'auth_signin' %}" class="btn btn-gradient btn-pill color-2">
+                                        Login to View pin Location
+                                    </a>
+                                {% elif user_profile.is_property_owner %}
+                                    <a href="{% url 'change_subscription' %}" class="btn btn-gradient btn-pill color-2">
+                                         Subscribe to Premium
+                                    </a>
+                                {% elif user_profile.is_property_seeker or user_profile.is_writer %}
+                                {% if has_existing_payment %}
+                                    <a href="javascript:void(0)"
+                                        class="btn btn-gradient btn-pill color-2"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#payForPropertyAccessModal">
+                                        
+                                            Complete Payment
+                                        
+                                        </a>
+                                        {% endif %}
+                                {% elif user_profile.is_manager %}
+                                    {# Managers should have can_view_details=True, but fallback just in case #}
+                                    <a href="#" class="btn btn-gradient btn-pill color-2">
+                                        <i class="fas fa-map-marker-alt"></i> Access Granted
+                                    </a>
+                                {% else %}
+                                    {# Unknown user type #}
+                                    <a href="{% url 'auth_signin' %}" class="btn btn-gradient btn-pill color-2">
+                                        <i class="fas fa-lock"></i> Login to View Details
+                                    </a>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                </div>
+                <div class="right-single">
+                    
+                    <h2 class="price">{{ property.property_currency|upper }} {{ property.property_price|compact_number }}<span> /{{ property.property_rate|upper }}</span></h2>
+                    <div class="feature-label">
+                        {% for amenity in property.property_amenities.all|slice:":4" %}
+                            <span class="btn btn-dashed color-2 btn-pill">{{ amenity.name }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- single property header end -->
+
+<!-- single property start -->
+<section class="single-property mt-0 pt-0">
+    <div class="container">
+        <div class="row ratio_55">
+            <div class="col-xl-9 col-lg-8">
+                <div class="description-section tab-description">
+                    <div class="description-details">
+                        {# Image Gallery Section #}
+                        <div class="image_section row zoom-gallery-multiple gx-3">
+                            {% with galleries=property.property_gallery.all %}
+                                {% if galleries %}
+
+                                    {% if galleries.count > 0 %}
+                                        <div class="col-sm-8">
+                                            <a href="{{ galleries.0.image.url }}">
+                                                <img src="{{ galleries.0.image.url }}" class="img-fluid bg-img" alt="Gallery Image 1" loading="lazy" decoding="async">
+                                            </a>
+                                        </div>
+                                        {% if galleries.count > 1 %}
+                                            <div class="col-sm-4">
+                                                <div class="row">
+                                                    <div class="col-lg-12">
+                                                        <div class="img-property">
+                                                            <a href="{{ galleries.1.image.url }}">
+                                                                <img src="{{ galleries.1.image.url }}" class="img-fluid bg-img" alt="Gallery Image 2" loading="lazy" decoding="async">
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                    {% if galleries.count > 2 %}
+                                                        <div class="col-lg-12">
+                                                            <div class="img-property">
+                                                                <a href="{{ galleries.2.image.url }}">
+                                                                    <img src="{{ galleries.2.image.url }}" class="img-fluid bg-img" alt="Gallery Image 3" loading="lazy" decoding="async">
+                                                                </a>
+                                                            </div>
+                                                        </div>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        {% endif %}
+                                    {% else %}
+                                        <p>No gallery images available. </p>
+                                    {% endif %}
+                                {% else %}
+                                    <p>No gallery images available.</p>
+                                {% endif %}
+                            {% endwith %}
+                        </div>
+                        
+                        <div class="desc-box">
+                            <ul class="nav nav-tabs line-tab" id="top-tab" role="tablist">
+                                {% if property.property_video_gallery.exists or property.youtube_url %}
+                                <li class="nav-item"><a data-bs-toggle="tab" class="nav-link active" href="#video">(click 👉) Property Video</a>
+                                </li>
+                                {% endif %}
+                                <li class="nav-item"><a data-bs-toggle="tab" class="nav-link btn btn-gradient"
+                                        href="#about">(click 👉) about {{ property.property_name|truncatewords:5 }}</a></li>
+                                <li class="nav-item"><a data-bs-toggle="tab" class="nav-link btn btn-gradient"
+                                        href="#feature">(click 👉) Property features</a></li>
+                                
+                                
+                            </ul>
+                            <div class="tab-content" id="top-tabContent">
+                                <div class="tab-pane fade show page-section" id="about">
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6 col-xl-4">
+                                            <ul class="property-list-details">
+                                                <li><span>Uploaded On :- {{ property.created_at|date:"F, Y" }}</span></li>
+                                                <li><span>Property Status :- {{ property.get_property_status_display }}</span></li>
+                                                <li><span>Property Type :- {{ property.get_property_type_display }}</span></li>
+                                                <li><span>Price :- {{ property.property_currency|upper }} {{ property.property_price|compact_number }}</span></li>
+                                                <li><span>County :- {{ property.city.name }}</span></li>
+                                                <li><span>Location :- {{ property.city.name }}</span></li>
+                                                
+                                                <li><span>Pets :- {{ property.pets_allowed|yesno:"Yes,No" }}</span></li>
+                                                
+                                                <li>
+                                                    <span>Water Charge / Unit :- 
+                                                    {% if property.water_charges_per_unit is not None %}
+                                                        {{ property.property_currency|upper }} {{ property.water_charges_per_unit }}
+                                                    {% else %}-{% endif %}
+                                                    </span>
+                                                </li>
+                                                
+
+                                            </ul>
+                                        </div>
+                                        <div class="col-md-6 col-xl-4">
+                                            <ul class="property-list-details">
+                                                
+                                                {% if property.property_area_sqft %}
+                                                <li><span>Property Size :- {{ property.property_area_sqft }} sq / ft</span></li>
+                                                {% endif %}
+                                                {% if property.master_bedroom_bed_size %}
+                                                <li><span>Bed Size for Main/Master Bedroom :- {{ property.master_bedroom_bed_size }}</span></li>
+                                                {% endif %}
+                                                <li>
+                                                    <span>Dst. From Tarmac to house:- 
+                                                    {% if property.distance_from_tarmac is not None %}
+                                                        {{ property.distance_from_tarmac }} m
+                                                    {% else %}-{% endif %}
+                                                    </span>
+                                                </li>
+                                                <li>
+                                                    <span>Dst. From Matatu Stage :- 
+                                                    {% if property.distance_from_matatu_stage is not None %}
+                                                        {{ property.distance_from_matatu_stage }} m
+                                                    {% else %}-{% endif %}
+                                                    </span>
+                                                </li>
+                                                <li>
+                                                    <span>Avg. Minutes Walking from Stage:- 
+                                                    {{ property.average_minutes_walking|default_if_none:"-" }}
+                                                    </span>
+                                                </li>
+                                                <li><span>Watchman :- {{ property.get_gate_watchman_display|default:"-" }}</span></li>
+                                                <li><span>No. of Floors :- {{ property.number_of_floors|default_if_none:"-" }}</span></li>
+                                                <li><span>Gated Community :- {{ property.is_gated|yesno:"Yes,No" }}</span></li>
+
+                                                <li>
+                                                    <span>Bodaboda Charge From Main Stage :- 
+                                                    {% if property.bodaboda_charge is not None %}
+                                                        {{ property.property_currency|upper }} {{ property.bodaboda_charge }}
+                                                    {% else %}-{% endif %}
+                                                    </span>
+                                                </li>
+
+                                            </ul>
+                                        </div>
+                                        <div class="col-md-6 col-xl-4">
+                                            <ul class="property-list-details">
+                                                <li><span>Property Rooms :- {{ property.property_rooms|default:"-" }}</span></li>
+                                                <li><span>Balcony :- {{ property.property_balcony|default:"-" }}</span></li>
+                                                <li><span>Bedrooms :- {{ property.property_beds|default:"-" }}</span></li>
+                                                <li><span>Bathrooms :- {{ property.property_baths|default:"-" }}</span></li>
+                                                <li><span>Bathrooms En Suite :- {{ property.bedrooms_ensuite|default:"-" }}</span></li>
+                                                
+                                                <li><span>Wi-Fi Providers :- {{ property.wifi_providers|default:"-" }}</span></li>
+                                            
+                                                <li><span>Water Source :- {{ property.get_water_source_display|default:"-" }}</span></li>
+                                                <li><span>Parking :- {{ property.get_parking_type_display|default:"-" }}</span></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    
+                                    <h4 class="mt-4">Property Detail</h4>
+                                        <p class="font-roboto">{{ property.property_detailed_description|safe }}</p>
+                                            {% if user_profile %}
+                                                {% if can_view_details %}
+                                                    <h4 class="content-title">Map</h4>
+                                                    {% if property.latitude and property.longitude %}
+                                                        <div id="property-map" style="height: 450px; width: 100%; border-radius: 8px;"></div>
+                                                    {% else %}
+                                                    <div class="alert alert-info">
+                                                        <i class="fas fa-info-circle"></i> Map location not available for this property.
+                                                    </div>
+                                                    {% endif %}
+                                                {% endif %}
+                                            {% endif %}
+                                    
+                                </div>
+                                <div class="tab-pane fade page-section" id="feature">
+                                    <h4 class="content-title">features</h4>
+                                    <div class="single-feature row">
+                                        <div class="col-12">
+                                            <ul class="list-unstyled d-flex flex-wrap">
+                                                {% for amenity in property.property_amenities.all %}
+                                                <li class="me-3 mb-2">
+                                                    {% if amenity.name == "Wi-Fi" %}
+                                                    <i class="fas fa-wifi"></i>
+                                                    {% elif amenity.name == "Elevator Lift" %}
+                                                    <i class="fas fa-hands"></i>
+                                                    {% elif amenity.name == "Power Backup" %}
+                                                    <i class="fas fa-power-off"></i>
+                                                    {% elif amenity.name == "Laundry Service" %}
+                                                    <i class="fas fa-monument"></i>
+                                                    {% elif amenity.name == "Security Guard" %}
+                                                    <i class="fas fa-user-shield"></i>
+                                                    {% elif amenity.name == "CCTV" %}
+                                                    <i class="fas fa-video"></i>
+                                                    {% elif amenity.name == "Emergency Exit" %}
+                                                    <i class="fas fa-door-open"></i>
+                                                    {% elif amenity.name == "Doctor On Call" %}
+                                                    <i class="fas fa-first-aid"></i>
+                                                    {% elif amenity.name == "Hot Shower" %}
+                                                    <i class="fas fa-shower"></i>
+                                                    {% elif amenity.name|lower == "Parking in the area" %}
+                                                    <i class="fas fa-car"></i>
+                                                    {% elif amenity.name == "Air Conditioning" %}
+                                                    <i class="fas fa-fan"></i>
+                                                    {% else %}
+                                                    <i class="fas fa-check"></i>
+                                                    {% endif %}
+                                                    {{ amenity.name }}
+                                                </li>
+                                                {% empty %}
+                                                <li>No amenities available.</li>
+                                                {% endfor %}
+                                            </ul>
+                                        </div>
+                                      </div>
+                                </div>
+                                
+                                {% if property.property_video_gallery.exists or property.youtube_url %}
+                                    <div class="tab-pane fade show active video page-section ratio_40" id="video">
+                                        <h4 class="content-title">Video</h4>
+                                            <div class="video-thumbnails" style="display:flex;flex-wrap:wrap;gap:15px;justify-content:center;margin-top:20px;">
+                                                
+                                                {# Local video files #}
+                                                {% for video in property.property_video_gallery.all %}
+                                                <div class="video-thumbnail" style="flex:0 0 auto; position:relative;">
+                                                    <a href="#"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#videomodal"
+                                                    data-video-src="{{ video.video.url }}"
+                                                    data-video-type="file">
+                                                        {% if property.property_image_cover %}
+                                                            <img src="{{ property.property_image_cover.url }}" alt="Video Thumbnail"
+                                                                style="width:200px;height:150px;object-fit:cover;border:1px solid #ddd;border-radius:5px;"
+                                                                loading="lazy" decoding="async">
+                                                        {% else %}
+                                                            <video src="{{ video.video.url }}"
+                                                                style="width:200px;height:150px;object-fit:cover;border:1px solid #ddd;border-radius:5px;"
+                                                                muted preload="metadata"></video>
+                                                        {% endif %}
+                                                        <div class="icon-video" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);">
+                                                            <i class="fas fa-play" style="font-size:40px;color:#fff;"></i>
+                                                        </div>
+                                                    </a>
+                                                </div>
+                                                {% endfor %}
+
+                                                {# YouTube link (single) #}
+                                                {% if property.youtube_url %}
+                                                {% with youtube_id=property.youtube_url|extract_youtube_id %}
+                                                <div class="video-thumbnail" style="flex:0 0 auto; position:relative;">
+                                                    <a href="#"
+                                                    class="video-trigger"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#videomodal"
+                                                    data-video-src="{{ property.youtube_url }}"
+                                                    data-video-type="youtube"
+                                                    data-debug-id="{{ youtube_id }}">
+                                                        {% if youtube_id %}
+                                                        <img src="https://img.youtube.com/vi/{{ youtube_id }}/hqdefault.jpg"
+                                                            alt="YouTube Thumbnail"
+                                                            style="width:200px;height:150px;object-fit:cover;border:1px solid #ddd;border-radius:5px;"
+                                                            loading="lazy" decoding="async">
+                                                        <div class="icon-video" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);">
+                                                            <i class="fab fa-youtube" style="font-size:40px;color:#fff;"></i>
+                                                        </div>
+                                                        {% else %}
+                                                        <div style="width:200px;height:150px;background:#f0f0f0;display:flex;align-items:center;justify-content:center;border:1px solid #ddd;border-radius:5px;">
+                                                            <span style="color:#666;">Invalid YouTube URL</span>
+                                                        </div>
+                                                        {% endif %}
+                                                    </a>
+                                                </div>
+                                                {% endwith %}
+                                                {% endif %}
+                                                
+
+                                            </div>
+                                        </div>
+                                    {% endif %}
+
+                                
+                                
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
+                <div class="property-section p-t-40">
+                    <div class="title-3 text-start inner-title">
+                        <h2>Related Properties</h2>
+                    </div>
+                    <div class="row ratio_65">
+                        <div class="col-12 property-grid-2">
+                            <div class="property-2 row column-sm zoom-gallery property-label property-grid">
+                                {% for similar in similar_properties %}
+                                <div class="col-md-6">
+                                    <div class="property-box">
+                                        <div class="property-image">
+                                            <div class="property-slider">
+                                                {% if similar.property_gallery.exists %}
+                                                        {% for gallery in similar.property_gallery.all %}
+                                                        <a href="{% url 'property_detail' similar.slug %}">
+                                                            <img src="{{ gallery.image.url }}" class="bg-img" alt="{{ similar.property_name }}" loading="lazy" decoding="async">
+                                                        </a>
+                                                        {% endfor %}
+                                                    {% elif similar.property_image_cover %}
+                                                        <a href="{% url 'property_detail' similar.slug %}">
+                                                            <img src="{{ similar.property_image_cover.url }}" class="bg-img" alt="{{ similar.property_name }}" loading="lazy" decoding="async">
+                                                        </a>
+                                                    {% else %}
+                                                        <a href="{% url 'property_detail' similar.slug %}">
+                                                            <img src="{% static 'assets/images/property/property-1.jpg' %}" class="bg-img" alt="{{ similar.property_name }}" loading="lazy" decoding="async">
+                                                        </a>
+                                                    {% endif %}
+                                            </div>
+                                            <div class="labels-left">
+                                                <div>
+                                                    <span class="label label-shadow">{{ similar.get_property_status_display }}</span>
+                                                </div>
+                                            </div>
+                                            <div class="seen-data">
+                                                <i data-feather="camera"></i>
+                                                <span>{{ similar.property_gallery.count }}</span>
+                                            </div>                 
+                                            <div class="overlay-property-box">
+                                                <a href="{% url 'save_property' property.id %}" 
+                                                    class="effect-round like save-property {% if user.is_authenticated and property in user.userprofile.saved_properties.all %}added{% endif %}" 
+                                                    data-property-id="{{ property.id }}" 
+                                                    data-bs-toggle="tooltip" 
+                                                    data-bs-placement="left" 
+                                                    title="{% if user.is_authenticated and property in user.userprofile.saved_properties.all %}Remove from Favorites{% else %}Save to Favorites{% endif %}">
+                                                        <i data-feather="heart"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+        
+                                        <div class="property-details">
+                                            <span class="font-roboto">{{ similar.city.name }}</span>
+                                            <a href="{% url 'property_detail' similar.slug %}">
+                                                <h3>{{ similar.property_name }}</h3>
+                                            </a>
+                                            <h6 style="color:green;">Property ID: {{ similar.id}}</h6>
+                                            <h6>{{ similar.property_currency|upper }} {{ similar.property_price|compact_number }}/ {{similar.property_rate|upper }}</h6>
+                                            <p class="font-roboto">{{similar.property_brief_description|truncatechars:30}}</p>
+                                            <ul>
+                                                <li><img src="{% static 'assets/images/svg/icon/double-bed.svg' %}" class="img-fluid" alt="Bedrooms : {{ property.property_beds|default:"0" }}" loading="lazy" decoding="async">Bedrooms : {{ property.property_beds|default:"0" }}</li>
+                                                <li><img src="{% static 'assets/images/svg/icon/bathroom.svg' %}" class="img-fluid" alt="Bathrooms : {{ property.property_baths|default:"0" }}" loading="lazy" decoding="async">Bathrooms : {{ property.property_baths|default:"0" }}</li>
+                                                <li><img src="{% static 'assets/images/svg/icon/bathroom.svg' %}" class="img-fluid" alt="Bathrooms : {{ property.property_baths|default:"0" }}" loading="lazy" decoding="async">Bathrooms En Suite: {{ property.bedrooms_ensuite|default:"0" }}</li>
+                                                <!--<li><img src="{% static 'assets/images/svg/icon/double-bed.svg' %}" class="img-fluid" alt="Property Rooms : {{ property.property_rooms|default:"0"}}" loading="lazy" decoding="async">All Rooms : {{ property.property_rooms|default:"0"}}</li>-->
+                                            </ul>
+                                            <div class="property-btn d-flex">
+                                                <span>{{ similar.created_at|date:"F j, Y" }}</span>
+                                                <button type="button"  onclick="document.location='{% url 'property_detail' similar.slug %}'" class="btn btn-dashed btn-pill color-2">Details</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-lg-4">
+                <div class="left-sidebar sticky-cls single-sidebar">
+                    <div class="filter-cards">
+                        <div class="advance-card">
+                            <h6>Contact Info</h6>
+                            <div class="category-property">
+                                <div class="agent-info">
+                                    <div class="media">
+                                        {% if property.owner.user.profile_picture %}
+                                        <img src="{{property.owner.user.profile_picture.url}}" class="img-50" alt="{{ property.owner.user.first_name}} {{ property.owner.user.last_name}}" loading="lazy" decoding="async">
+                                        {% else %}
+                                        <img src="{% static 'assets/images/profile_default.png' %}" class="img-50" alt="{{ property.owner.user.first_name}} {{ property.owner.user.last_name}}" loading="lazy" decoding="async">
+                                        {% endif %}
+                                        <div class="media-body ms-2">
+                                            <h6>{{ property.owner.user.first_name}} {{ property.owner.user.last_name}}</h6>
+                                            <h6>{{ property.owner.business_name}}</h6>
+                                            <p></p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <ul>
+                                    <li>
+                                        <i data-feather="map-pin" class="me-2"></i>{{ property.city.name}}
+                                    </li>
+                                    <br />
+                                    {% if user_profile %}
+                                        {% if can_view_details %}
+                                        {# Check if landlord/agent details exist #}
+                                            {% if property.landlord_type and property.landlord_agent_name and property.landlord_agent_phone %}
+                                                {# Show landlord/agent details #}
+                                                <a class="text-primary">Listed by {{ property.get_landlord_type_display }}</a>
+                                                <li>
+                                                    <i data-feather="user" class="me-2"></i>
+                                                    <a>
+                                                        {{ property.landlord_agent_name }}
+                                                    </a>
+                                                </li>
+                                                <li>
+                                                    <i data-feather="phone-call" class="me-2"></i>
+                                                    <a href="#" 
+                                                        class="showPhone" 
+                                                        data-phone="{{ property.landlord_agent_phone }}">
+                                                        {{ property.landlord_agent_phone }}
+                                                    </a>
+                                                </li>
+                                            {% endif %}
+                                        {% else %}
+                                            {% if not user_profile %}
+                                                <li>
+                                                    <a href="{% url 'auth_signin' %}"
+                                                    class="btn btn-gradient btn-pill color-2"
+                                                    >
+                                                        Login to View pin Location
+                                                    </a>
+                                                </li>
+                                            {% elif user_profile.is_property_owner %}
+                                                <li>
+                                                    <a href="{% url 'change_subscription' %}"
+                                                        class="btn btn-gradient btn-pill color-2"
+                                                        >
+                                                        Subscribe to Premium
+                                                    </a>
+                                                </li>
+                                            {% elif user_profile.is_property_seeker or user_profile.is_writer %}
+                                                <li>
+                                                    {% if has_existing_payment %}
+                                                    <a href="javascript:void(0)"
+                                                        class="btn btn-gradient btn-pill color-2"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#payForPropertyAccessModal"
+                                                        style="color: white;"
+                                                        >
+                                                            Complete Payment
+                                                        </a>
+                                                    {% endif %}
+                                                </li>
+                                            {% elif user_profile.is_manager %}
+                                                <li>
+                                                    <i data-feather="zap" class="me-2"></i>
+                                                    <a>
+                                                        Access Granted
+                                                    </a>
+                                                </li>
+                                                
+                                            {% else %}
+                                                <li>
+                                                    <a href="{% url 'auth_signin' %}"
+                                                    class="btn btn-gradient btn-pill color-2"
+                                                    >
+                                                        Login to View Details
+                                                    </a>
+                                                </li>
+                                                
+                                            {% endif %}
+                                            
+                                        {% endif %}
+                                        
+                                        
+                                    {% else %}
+                                        {# User is not logged in #}
+                                        <li class="text-muted">
+                                            <i data-feather="lock" class="me-2"></i>
+                                            <a href="{% url 'auth_signin' %}" class="text-primary">
+                                                Login to view contact details
+                                            </a>
+                                        </li>
+                                    {% endif %}
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="advance-card">
+                            
+                        </div>
+                        <div class="advance-card">
+                            <h6>Book Property Tour: {{ property.property_name }}</h6>
+                            <div class="category-property">
+                                <form id="report-form-login">
+                                    
+                                    <button type="button" class="btn btn-gradient color-2 btn-block btn-pill" data-bs-toggle="modal" data-bs-target="#bookPropertyModal">
+                                    Book Now!
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        {% if property.is_active %}
+                        {% if user.is_authenticated%}
+                        <div class="advance-card">
+                            {% if user_profile %}
+                                {% if user_has_reported %}
+                                    <p>You reported this Property on {{ report_date }}.</p>
+                                {% else %}
+                                    <h6>Report Property: {{ property.property_name }}</h6>
+                                    <div class="category-property">
+                                        <form method="post" action="{% url 'report_property' slug=property.slug %}">
+                                            {% csrf_token %}
+                                            <div class="form-group">
+                                            <textarea name="reason" placeholder="Message" class="form-control" rows="3" required></textarea>
+                                            </div>
+                                            <button type="submit" class="btn btn-gradient color-2 btn-block btn-pill">
+                                            Report Now!
+                                            </button>
+                                        </form>
+                                    </div>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                        {% else %}
+                        <div class="advance-card">
+                            <h6>Report Property: {{ property.property_name }}</h6>
+                            <div class="category-property">
+                                <form id="report-form-login">
+                                    
+                                    <div class="form-group">
+                                    <textarea name="reason" placeholder="Message" class="form-control" rows="3" required></textarea>
+                                    </div>
+                                    <button type="button" id="login-report-button" class="btn btn-gradient color-2 btn-block btn-pill">
+                                    Report Now!
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% endif %}
+                        
+                        {% if similar_featured_properties %}
+                        <div class="advance-card feature-card">
+                            <h6>Featured Properties</h6>
+                            <div class="feature-slider">
+                                {% for property in similar_featured_properties %}
+                                <div>
+                                    <img src="{{property.property_image_cover.url}}" class="bg-img" alt="{{property.property_name}}" loading="lazy" decoding="async">
+                                    <a href="{% url 'property_detail' property.slug %}">
+                                    <div class="bottom-feature">
+                                            <h5>{{property.property_name|truncatechars:15}}</h5>
+                                            <h6>{{property.property_currency}} {{property.property_price|compact_number}} <small>/ {{property.property_rate}}</small></h6>
+                                        </div>
+                                    </a>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            <div class="labels-left">
+                                <span class="label label-success">featured</span>
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% if similar_featured_propertiesB %}
+                        <div class="advance-card">
+                            <h6>Recently Added</h6>
+                            <div class="recent-property">
+                                <ul>
+                                    {% for property in similar_featured_propertiesB %}
+                                    <li>
+                                        <div class="media">
+                                            <img src="{{property.property_image_cover.url}}" class="img-fluid" alt="{{property.property_name|truncatechars:25}}" loading="lazy" decoding="async">
+                                            <div class="media-body">
+                                                <h5><a href="{% url 'property_detail' property.slug %}">{{property.property_name|truncatechars:25}}</a></h5>
+                                                <span>{{property.property_currency}} {{property.property_price|compact_number}}/ <span>{{property.property_rate}}</span></span>
+                                                <span style="color:green;">Property ID: {{ property.id}}</span>
+                                            </div>
+                                        </div>
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+<!-- Pay For Property Access Modal -->
+<div class="modal fade edit-profile-modal" id="payForPropertyAccessModal">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Property Access Payment</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form id="propertyAccessPaymentForm" method="POST" action="{% url 'pay_for_property_access' slug=property.slug %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="row">
+                        <!-- Property Information -->
+                        <div class="col-12 mb-4">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title mb-2">Property Details</h6>
+                                    <p class="mb-1"><strong>{{ property.property_name }}</strong></p>
+                                    <p class="mb-0 text-muted"><i class="fas fa-map-marker-alt"></i> {{ property.location }}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Payment Details -->
+                        <div class="col-12 mb-3">
+                            <div class="card border-primary">
+                                <div class="card-body">
+                                    <h6 class="card-title mb-3">Payment Summary</h6>
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>Property Access Fee:</span>
+                                        <strong>KES 300.00</strong>
+                                    </div>
+                                    <hr>
+                                    <div class="d-flex justify-content-between">
+                                        <span><strong>Total Amount:</strong></span>
+                                        <strong class="text-success">KES 300.00</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Access Benefits -->
+                        <div class="col-12 mb-3">
+                            <div class="alert alert-info">
+                                <h6 class="alert-heading"><i class="fas fa-info-circle"></i> What You Get:</h6>
+                                <ul class="mb-0 ps-3">
+                                    <li>Full property description and details</li>
+                                    <li>Exact location with map pin and coordinates</li>
+                                    <li>Property owner contact information</li>
+                                    <li>High-resolution property images</li>
+                                    <li>Permanent access to this property</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Confirmation Section -->
+                        <div class="col-12 mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="confirmPayment" name="confirm_payment" value="true" required>
+                                <label class="form-check-label" for="confirmPayment">
+                                    I understand that I will be charged <strong>KES 300</strong> for permanent access to this property's full details.
+                                </label>
+                                <div class="invalid-feedback"></div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 mb-3">
+                            <div class="alert alert-warning mb-0">
+                                <strong><i class="fas fa-exclamation-triangle"></i> Important:</strong> 
+                                All payments are processed securely through PesaPal. You will be redirected to complete your payment.
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <p class="text-center mb-0">
+                                <small class="text-muted">
+                                    <strong>NOTE: ALL PAYMENTS ARE ONLY MADE TO MIRAKO INVESTMENTS LIMITED THROUGH PESAPAL OR PAYPAL ONLY</strong>
+                                </small>
+                            </p>
+                        </div>
+                        
+                        <!-- Alert for messages -->
+                        <div class="col-12 mt-3">
+                            <div id="propertyAccessAlert" class="alert d-none" role="alert"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-dashed color-2 btn-pill" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-gradient color-2 btn-pill" id="submitPropertyAccessBtn">
+                        <span id="submitPropertyAccessBtnText"><i class="fas fa-lock"></i> Proceed to Payment</span>
+                        <span id="submitPropertyAccessBtnSpinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Property Access Payment Script -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const propertyAccessForm = document.getElementById('propertyAccessPaymentForm');
+    const submitBtn = document.getElementById('submitPropertyAccessBtn');
+    const submitBtnText = document.getElementById('submitPropertyAccessBtnText');
+    const submitBtnSpinner = document.getElementById('submitPropertyAccessBtnSpinner');
+    const propertyAccessAlert = document.getElementById('propertyAccessAlert');
+    const confirmCheckbox = document.getElementById('confirmPayment');
+    
+    // Get CSRF token
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    
+    const csrftoken = getCookie('csrftoken');
+    
+    propertyAccessForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        // Clear previous errors
+        document.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+        document.querySelectorAll('.invalid-feedback').forEach(el => el.textContent = '');
+        propertyAccessAlert.classList.add('d-none');
+        
+        // Disable submit button and show spinner
+        submitBtn.disabled = true;
+        submitBtnText.classList.add('d-none');
+        submitBtnSpinner.classList.remove('d-none');
+        
+        const formData = new FormData(propertyAccessForm);
+        const actionUrl = propertyAccessForm.getAttribute('action');
+        
+        fetch(actionUrl, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRFToken': csrftoken,
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Redirect to Pesapal payment page
+                window.location.href = data.redirect_url;
+            } else {
+                // Display errors
+                if (data.errors) {
+                    for (const [field, errors] of Object.entries(data.errors)) {
+                        if (field === 'confirm_payment') {
+                            const input = document.getElementById('confirmPayment');
+                            if (input) {
+                                input.classList.add('is-invalid');
+                                const feedback = input.parentElement.querySelector('.invalid-feedback');
+                                if (feedback) {
+                                    feedback.textContent = errors.join(', ');
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                if (data.message) {
+                    propertyAccessAlert.textContent = data.message;
+                    propertyAccessAlert.classList.remove('d-none', 'alert-success');
+                    propertyAccessAlert.classList.add('alert-danger');
+                }
+                
+                // Re-enable submit button
+                submitBtn.disabled = false;
+                submitBtnText.classList.remove('d-none');
+                submitBtnSpinner.classList.add('d-none');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            propertyAccessAlert.textContent = 'An error occurred. Please try again.';
+            propertyAccessAlert.classList.remove('d-none', 'alert-success');
+            propertyAccessAlert.classList.add('alert-danger');
+            
+            // Re-enable submit button
+            submitBtn.disabled = false;
+            submitBtnText.classList.remove('d-none');
+            submitBtnSpinner.classList.add('d-none');
+        });
+    });
+});
+</script>
+
+<!-- Book Property Tour Modal -->
+<div class="modal fade edit-profile-modal" id="bookPropertyModal">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Book Property Tour</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form id="bookingForm" method="POST" action="">
+                            {% csrf_token %}
+                <div class="modal-body">
+                    <div class="row">
+                        <!-- Personal Information -->
+                        <div class="col-md-6 mb-3">
+                            <label for="first_name" class="form-label">First Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="first_name" name="first_name" placeholder="Enter your first name" required>
+                            <div class="invalid-feedback"></div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="last_name" class="form-label">Last Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="last_name" name="last_name" placeholder="Enter your last name" required>
+                            <div class="invalid-feedback"></div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label">Email <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control" id="email" name="email" placeholder="your.email@example.com" required>
+                            <div class="invalid-feedback"></div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="phone" class="form-label">Phone Number <span class="text-danger">*</span></label>
+                            <input type="tel" class="form-control" id="phone" name="phone" placeholder="+254712345678" required>
+                            <div class="invalid-feedback"></div>
+                        </div>
+                        
+                        <!-- Property & Schedule Information -->
+                        <div class="col-12 mb-3">
+                            <label for="property_location" class="form-label">Property Location/Area of Interest. (update if needed)<span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="property_location" name="property_location" rows="3" placeholder="Any specific requirements or questions?">Property ID:{{ property.id }}// Property Name:{{ property.property_name  }} // location:{{ property.location }}</textarea>
+                            <div class="invalid-feedback"></div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="preferred_date" class="form-label">Preferred Date <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" id="preferred_date" name="preferred_date" required>
+                            <div class="invalid-feedback"></div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="preferred_time" class="form-label">Preferred Time <span class="text-danger">*</span></label>
+                            <input type="time" class="form-control" id="preferred_time" name="preferred_time" required>
+                            <div class="invalid-feedback"></div>
+                        </div>
+                        
+                        <!-- Booking Type -->
+                        <div class="col-12 mb-3">
+                            <label for="booking_type" class="form-label">Select Service <span class="text-danger">*</span></label>
+                            <select class="form-select" id="booking_type" name="booking_type" required>
+                                <option value="">Choose service...</option>
+                                <option value="search_confirm">Property Search & Confirmation - KES 1,000</option>
+                                <option value="full_tour">Property Search, Confirmation & Site Visit - KES 2,000</option>
+                            </select>
+                            <small class="text-muted">
+                                <strong>Search & Confirmation:</strong> We'll find and confirm property availability.<br>
+                                <strong>Full Tour:</strong> Includes search, confirmation, and our agent will accompany you to the property.
+                            </small>
+                            <div class="invalid-feedback"></div>
+                        </div>
+                        
+                        <!-- Additional Notes -->
+                        <div class="col-12 mb-3">
+                            <label for="additional_notes" class="form-label">Additional Notes (Optional)</label>
+                            <textarea class="form-control" id="additional_notes" name="additional_notes" rows="3" placeholder="Any specific requirements or questions?"></textarea>
+                            <div class="invalid-feedback"></div>
+                        </div>
+
+                    <h3>NOTE: ALL PAYMENTS ARE ONLY MADE TO MIRAKO INVESTMENTS LIMITED THROUGH PESAPAL OR PAYPAL ONLY</h3>
+
+                        
+                        <!-- Alert for messages -->
+                        <div class="col-12">
+                            <div id="bookingAlert" class="alert d-none" role="alert"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-dashed color-2 btn-pill" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-gradient color-2 btn-pill" id="submitBookingBtn">
+                        <span id="submitBtnText">Proceed to Payment</span>
+                        <span id="submitBtnSpinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Include CSRF Token for AJAX -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const bookingForm = document.getElementById('bookingForm');
+    const submitBtn = document.getElementById('submitBookingBtn');
+    const submitBtnText = document.getElementById('submitBtnText');
+    const submitBtnSpinner = document.getElementById('submitBtnSpinner');
+    const bookingAlert = document.getElementById('bookingAlert');
+    
+    // Set minimum date to today
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('preferred_date').setAttribute('min', today);
+    
+    // Get CSRF token
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    
+    const csrftoken = getCookie('csrftoken');
+    
+    bookingForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        // Clear previous errors
+        document.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+        document.querySelectorAll('.invalid-feedback').forEach(el => el.textContent = '');
+        bookingAlert.classList.add('d-none');
+        
+        // Disable submit button and show spinner
+        submitBtn.disabled = true;
+        submitBtnText.classList.add('d-none');
+        submitBtnSpinner.classList.remove('d-none');
+        
+        const formData = new FormData(bookingForm);
+        
+        fetch('/book-property/', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRFToken': csrftoken
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Redirect to Pesapal payment page
+                window.location.href = data.redirect_url;
+            } else {
+                // Display errors
+                if (data.errors) {
+                    for (const [field, errors] of Object.entries(data.errors)) {
+                        const input = document.getElementById(field);
+                        if (input) {
+                            input.classList.add('is-invalid');
+                            const feedback = input.nextElementSibling;
+                            if (feedback && feedback.classList.contains('invalid-feedback')) {
+                                feedback.textContent = errors.join(', ');
+                            }
+                        }
+                    }
+                }
+                
+                if (data.message) {
+                    bookingAlert.textContent = data.message;
+                    bookingAlert.classList.remove('d-none', 'alert-success');
+                    bookingAlert.classList.add('alert-danger');
+                }
+                
+                // Re-enable submit button
+                submitBtn.disabled = false;
+                submitBtnText.classList.remove('d-none');
+                submitBtnSpinner.classList.add('d-none');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            bookingAlert.textContent = 'An error occurred. Please try again.';
+            bookingAlert.classList.remove('d-none', 'alert-success');
+            bookingAlert.classList.add('alert-danger');
+            
+            // Re-enable submit button
+            submitBtn.disabled = false;
+            submitBtnText.classList.remove('d-none');
+            submitBtnSpinner.classList.add('d-none');
+        });
+    });
+});
+</script>
+<style>
+    
+    .text-danger {
+        color: #dc3545;
+    }
+
+    .is-invalid {
+        border-color: #dc3545;
+    }
+
+    .invalid-feedback {
+        display: block;
+        color: #dc3545;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+    }
+
+    .spinner-border-sm {
+        width: 1rem;
+        height: 1rem;
+        border-width: 0.15em;
+    }
+</style>
+
+<script>
+    // Toggle Map Share menu
+    function toggleMapShare() {
+        const container = document.getElementById('map-share-container');
+        if (container.style.display === 'none' || container.style.display === '') {
+            container.style.display = 'block';
+            // Re-initialize feather icons for dynamically shown content
+            if (typeof feather !== 'undefined') {
+                feather.replace();
+            }
+        } else {
+            container.style.display = 'none';
+        }
+    }
+
+    // Copy coordinates to clipboard
+    function copyCoordinates(lat, lng) {
+        const coordinates = `${lat}, ${lng}`;
+        
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(coordinates).then(function() {
+                alert('Coordinates copied: ' + coordinates);
+            }).catch(function(err) {
+                console.error('Failed to copy: ', err);
+                fallbackCopy(coordinates);
+            });
+        } else {
+            fallbackCopy(coordinates);
+        }
+    }
+
+    // Fallback copy method for older browsers
+    function fallbackCopy(text) {
+        const textArea = document.createElement('textarea');
+        textArea.value = text;
+        textArea.style.position = 'fixed';
+        textArea.style.left = '-999999px';
+        document.body.appendChild(textArea);
+        textArea.select();
+        try {
+            document.execCommand('copy');
+            alert('Coordinates copied: ' + text);
+        } catch (err) {
+            console.error('Failed to copy: ', err);
+        }
+        document.body.removeChild(textArea);
+    }
+
+    // Close map share menu when clicking outside
+    document.addEventListener('click', function(event) {
+        const mapShareContainer = document.getElementById('map-share-container');
+        const mapShareButton = event.target.closest('[onclick="toggleMapShare()"]');
+        
+        if (mapShareContainer && !mapShareContainer.contains(event.target) && !mapShareButton) {
+            mapShareContainer.style.display = 'none';
+        }
+    });
+
+    // Re-initialize feather icons after DOM is loaded
+    document.addEventListener('DOMContentLoaded', function() {
+        if (typeof feather !== 'undefined') {
+            feather.replace();
+        }
+    });
+</script>
+<!-- single property end -->
+<div class="modal fade" id="videomodal" tabindex="-1" aria-labelledby="videoModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-xl">
+    <div class="modal-content" style="background:#000;">
+      <div class="modal-header border-0">
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-0">
+        <div class="ratio ratio-16x9" id="videoContainer">
+          <!-- Content will be dynamically inserted here -->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<script>
+(function () {
+  const modalEl = document.getElementById('videomodal');
+  if (!modalEl) return;
+
+  modalEl.addEventListener('show.bs.modal', function (e) {
+    const trigger = e.relatedTarget;
+    if (!trigger) return;
+
+    const src = trigger.getAttribute('data-video-src');
+    const type = trigger.getAttribute('data-video-type') || 'file';
+
+    const iframe = modalEl.querySelector('#videoFrame');
+    const video  = modalEl.querySelector('#videoTag');
+
+    if (type === 'youtube') {
+      // Show iframe, hide <video>
+      video.pause();
+      video.removeAttribute('src');
+      video.style.display = 'none';
+
+      iframe.src = src; // already includes autoplay=1
+      iframe.style.display = '';
+    } else {
+      // Show <video>, hide iframe
+      iframe.removeAttribute('src');
+      iframe.style.display = 'none';
+
+      video.src = src;
+      video.style.display = '';
+      // optional: auto play local video after load
+      video.play().catch(() => {});
+    }
+  });
+
+  modalEl.addEventListener('hidden.bs.modal', function () {
+    const iframe = modalEl.querySelector('#videoFrame');
+    const video  = modalEl.querySelector('#videoTag');
+
+    // Stop playback & release resources
+    if (iframe) iframe.src = '';
+    if (video) {
+      try { video.pause(); } catch (_) {}
+      video.removeAttribute('src');
+      video.load();
+    }
+  });
+})();
+</script>
+<!-- Updated Video Modal -->
+<div class="modal fade video-modal" id="videomodal" tabindex="-1" aria-labelledby="videomodalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 90vw; margin: 1.75rem auto;">
+        <div class="modal-content" style="background: transparent; border: none;">
+            <div class="modal-header" style="border: none; padding: 0.5rem; position: absolute; top: -40px; right: 0;">
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" 
+                        style="color: white; font-size: 1.5rem; filter: invert(1);">X</button>
+            </div>
+            <div class="modal-body" style="padding: 0;">
+                <video id="videoPlayer" controls 
+                       style="width: 100%; height: auto; max-height: 80vh; object-fit: contain; background: black;">
+                    <source src="" type="video/mp4">
+                    Your browser does not support HTML5 video.
+                </video>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Add Leaflet JS before closing body tag or in your scripts section -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+
+<script>
+    {% if property.latitude and property.longitude %}
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize the map
+        const map = L.map('property-map').setView([{{ property.latitude }}, {{ property.longitude }}], 15);
+
+        // Add OpenStreetMap tiles
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+            maxZoom: 19
+        }).addTo(map);
+
+        // Custom marker icon (optional - using default if not customized)
+        const customIcon = L.icon({
+            iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png',
+            iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-2x.png',
+            shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
+            iconSize: [25, 41],
+            iconAnchor: [12, 41],
+            popupAnchor: [1, -34],
+            shadowSize: [41, 41]
+        });
+
+        // Add marker for the property
+        const marker = L.marker([{{ property.latitude }}, {{ property.longitude }}], {
+            icon: customIcon
+        }).addTo(map);
+
+        // Add popup with property information
+        marker.bindPopup(`
+            <div style="text-align: center;">
+                <strong>{{ property.property_name }}</strong><br>
+                <span style="color: #666;">{{ property.location }}</span><br>
+                {% if property.property_price %}
+                <span style="color: #27ae60; font-weight: bold;">
+                    {{ property.property_currency }} {{ property.property_price|floatformat:0 }}
+                    {% if property.property_rate %}/{{ property.get_property_rate_display }}{% endif %}
+                </span>
+                {% endif %}
+            </div>
+        `).openPopup();
+
+        // Optional: Add a circle to show approximate area
+        L.circle([{{ property.latitude }}, {{ property.longitude }}], {
+            color: '#3498db',
+            fillColor: '#3498db',
+            fillOpacity: 0.1,
+            radius: 100
+        }).addTo(map);
+
+        // Fix map display issues when tab is shown
+        document.querySelector('a[href="#map"]').addEventListener('shown.bs.tab', function() {
+            setTimeout(function() {
+                map.invalidateSize();
+            }, 100);
+        });
+    });
+    {% endif %}
+</script>
+
+<style>
+    /* Optional: Additional styling for the map */
+    #property-map {
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .leaflet-popup-content-wrapper {
+        border-radius: 8px;
+    }
+    
+    .leaflet-popup-content {
+        margin: 10px 15px;
+        line-height: 1.5;
+    }
+</style>
+<style>
+  /* Ensure modal stays within viewport */
+  .modal-dialog {
+    max-width: 90%;
+    margin: auto;
+  }
+  
+  /* Fallback for browsers not using the ratio helper */
+  video {
+    max-height: 80vh;
+    object-fit: contain;
+  }
+</style>
+  
+<script>
+(function() {
+    'use strict';
+    
+    var videomodal = document.getElementById('videomodal');
+    if (!videomodal) return;
+    
+    function getYouTubeVideoId(url) {
+        var match = url.match(/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/);
+        return match ? match[1] : null;
+    }
+    
+    function loadYouTubeVideo(videoSrc, container) {
+        var videoId = getYouTubeVideoId(videoSrc);
+        if (!videoId) {
+            console.error('Invalid YouTube URL:', videoSrc);
+            return false;
+        }
+        
+        var embedUrl = 'https://www.youtube.com/embed/' + videoId + '?autoplay=1';
+        container.innerHTML = `
+            <iframe id="videoPlayer" 
+                    src="${embedUrl}"
+                    title="YouTube video player" 
+                    frameborder="0"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                    allowfullscreen
+                    style="border:0; width:100%; height:100%;">
+            </iframe>
+        `;
+        return true;
+    }
+    
+    function loadLocalVideo(videoSrc, container) {
+        // Get file extension to determine video type
+        var extension = videoSrc.split('.').pop().toLowerCase();
+        var mimeType = 'video/mp4'; // default
+        
+        if (extension === 'webm') mimeType = 'video/webm';
+        else if (extension === 'ogg' || extension === 'ogv') mimeType = 'video/ogg';
+        else if (extension === 'mov') mimeType = 'video/quicktime';
+        
+        container.innerHTML = `
+            <video id="videoPlayer" 
+                   controls 
+                   autoplay 
+                   style="width:100%;height:100%;border:0; background:#000;">
+                <source src="${videoSrc}" type="${mimeType}">
+                Your browser does not support the video tag.
+            </video>
+        `;
+        return true;
+    }
+    
+    videomodal.addEventListener('show.bs.modal', function (event) {
+        var button = event.relatedTarget;
+        if (!button) return;
+        
+        var videoSrc = button.getAttribute('data-video-src');
+        var videoType = button.getAttribute('data-video-type');
+        var videoContainer = document.getElementById('videoContainer');
+        
+        if (!videoContainer || !videoSrc) return;
+        
+        console.log('Loading:', videoType, 'video from:', videoSrc);
+        
+        var success = false;
+        if (videoType === 'youtube') {
+            success = loadYouTubeVideo(videoSrc, videoContainer);
+        } else if (videoType === 'file') {
+            success = loadLocalVideo(videoSrc, videoContainer);
+        }
+        
+        if (!success) {
+            videoContainer.innerHTML = `
+                <div style="color:white; text-align:center; padding:50px;">
+                    <p>Error loading video</p>
+                    <a href="${videoSrc}" target="_blank" style="color:#fff; text-decoration:underline;">
+                        Try opening video directly
+                    </a>
+                </div>
+            `;
+        }
+    });
+    
+    videomodal.addEventListener('hidden.bs.modal', function () {
+        var videoContainer = document.getElementById('videoContainer');
+        if (videoContainer) {
+            var videoPlayer = document.getElementById('videoPlayer');
+            if (videoPlayer) {
+                if (videoPlayer.tagName === 'VIDEO') {
+                    videoPlayer.pause();
+                    videoPlayer.currentTime = 0;
+                } else if (videoPlayer.tagName === 'IFRAME') {
+                    videoPlayer.src = '';
+                }
+            }
+            // Clear container
+            videoContainer.innerHTML = '';
+        }
+    });
+})();
+</script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var rateButton = document.getElementById("login-report-button");
+
+        rateButton.addEventListener("click", function(event) {
+            event.preventDefault(); 
+
+            Swal.fire({
+                title: "Report Now!",
+                text: "To report this property - '{{ property.property_name|truncatewords:5 }}', kindly login below.",
+                icon: "info",
+                confirmButtonText: 'Log In',
+                
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = "{% url 'auth_signin' %}";
+                }
+            });
+        });
+    });
+</script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const pageUrl = window.location.href;
+        const pageTitle = document.title;
+    
+        // Set social share links
+        document.getElementById("share-facebook").href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}`;
+        document.getElementById("share-twitter").href = `https://twitter.com/intent/tweet?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(pageTitle)}`;
+        document.getElementById("share-whatsapp").href = `https://api.whatsapp.com/send?text=${encodeURIComponent(pageTitle + " " + pageUrl)}`;
+    });
+    
+    // Function to toggle share buttons
+    function toggleShare() {
+        const shareContainer = document.getElementById("share-container");
+        shareContainer.style.display = shareContainer.style.display === "none" ? "block" : "none";
+    }
+    
+    // Function to copy link to clipboard
+    function copyLink() {
+        navigator.clipboard.writeText(window.location.href).then(() => {
+            alert("Link copied to clipboard!");
+        }).catch(err => {
+            console.error("Failed to copy link: ", err);
+        });
+    }
+</script>
+{% endblock  %}

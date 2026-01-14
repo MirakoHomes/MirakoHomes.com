@@ -1,0 +1,1593 @@
+{% extends "frontend/base.html" %}
+{% load static %} 
+{% block content %}
+<link rel="stylesheet" href="{% static 'assets/css/ckeditor-style.css' %}">
+<link rel="stylesheet" href="{% static 'assets/css/ckeditor5.css' %}">
+
+<!-- SweetAlert2 CSS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+
+<style>
+        #map {
+            height: 500px;
+            width: 100%;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+            display: none;
+            margin-top: 15px;
+        }
+        
+        #map.active {
+            display: block;
+        }
+        
+        .map-controls {
+            margin-top: 10px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-map {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        
+        .location-status {
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .location-status.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .location-status.info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+    </style>
+
+<section class="property-wizard">
+    <div class="container">
+        <div class="row wizard-box">
+            <div class="col-sm-12">
+                <div class="wizard-step-container row">
+                   <div class="col-xxl-3 col-lg-4">
+                       <div class="theme-card">
+                        <ul class="wizard-steps">
+                            <li class="step-container step-1 active">
+                                <div class="media">
+                                    <div class="step-icon">
+                                        <i data-feather="check"></i>
+                                        <span>1</span>
+                                    </div>
+                                    <div class="media-body">
+                                        <h5>General</h5>
+                                        <h6>Basic Information</h6>
+                                    </div>
+                                </div>
+                            </li>
+                            <li class="step-container step-2">
+                                <div class="media">
+                                    <div class="step-icon">
+                                        <i data-feather="check"></i>
+                                        <span>2</span>
+                                    </div>
+                                    <div class="media-body">
+                                        <h5>Features</h5>
+                                        <h6>Update Property Features</h6>
+                                    </div>
+                                </div>
+                            </li>
+                            <li class="step-container step-3">
+                                <div class="media">
+                                    <div class="step-icon">
+                                        <i data-feather="check"></i>
+                                        <span>3</span>
+                                    </div>
+                                    <div class="media-body">
+                                        <h5>Details</h5>
+                                        <h6>About Property</h6>
+                                    </div>
+                                </div>
+                            </li>
+                            <li class="step-container step-4">
+                                <div class="media">
+                                    <div class="step-icon">
+                                        <i data-feather="check"></i>
+                                        <span>4</span>
+                                    </div>
+                                    <div class="media-body">
+                                        <h5>Gallery</h5>
+                                        <h6>Update your media</h6>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                       </div>
+                   </div>
+                    <div class="wizard-form-details col-xxl-9 col-lg-8">
+                        <div class="theme-card my-3">
+                            <form id="addPropertyForm" method="POST" enctype="multipart/form-data" action="{% url 'update_listing' property_instance.slug %}">
+                                {% csrf_token %}
+                                <div class="wizard-step-1 d-block">
+                                    <h2>General</h2>
+                                    <p class="font-roboto">Basic information about Your Property</p>
+                                    <div class="row gx-2 gx-sm-3" >
+                                        <div class="form-group col-sm-12">
+                                            <label for="property_name">Property Name <span style="color:red;">*</span></label>
+                                            <input type="text" class="form-control" id="property_name" name="property_name" value="{{property_instance.property_name}}" placeholder="{{property_instance.property_name}}" required>
+                                        </div>
+                                        <div class="form-group col-sm-4">
+                                            <label for="property_type">Property Type <span style="color:red;">*</span></label>
+                                            <select id="property_type" name="property_type" class="form-control">
+                                                {% for value, label in property_type_choices %}
+                                                    <option value="{{ value }}" {% if property_instance.property_type == value %}selected{% endif %}>
+                                                        {{ label }}
+                                                    </option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        <div class="form-group col-sm-4">
+                                            <label for="property_status">Property Status <span style="color:red;">*</span></label>
+                                            <select id="property_status" name="property_status" class="form-control">
+                                                {% for value, label in property_status_choices %}
+                                                    <option value="{{ value }}" {% if property_instance.property_status == value %}selected{% endif %}>
+                                                        {{ label }}
+                                                    </option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        <div class="form-group col-sm-4">
+                                            <label for="property_rate">Property Rate <span style="color:red;">*</span></label>
+                                            <select id="property_rate" name="property_rate" class="form-control">
+                                                {% for value, label in property_rate_choices %}
+                                                    <option value="{{ value }}" {% if property_instance.property_rate == value %}selected{% endif %}>
+                                                        {{ label }}
+                                                    </option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        <div class="form-group col-sm-4">
+                                            <label for="property_currency">Property Currency <span style="color:red;">*</span></label>
+                                            <select id="property_currency" name="property_currency" class="form-control">
+                                                {% for value, label in property_currency_choices %}
+                                                    <option value="{{ value }}" {% if property_instance.property_currency == value %}selected{% endif %}>
+                                                        {{ label }}
+                                                    </option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>                                        
+                                        <div class="form-group col-sm-4">
+                                            <label for="property_price">Property Price <span style="color:red;">*</span></label>
+                                            <input type="number" id="property_price" name="property_price" class="form-control" value="{{property_instance.property_price}}" placeholder="{{property_instance.property_price}}">
+                                        </div>
+                                        <div class="form-group col-sm-4">
+                                            <label for="property_tag">Property Fees Tag <span style="color:red;">*</span></label>
+                                            <select id="property_tag" name="property_tag" class="form-control">
+                                                {% for value, label in property_tag_choices %}
+                                                    <option value="{{ value }}" {% if property_instance.property_tag == value %}selected{% endif %}>{{ label }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        <div class="form-group col-sm-4">
+                                            <label for="city">City <span style="color:red;">*</span></label>
+                                            <select id="city" name="city" class="form-control">
+                                                {% for city in cities %}
+                                                    <option value="{{ city.id }}" {% if property_instance.city.id == city.id %}selected{% endif %}>{{ city.name }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        <div class="form-group col-sm-8">
+                                            <label for="location">Location <span style="color:red;">*</span></label>
+                                            <input type="text" id="location" name="location" class="form-control" value="{{property_instance.location}}" placeholder="{{property_instance.location}}" required>
+                                        </div>
+                                        
+                                        <div class="form-group col-sm-12">
+                                            <label for="landmark">Landmark <span style="color:green;">*Optional</span></label>
+                                            <input type="text" id="landmark" name="landmark" class="form-control" value="{{property_instance.landmark}}" placeholder="{{property_instance.landmark}}">
+                                        </div>
+                                        <div class="row" style="display: flex; gap: 15px; flex-wrap: wrap;">
+                                            <div class="form-group col-sm-4" style="flex: 1; min-width: 200px;">
+                                                <label for="latitude">Latitude</label>
+                                                <input type="text" id="latitude" name="latitude" class="form-control" placeholder="e.g., -1.2921" value="{{ property_instance.latitude|default:'' }}" readonly>
+                                                <small class="form-text text-muted">Will be auto-filled by device location or adjust via map</small>
+                                            </div>
+                                            
+                                            <div class="form-group col-sm-4" style="flex: 1; min-width: 200px;">
+                                                <label for="longitude">Longitude</label>
+                                                <input type="text" id="longitude" name="longitude" class="form-control" placeholder="e.g., 36.8219" value="{{ property_instance.longitude|default:'' }}" readonly>
+                                                <small class="form-text text-muted">Will be auto-filled by device location or adjust via map</small>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="map-controls">
+                                            <button type="button" id="openMapBtn" class="btn-map btn-primary">
+                                                📍 Open Map to Pin Location
+                                            </button>
+                                            <button type="button" id="getLocationBtn" class="btn-map btn-success">
+                                                🎯 Use My Current Location
+                                            </button>
+                                        </div>
+                                        
+                                        <div id="locationStatus" class="location-status" style="display: none;"></div>
+                                        <br>
+                                        <div id="mapSearchContainer" style="display: none; margin-bottom: 15px;">
+                                            <div style="display: flex; gap: 10px; align-items: center;">
+                                                <input type="text" id="locationSearch" class="form-control" 
+                                                    placeholder="Search for a location (e.g., Westlands, Nairobi or Karen)">
+                                                <button type="button" id="searchBtn" class="btn-map btn-info">
+                                                    🔍 Search
+                                                </button>
+                                            </div>
+                                            <small class="form-text text-muted">Enter an address, place name, or landmark</small>
+                                        </div>
+                                        
+                                        <div id="map"></div>
+                                        
+                                        <div class="map-controls" id="mapActions" style="display: none; margin-top: 10px;">
+                                            <button type="button" id="confirmLocationBtn" class="btn-map btn-success">
+                                                ✓ Confirm Location
+                                            </button>
+                                            <button type="button" id="closeMapBtn" class="btn-map btn-secondary">
+                                                ✕ Close Map
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="next-btn text-end">
+                                        <button type="button" class="btn btn-gradient color-2 next1 btn-pill">Next <i class="fas fa-arrow-right ms-2"></i></button>
+                                    </div>
+                                </div>
+                                <div class="wizard-step-2 d-none">
+                                    <h2>Property Features</h2>
+                                    <p class="font-roboto">Add your Property Features</p>
+                                    <div class="row gx-3">
+                                        <div class="form-group col-sm-4">
+                                            <label for="property_rooms">Property Rooms <span style="color:red;">*</span></label>
+                                            <input type="number" id="property_rooms" name="property_rooms" class="form-control" value="{{property_instance.property_rooms}}" placeholder="{{property_instance.property_rooms}}" required>
+                                        </div>
+                                        <div class="form-group col-sm-4">
+                                            <label for="property_balcony">Balconies <span style="color:red;">*</span></label>
+                                            <input type="number" id="property_balcony" name="property_balcony" class="form-control" value="{{property_instance.property_balcony}}" placeholder="{{property_instance.property_balcony}}" required>
+                                        </div>
+                                        <div class="form-group col-sm-4">
+                                            <label for="property_beds">Bedrooms <span style="color:red;">*</span></label>
+                                            <input type="number" id="property_beds" name="property_beds" class="form-control" value="{{property_instance.property_beds}}" placeholder="{{property_instance.property_beds}}" required>
+                                        </div>
+                            
+                                        <div class="form-group col-sm-4">
+                                            <label for="property_baths">Bathrooms <span style="color:red;">*</span></label>
+                                            <input type="number" id="property_baths" name="property_baths" class="form-control" value="{{property_instance.property_baths}}" placeholder="{{property_instance.property_baths}}" required>
+                                        </div>
+                            
+                                        <div class="form-group col-sm-4">
+                                            <label for="bedrooms_ensuite">No. of Bedrooms En Suite <span style="color:red;">*</span></label>
+                                            <input type="number" id="bedrooms_ensuite" name="bedrooms_ensuite" class="form-control" value="{{property_instance.bedrooms_ensuite}}" placeholder="{{property_instance.bedrooms_ensuite}}" required>
+                                        </div>
+
+                                        <div class="form-group col-sm-8">
+                                            <label for="property_area_sqft">Area (sq ft) <span style="color:green;">*Optional</span></label>
+                                            <input type="number" id="property_area_sqft" name="property_area_sqft" class="form-control" value="{{property_instance.property_area_sqft}}" placeholder="{{property_instance.property_area_sqft}}">
+                                        </div>
+
+                                        <div class="form-group col-sm-4">
+                                            <label for="distance_from_tarmac">Distance from Tarmac (meters)</label>
+                                            <input type="number" id="distance_from_tarmac" name="distance_from_tarmac" class="form-control" placeholder="Enter distance in meters" min="0" value="{{ property_instance.distance_from_tarmac|default:'' }}">
+                                        </div>
+
+                                        <div class="form-group col-sm-4">
+                                            <label for="distance_from_matatu_stage">Distance from Matatu Stage (meters)</label>
+                                            <input type="number" id="distance_from_matatu_stage" name="distance_from_matatu_stage" class="form-control" placeholder="Enter distance in meters" min="0" value="{{ property_instance.distance_from_matatu_stage|default:'' }}">
+                                        </div>
+
+                                        <div class="form-group col-sm-4">
+                                            <label for="average_minutes_walking">Average Walking Time (minutes)</label>
+                                            <input type="number" id="average_minutes_walking" name="average_minutes_walking" class="form-control" placeholder="Enter minutes" min="0" value="{{ property_instance.average_minutes_walking|default:'' }}">
+                                        </div>
+
+                                        <div class="form-group col-sm-4">
+                                            <label for="bodaboda_charge">Bodaboda Charge (KES)</label>
+                                            <input type="number" id="bodaboda_charge" name="bodaboda_charge" class="form-control" placeholder="Enter charge" min="0" value="{{ property_instance.bodaboda_charge|default:'' }}">
+                                        </div>
+
+                                        <div class="form-group col-sm-4">
+                                            <label for="water_charges_per_unit">Water Charges per Unit (KES)</label>
+                                            <input type="number" id="water_charges_per_unit" name="water_charges_per_unit" class="form-control" placeholder="Enter charge per unit" min="0" value="{{ property_instance.water_charges_per_unit|default:'' }}">
+                                        </div>
+
+                                        <div class="form-group col-sm-4">
+                                            <label for="number_of_floors">Number of Floors</label>
+                                            <input type="number" id="number_of_floors" name="number_of_floors" class="form-control" placeholder="Enter number of floors" min="1" value="{{ property_instance.number_of_floors|default:'' }}">
+                                        </div>
+
+                                        <div class="form-group col-sm-4">
+                                            <label for="wifi_providers">WiFi Provider/s</label>
+                                            <input type="text" id="wifi_providers" name="wifi_providers" class="form-control" placeholder="e.g., Safaricom, Zuku" maxlength="255" value="{{ property_instance.wifi_providers|default:'' }}">
+                                        </div>
+
+                                        <div class="form-group col-sm-4">
+                                            <label for="pets_allowed">
+                                                <input class="checkbox_animated color-2" id="pets_allowed" name="pets_allowed" type="checkbox" {% if property_instance.pets_allowed %}checked{% endif %}>
+                                                Pets Allowed
+                                            </label>
+                                        </div>
+
+                                        <div class="form-group col-sm-4">
+                                            <label for="is_gated">
+                                                <input class="checkbox_animated color-2" id="is_gated" name="is_gated" type="checkbox" {% if property_instance.is_gated %}checked{% endif %}>
+                                                Gated Community
+                                            </label>
+                                        </div>
+
+                                        <div class="row gx-3">
+                                            <div class="form-group col-sm-12">
+                                                <label>Landlord or Agent?</label>
+                                                <div class="feature-checkbox">
+                                                    {% for value, label in landlord_type_choices %}
+                                                    <label for="landlord_type_{{ value }}">
+                                                        <input class="checkbox_animated color-2" id="landlord_type_{{ value }}" name="landlord_type" type="radio" value="{{ value }}" {% if property_instance.landlord_type == value %}checked{% endif %}>{{ label }}
+                                                    </label>
+                                                    {% endfor %}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group col-sm-4">
+                                            <label for="landlord_agent_name">Landlord/Agent Name</label>
+                                            <input type="text" id="landlord_agent_name" name="landlord_agent_name" class="form-control" placeholder="Enter landlord/agent name" maxlength="100" value="{{ property_instance.landlord_agent_name|default:'' }}">
+                                        </div>
+                                        <div class="form-group col-sm-4">
+                                            <label for="master_bedroom_bed_size">Bed Size for Main/Master Bedroom </label>
+                                            <input type="text" id="master_bedroom_bed_size" name="master_bedroom_bed_size" class="form-control" placeholder="e.g.,Max bed size that will fit the main/master bedroom" maxlength="50" value="{{ property_instance.master_bedroom_bed_size|default:'' }}">
+                                        </div>
+
+                                        <div class="form-group col-sm-4">
+                                            <label for="landlord_agent_phone">Landlord/Agent Phone</label>
+                                            <input type="tel" id="landlord_agent_phone" name="landlord_agent_phone" class="form-control" placeholder="e.g., 0712345678" pattern="[0-9]{10,15}" maxlength="15" value="{{ property_instance.landlord_agent_phone|default:'' }}">
+                                        </div>
+
+                                        <div class="row gx-3">
+                                            <div class="form-group col-sm-12">
+                                                <label>Water Source</label>
+                                                <div class="feature-checkbox">
+                                                    {% for value, label in water_source_choices %}
+                                                    <label for="water_source_{{ value }}">
+                                                        <input class="checkbox_animated color-2" id="water_source_{{ value }}" name="water_source" type="radio" value="{{ value }}" {% if property_instance.water_source == value %}checked{% endif %}>{{ label }}
+                                                    </label>
+                                                    {% endfor %}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row gx-3">
+                                            <div class="form-group col-sm-12">
+                                                <label>Gate Security</label>
+                                                <div class="feature-checkbox">
+                                                    {% for value, label in gate_watchman_choices %}
+                                                    <label for="gate_watchman_{{ value }}">
+                                                        <input class="checkbox_animated color-2" id="gate_watchman_{{ value }}" name="gate_watchman" type="radio" value="{{ value }}" {% if property_instance.gate_watchman == value %}checked{% endif %}>{{ label }}
+                                                    </label>
+                                                    {% endfor %}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row gx-3">
+                                            <div class="form-group col-sm-12">
+                                                <label>Parking Type</label>
+                                                <div class="feature-checkbox">
+                                                    {% for value, label in parking_type_choices %}
+                                                    <label for="parking_type_{{ value }}">
+                                                        <input class="checkbox_animated color-2" id="parking_type_{{ value }}" name="parking_type" type="radio" value="{{ value }}" {% if property_instance.parking_type == value %}checked{% endif %}>{{ label }}
+                                                    </label>
+                                                    {% endfor %}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        
+                                        <div class="row gx-3">
+                                            <div class="form-group col-sm-12">
+                                                <label>Amenities <span style="color:red;">*</span></label>
+                                                <div class="feature-checkbox">
+                                                    {% for amenity in amenities %}
+                                                        <label for="{{ amenity.id }}">
+                                                            <input class="checkbox_animated color-2" id="{{ amenity.id }}" name="property_amenities" 
+                                                                   type="checkbox" value="{{ amenity.id }}"
+                                                                   {% if amenity in property_instance.property_amenities.all %}checked{% endif %} required>
+                                                            {{ amenity.name }}
+                                                        </label>
+                                                    {% endfor %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="next-btn d-flex">
+                                        <button type="button" class="btn btn-dashed color-2 prev1 btn-pill"><i class="fas fa-arrow-left me-2"></i> Previous</button>
+                                        <button type="button" class="btn btn-gradient color-2 next2 btn-pill">Next <i class="fas fa-arrow-right ms-2"></i></button>
+                                    </div>
+                                </div>
+                                {% comment %}   {% endcomment %}
+                                <div class="wizard-step-3 d-none">
+                                    <h2>Property Description</h2>
+                                    <div class="form-group col-sm-12">
+                                        <label for="property_brief_description">Short Description <span style="color:red;">*</span></label>
+                                        <textarea id="property_brief_description" name="property_brief_description" class="form-control" rows="3" >{{ property_instance.property_brief_description }}</textarea>
+                                    </div>
+                                    <div class="form-group col-sm-12">
+                                        <label for="property_detailed_description">Detailed Description <span style="color:red;">*</span></label>
+                                        <div class="ck-editor-container">
+                                            <textarea id="details" name="property_detailed_description" class="form-control ckeditor" rows="4">{{ property_instance.property_detailed_description }}</textarea>
+                                            <div></div> 
+                                            <span class="word-count" id="id_text_script-word-count"></span>
+                                            <span class="word-count">Text not visible?...toggle dark and light mode!</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="next-btn d-flex">
+                                        <button type="button" class="btn btn-dashed color-2 prev2 btn-pill">
+                                            <i class="fas fa-arrow-left me-2"></i> Previous
+                                        </button>
+                                        <button type="button" class="btn btn-gradient color-2 next4 btn-pill">
+                                            Next <i class="fas fa-arrow-right ms-2"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <div class="wizard-step-4 d-none">
+                                    <h2>Gallery</h2>
+                                    
+                                    <p class="font-roboto">Update your property Media</p>
+                                    
+
+                                    <div class="form-group col-sm-12">
+                                        <label for="property_image_cover">Cover Image <span style="color:red;">*</span></label>
+                                        {% if property_instance.property_image_cover %}
+                                            <div>
+                                                <img src="{{ property_instance.property_image_cover.url }}" alt="Cover Image" style="max-width:200px; margin-bottom:10px;"/>
+                                            </div>
+                                        {% endif %}
+                                        <input type="file" class="form-control" id="property_image_cover" name="property_image_cover" accept="image/*"/>
+                                    </div>
+
+                                    
+
+                                    <div class="form-group col-sm-12">
+                                        <label for="gallery_images">Gallery Images <span style="color:green;">*Optional</span></label>
+                                        <div id="dropzone" class="custom-dropzone">
+                                            <p style="color:blue;">Drag & drop images here or click to upload. (Recommended 3)</p>
+                                            <input type="file" id="gallery_images" name="gallery_images" accept="image/*" multiple hidden />
+                                        </div>
+                                        <!-- Display existing gallery images with removal checkboxes -->
+                                        <div id="preview" class="image-preview">
+                                            {% for gallery in property_instance.property_gallery.all %}
+                                                <div class="gallery-item" style="position: relative; display: inline-block; margin-right: 10px; margin-bottom: 10px;">
+                                                    <img src="{{ gallery.image.url }}" alt="Gallery Image" style="width:100px; height:100px; object-fit:cover; border: 1px solid #ddd; border-radius: 5px;">
+                                                    <div style="text-align: center;">
+                                                        <label style="font-size: 12px;">
+                                                            <input type="checkbox" name="remove_gallery_images" value="{{ gallery.id }}">
+                                                            Remove
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group col-sm-12">
+                                        <label for="gallery_videos">Gallery Videos <span style="color:green;">*Optional</span></label>
+                                        <div id="video-dropzone" class="custom-dropzone">
+                                            <p style="color:blue;">Drag & drop the video here or click to upload.</p>
+                                            <input type="file" id="gallery_videos" name="gallery_videos" accept="video/*" multiple hidden />
+                                        </div>
+                                        
+                                        <!-- Display existing gallery videos with removal checkboxes -->
+                                        <div id="videopreview" class="video-preview">
+                                            {% for video in property_instance.property_video_gallery.all %}
+                                                <div class="gallery-item" style="position: relative; display: inline-block; margin-right: 10px; margin-bottom: 10px;">
+                                                    <video src="{{ video.video.url }}" controls style="width:100px; height:100px; object-fit:cover; border: 1px solid #ddd; border-radius: 5px;"></video>
+                                                    <div style="text-align: center;">
+                                                        <label style="font-size: 12px;">
+                                                            <input type="checkbox" name="remove_gallery_videos" value="{{ video.id }}">
+                                                            Remove
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                    <div class="form-group col-sm-4">
+                                        <label for="youtube_url">YouTube Video URL</label>
+                                        <input type="url" id="youtube_url" name="youtube_url" class="form-control" placeholder="Enter YouTube URL" value="{{ property_instance.youtube_url|default:'' }}">
+                                    </div>
+                                    
+                                    <div class="next-btn d-flex">
+                                        <button type="button" class="btn btn-dashed color-2 prev3 btn-pill"><i class="fas fa-arrow-left me-2"></i> Previous</button>
+                                        <button type="button"
+                                                id="submitBtn"
+                                                class="btn btn-gradient color-2 btn-pill"
+                                                onclick="handlePropertySubmit()">
+                                            Submit<i class="fas fa-arrow-right ms-2"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<script src="{% static 'assets/js/property-wizard.js' %}"></script>
+<script src="https://cdn.ckeditor.com/ckeditor5/39.0.2/classic/ckeditor.js"></script>
+
+<script>
+    const videoDropzone = document.getElementById('video-dropzone');
+    const videoInput = document.getElementById('gallery_videos');
+    const videoPreview = document.getElementById('videopreview');
+
+    videoDropzone.addEventListener('click', () => {
+        videoInput.click();
+    });
+
+    videoDropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        videoDropzone.style.backgroundColor = '#e9e9e9';
+    });
+
+    videoDropzone.addEventListener('dragleave', () => {
+        videoDropzone.style.backgroundColor = '#f9f9f9';
+    });
+
+    videoDropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        videoDropzone.style.backgroundColor = '#f9f9f9';
+        handleVideoFiles(e.dataTransfer.files);
+    });
+
+    videoInput.addEventListener('change', () => {
+        handleVideoFiles(videoInput.files);
+    });
+
+    function handleVideoFiles(files) {
+        // Only video files
+        const fileArray = Array.from(files).filter(file => file.type.startsWith('video/'));
+        let currentVideoCount = videoPreview.querySelectorAll('.video-wrapper').length;
+        const allowedToAdd = 3 - currentVideoCount;
+        if(fileArray.length > allowedToAdd) {
+            alert("Please upload no more than " + allowedToAdd + " videos.");
+        }
+        fileArray.slice(0, allowedToAdd).forEach(file => {
+            // Check size limit of 100MB
+            if(file.size > 100 * 1024 * 1024) {
+                alert("Video file size must not exceed 50 MB");
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const videoWrapper = document.createElement('div');
+                videoWrapper.className = 'video-wrapper';
+
+                const videoEl = document.createElement('video');
+                videoEl.src = e.target.result;
+                videoEl.controls = true;
+                videoEl.style.width = '100%';
+                videoEl.style.height = '100%';
+                videoEl.style.objectFit = 'cover';
+                videoEl.style.border = '1px solid #ddd';
+                videoEl.style.borderRadius = '5px';
+
+                const removeButton = document.createElement('button');
+                removeButton.innerText = 'Remove';
+                removeButton.className = 'remove-btn';
+                removeButton.addEventListener('click', () => {
+                    videoWrapper.remove();
+                });
+
+                videoWrapper.appendChild(videoEl);
+                videoWrapper.appendChild(removeButton);
+                videoPreview.appendChild(videoWrapper);
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+</script>
+<script>
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('gallery_images');
+    const preview = document.getElementById('preview');
+
+    dropzone.addEventListener('click', () => {
+        fileInput.click();
+    });
+
+    dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.style.backgroundColor = '#e9e9e9';
+    });
+
+    dropzone.addEventListener('dragleave', () => {
+        dropzone.style.backgroundColor = '#f9f9f9';
+    });
+
+    dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.style.backgroundColor = '#f9f9f9';
+        handleFiles(e.dataTransfer.files);
+    });
+
+    fileInput.addEventListener('change', () => {
+        handleFiles(fileInput.files);
+    });
+
+    function handleFiles(files) {
+        // Only image files
+        const fileArray = Array.from(files).filter(file => file.type.startsWith('image/'));
+        // Get current count
+        let currentImageCount = preview.querySelectorAll('.img-wrapper').length;
+        const allowedToAdd = 3 - currentImageCount;
+        if(fileArray.length > allowedToAdd) {
+            alert("Please upload no more than " + allowedToAdd + " images.");
+        }
+        // Only process allowed files
+        fileArray.slice(0, allowedToAdd).forEach(file => {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const imgWrapper = document.createElement('div');
+                imgWrapper.className = 'img-wrapper';
+
+                const img = document.createElement('img');
+                img.src = e.target.result;
+
+                const removeButton = document.createElement('button');
+                removeButton.innerText = 'Remove';
+                removeButton.className = 'remove-btn';
+                removeButton.addEventListener('click', () => {
+                    imgWrapper.remove();
+                });
+
+                imgWrapper.appendChild(img);
+                imgWrapper.appendChild(removeButton);
+                preview.appendChild(imgWrapper);
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+</script>
+
+<style>
+    .custom-dropzone {
+        border: 2px dashed #ccc;
+        border-radius: 5px;
+        padding: 20px;
+        text-align: center;
+        cursor: pointer;
+        background-color: #f9f9f9;
+        transition: background-color 0.3s ease;
+    }
+
+    .custom-dropzone:hover {
+        background-color: #f1f1f1;
+    }
+
+    .custom-dropzone p {
+        color: #333;
+        margin: 0;
+    }
+
+    body.dark-layout .custom-dropzone p {
+        color: #fff;
+    }
+
+    .image-preview {
+        display: flex;
+        flex-wrap: wrap;
+        margin-top: 10px;
+        gap: 10px;
+    }
+
+    .img-wrapper {
+        position: relative;
+        width: 100px;
+        height: 100px;
+    }
+
+    .img-wrapper img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+    }
+
+    .remove-btn {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        background: rgba(0, 0, 0, 0.5);
+        color: white;
+        border: none;
+        border-radius: 3px;
+        cursor: pointer;
+        padding: 2px 5px;
+    }
+
+    .video-preview {
+        display: flex;
+        flex-wrap: wrap;
+        margin-top: 10px;
+        gap: 10px;
+    }
+
+    .video-wrapper {
+        position: relative;
+        width: 100px;
+        height: 100px;
+    }
+
+    .remove-btn:hover {
+        background: rgba(0, 0, 0, 0.8);
+    }
+</style>
+
+<script>
+    // Create a global object to hold editor instances.
+    window.editors = window.editors || {};
+
+        // A custom plugin that enables the Base64 upload adapter.
+        // (If your build already includes Base64UploadAdapter, you might not need to add this.)
+    
+    function Base64UploadAdapterPlugin(editor) {
+        editor.plugins.get('FileRepository').createUploadAdapter = (loader) => {
+            return {
+                upload() {
+                    return loader.file
+                        .then(file => new Promise((resolve, reject) => {
+                            const reader = new FileReader();
+                            reader.readAsDataURL(file);
+                            reader.onload = () => {
+                                resolve({ default: reader.result });
+                            };
+                            reader.onerror = error => {
+                                reject(error);
+                            };
+                        }));
+                },
+                abort() {
+                    // Reject the promise returned from the upload() method.
+                }
+            };
+        };
+    }
+
+    // Function to update the editor's background and text color.
+    function updateEditorTheme() {
+        const isDarkMode = document.body.classList.contains('dark-layout');
+        // Use the global editor reference
+        const editor = window.editor;
+        if (editor) {
+            editor.editing.view.change(writer => {
+                const root = editor.editing.view.document.getRoot();
+                if (isDarkMode) {
+                    writer.setStyle('background-color', '#333', root);
+                    writer.setStyle('color', '#fff', root);
+                } else {
+                    writer.removeStyle('background-color', root);
+                    writer.removeStyle('color', root);
+                }
+            });
+        }
+    }
+    
+    // Initialize CKEditor for the textarea with id="details".
+    ClassicEditor
+        .create(document.querySelector('#details'), {
+            extraPlugins: [ Base64UploadAdapterPlugin ], // Enable Base64 image uploads.
+            image: {
+                toolbar: [ 'imageTextAlternative', 'imageStyle:full', 'imageStyle:side' ]
+            }
+        })
+        .then(editor => {
+            // Store the editor instance for later use.
+            window.editors["details"] = editor;
+            window.editor = editor; // Global reference used in updateEditorTheme()
+                updateEditorTheme();
+        })
+        .catch(error => {
+            console.error('Error initializing CKEditor:', error);
+        });
+</script>
+
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/openlocationcode/1.0.4/openlocationcode.min.js"
+        integrity="sha512-nNdmCJgFefLPn6W79uEUxH2n4+qbc0kJM8uBD8f7GlmusrQN9L13hpSBRxLHdLs+6oSDurcCuDlBXVKaz/hpcA=="
+        crossorigin="anonymous"
+        referrerpolicy="no-referrer"></script>
+
+
+<script>
+    let map = null;
+    let marker = null;
+    let currentLat = null;
+    let currentLng = null;
+    
+    // Default location (Nairobi, Kenya)
+    const defaultLat = -1.2921;
+    const defaultLng = 36.8219;
+
+    // Initialize map function
+    function initMap(lat, lng) {
+        if (map) {
+            map.setView([lat, lng], 15);
+        } else {
+            map = L.map('map').setView([lat, lng], 15);
+            
+            // Add OpenStreetMap tiles
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors',
+                maxZoom: 19
+            }).addTo(map);
+            
+            // Add click event to map
+            map.on('click', function(e) {
+                const clickedLat = e.latlng.lat.toFixed(6);
+                const clickedLng = e.latlng.lng.toFixed(6);
+                
+                updateMarker(clickedLat, clickedLng);
+                updateInputs(clickedLat, clickedLng);
+                
+                showStatus(`Location updated: ${clickedLat}, ${clickedLng}`, 'info');
+            });
+        }
+        
+        updateMarker(lat, lng);
+    }
+
+    // Update marker on map
+    function updateMarker(lat, lng) {
+        if (marker) {
+            marker.setLatLng([lat, lng]);
+        } else {
+            marker = L.marker([lat, lng], {
+                draggable: true
+            }).addTo(map);
+            
+            // Update coordinates when marker is dragged
+            marker.on('dragend', function(e) {
+                const position = marker.getLatLng();
+                const newLat = position.lat.toFixed(6);
+                const newLng = position.lng.toFixed(6);
+                
+                updateInputs(newLat, newLng);
+                showStatus(`Location updated: ${newLat}, ${newLng}`, 'info');
+            });
+        }
+        
+        marker.bindPopup(`<b>Property Location</b><br>Lat: ${lat}<br>Lng: ${lng}`).openPopup();
+    }
+
+    // Update input fields
+    function updateInputs(lat, lng) {
+        document.getElementById('latitude').value = lat;
+        document.getElementById('longitude').value = lng;
+        currentLat = lat;
+        currentLng = lng;
+    }
+
+    // Show status message
+    function showStatus(message, type = 'success') {
+        const statusDiv = document.getElementById('locationStatus');
+        statusDiv.textContent = message;
+        statusDiv.className = `location-status ${type}`;
+        statusDiv.style.display = 'block';
+    }
+
+    // Search for location using Nominatim (OpenStreetMap)
+    async function searchLocation(query) {
+        if (!query.trim()) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Empty Search',
+                text: 'Please enter a location to search.',
+                confirmButtonColor: '#007bff'
+            });
+            return;
+        }
+
+        // Show loading
+        Swal.fire({
+            title: 'Searching...',
+            html: `Looking for "${query}"`,
+            allowOutsideClick: false,
+            didOpen: () => {
+                Swal.showLoading();
+            }
+        });
+
+        try {
+            // Add "Kenya" to the search query if not already present for better results
+            const searchQuery = query.toLowerCase().includes('kenya') ? query : `${query}, Kenya`;
+            
+            const response = await fetch(
+                `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(searchQuery)}&limit=5`
+            );
+            
+            const results = await response.json();
+            
+            if (results.length === 0) {
+                Swal.fire({
+                    icon: 'info',
+                    title: 'No Results Found',
+                    text: `No locations found for "${query}". Try a different search term.`,
+                    confirmButtonColor: '#007bff'
+                });
+                return;
+            }
+            
+            // If multiple results, show selection dialog
+            if (results.length > 1) {
+                const options = {};
+                results.forEach((result, index) => {
+                    options[index] = result.display_name;
+                });
+                
+                Swal.fire({
+                    title: 'Select Location',
+                    text: 'Multiple locations found. Please select the correct one:',
+                    input: 'select',
+                    inputOptions: options,
+                    inputPlaceholder: 'Select a location',
+                    showCancelButton: true,
+                    confirmButtonColor: '#28a745',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Select',
+                    inputValidator: (value) => {
+                        if (!value) {
+                            return 'You need to select a location!';
+                        }
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        const selectedResult = results[result.value];
+                        setLocationFromSearch(selectedResult);
+                    }
+                });
+            } else {
+                // Only one result, use it directly
+                setLocationFromSearch(results[0]);
+            }
+            
+        } catch (error) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Search Error',
+                text: 'Unable to search for location. Please try again or use the map directly.',
+                confirmButtonColor: '#007bff'
+            });
+            console.error('Search error:', error);
+        }
+    }
+
+    // Set location from search result
+    function setLocationFromSearch(result) {
+        const lat = parseFloat(result.lat).toFixed(6);
+        const lng = parseFloat(result.lon).toFixed(6);
+        
+        // Update map view and marker
+        map.setView([lat, lng], 16);
+        updateMarker(lat, lng);
+        updateInputs(lat, lng);
+        
+        Swal.fire({
+            icon: 'success',
+            title: 'Location Found!',
+            html: `<b>${result.display_name}</b><br><br>Latitude: ${lat}<br>Longitude: ${lng}`,
+            confirmButtonColor: '#28a745'
+        });
+        
+        showStatus(`Location set: ${result.display_name}`, 'success');
+    }
+
+    // Extract coordinates from Google Maps URL, Plus Code, or search for address
+        async function processLocationInput(input) {
+            if (!input.trim()) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Empty Input',
+                    text: 'Please enter a location, address, Plus Code, or Google Maps link.',
+                    confirmButtonColor: '#007bff'
+                });
+                return;
+            }
+
+            const rawInput = input.trim();
+            const upperInput = rawInput.toUpperCase();
+
+            // 1) Short Google Maps links: maps.app.goo.gl / goo.gl/maps
+            const shortUrlRegex = /(https?:\/\/)?(maps\.app\.goo\.gl|goo\.gl\/maps)\/[A-Za-z0-9]+/;
+            if (shortUrlRegex.test(rawInput)) {
+                await processShortGoogleMapsUrl(rawInput);
+                return;
+            }
+
+            // 2) Plus Codes like "RXHH+282" or "RXHH+282 Ruiru"
+            //    Valid Plus Code characters: 23456789CFGHJMPQRVWX
+            const plusCodePattern = /([23456789CFGHJMPQRVWX]{4,8}\+[23456789CFGHJMPQRVWX]{2,3})/i;
+            const plusCodeMatch = upperInput.match(plusCodePattern);
+
+            if (plusCodeMatch) {
+                const plusCode = plusCodeMatch[1];
+
+                // If OpenLocationCode library is available, use it
+                if (window.OpenLocationCode && typeof OpenLocationCode.decode === 'function') {
+                    try {
+                        let fullCode = plusCode;
+
+                        // If it's a short/local Plus Code (e.g. RXHH+282), expand it
+                        if (typeof OpenLocationCode.isShort === 'function' &&
+                            typeof OpenLocationCode.recoverNearest === 'function' &&
+                            OpenLocationCode.isShort(plusCode)) {
+
+                            // Use the best reference point we have:
+                            //  - Current selected location
+                            //  - Saved lat/lng in the form
+                            //  - Default Nairobi fallback
+                            const refLat = parseFloat(
+                                currentLat ||
+                                document.getElementById('latitude').value ||
+                                defaultLat
+                            );
+                            const refLng = parseFloat(
+                                currentLng ||
+                                document.getElementById('longitude').value ||
+                                defaultLng
+                            );
+
+                            fullCode = OpenLocationCode.recoverNearest(plusCode, refLat, refLng);
+                        }
+
+                        const decoded = OpenLocationCode.decode(fullCode);
+                        const lat = decoded.latitudeCenter.toFixed(6);
+                        const lng = decoded.longitudeCenter.toFixed(6);
+
+                        map.setView([lat, lng], 16);
+                        updateMarker(lat, lng);
+                        updateInputs(lat, lng);
+
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Plus Code Found!',
+                            html: `<b>${plusCode}</b><br><br>Latitude: ${lat}<br>Longitude: ${lng}`,
+                            confirmButtonColor: '#28a745'
+                        });
+
+                        showStatus(`Location set from Plus Code: ${plusCode}`, 'success');
+                        return;
+                    } catch (err) {
+                        console.error('Error decoding Plus Code, falling back to text search', err);
+                        // If decoding fails, we just drop through to normal address search below
+                    }
+                }
+
+                // If library is missing or decoding failed, treat as plain address
+                // e.g. "RXHH+282 Ruiru" → Nominatim search
+            }
+
+            // 3) Google Maps URLs that already contain coordinates (@lat,lng)
+            const googleMapsRegex = /@(-?\d+\.\d+),(-?\d+\.\d+)/;
+            const googleMatch = rawInput.match(googleMapsRegex);
+            if (googleMatch) {
+                const lat = parseFloat(googleMatch[1]).toFixed(6);
+                const lng = parseFloat(googleMatch[2]).toFixed(6);
+
+                map.setView([lat, lng], 16);
+                updateMarker(lat, lng);
+                updateInputs(lat, lng);
+
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Location Extracted!',
+                    html: `<b>From Google Maps Link</b><br><br>Latitude: ${lat}<br>Longitude: ${lng}`,
+                    confirmButtonColor: '#28a745'
+                });
+
+                showStatus('Location set from Google Maps link', 'success');
+                return;
+            }
+
+            // 4) Try ?q=lat,lng query parameter in URL
+            const qParamRegex = /[?&]q=(-?\d+\.\d+),(-?\d+\.\d+)/;
+            const qMatch = rawInput.match(qParamRegex);
+            if (qMatch) {
+                const lat = parseFloat(qMatch[1]).toFixed(6);
+                const lng = parseFloat(qMatch[2]).toFixed(6);
+
+                map.setView([lat, lng], 16);
+                updateMarker(lat, lng);
+                updateInputs(lat, lng);
+
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Location Extracted!',
+                    html: `<b>From Google Maps Link</b><br><br>Latitude: ${lat}<br>Longitude: ${lng}`,
+                    confirmButtonColor: '#28a745'
+                });
+
+                showStatus('Location set from Google Maps link', 'success');
+                return;
+            }
+
+            // 5) Direct "lat,lng" input (e.g. "-1.104491, 37.019869")
+            const coordsRegex = /(-?\d+\.\d+),\s*(-?\d+\.\d+)/;
+            const coordMatch = rawInput.match(coordsRegex);
+            if (coordMatch) {
+                const lat = parseFloat(coordMatch[1]).toFixed(6);
+                const lng = parseFloat(coordMatch[2]).toFixed(6);
+
+                if (lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
+                    map.setView([lat, lng], 16);
+                    updateMarker(lat, lng);
+                    updateInputs(lat, lng);
+
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Coordinates Set!',
+                        html: `<b>Latitude:</b> ${lat}<br><b>Longitude:</b> ${lng}`,
+                        confirmButtonColor: '#28a745'
+                    });
+
+                    showStatus('Location set from coordinates', 'success');
+                    return;
+                }
+            }
+
+            // 6) Fallback: treat whatever the user typed as an address / place name
+            // (your existing Nominatim search)
+            searchLocation(rawInput);
+        }
+
+
+    // Process shortened Google Maps URLs
+    async function processShortGoogleMapsUrl(url) {
+        Swal.fire({
+            title: 'Processing Google Maps Link...',
+            html: 'Extracting location from shortened URL',
+            allowOutsideClick: false,
+            didOpen: () => {
+                Swal.showLoading();
+            }
+        });
+
+        try {
+            // Clean the URL
+            let cleanUrl = url.trim();
+            if (!cleanUrl.startsWith('http')) {
+                cleanUrl = 'https://' + cleanUrl;
+            }
+
+            // Use CORS proxy to fetch the final HTML
+            const response = await fetch(
+                `https://api.allorigins.win/raw?url=${encodeURIComponent(cleanUrl)}`
+            );
+            const text = await response.text();
+
+            let lat = null;
+            let lng = null;
+
+            // 1) Try @lat,lng (e.g. .../@-1.172488,36.9756911,17z/...)
+            const atRegex = /@(-?\d+\.\d+),(-?\d+\.\d+)/;
+            let match = text.match(atRegex);
+
+            // 2) If not found, try ?q=lat,lng (e.g. ...maps?q=-1.172488,36.978266...)
+            if (!match) {
+                const qRegex = /[?&]q=(-?\d+\.\d+),(-?\d+\.\d+)/;
+                match = text.match(qRegex);
+            }
+
+            // 3) If still not found, try !3dLAT!4dLNG (marker position in some URLs)
+            if (!match) {
+                const bangRegex = /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/;
+                const bangMatch = text.match(bangRegex);
+                if (bangMatch) {
+                    match = [null, bangMatch[1], bangMatch[2]]; // fake array to reuse logic
+                }
+            }
+
+            if (match) {
+                lat = parseFloat(match[1]).toFixed(6);
+                lng = parseFloat(match[2]).toFixed(6);
+
+                map.setView([lat, lng], 16);
+                updateMarker(lat, lng);
+                updateInputs(lat, lng);
+
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Location Found!',
+                    html: `<b>From Google Maps Link</b><br><br>Latitude: ${lat}<br>Longitude: ${lng}`,
+                    confirmButtonColor: '#28a745'
+                });
+
+                showStatus('Location set from Google Maps link', 'success');
+                return;
+            }
+
+            // 4) Fallback: extract place name and use your normal searchLocation()
+            const placeRegex = /\/maps\/place\/([^\/]+)/;
+            const placeMatch = text.match(placeRegex);
+
+            if (placeMatch) {
+                const placeName = decodeURIComponent(placeMatch[1].replace(/\+/g, ' '));
+                Swal.close(); // close loading, searchLocation() will show its own UI
+                searchLocation(placeName);
+                return;
+            }
+
+            // 5) If we still have nothing, show a helpful error
+            Swal.fire({
+                icon: 'error',
+                title: 'Could Not Extract Location',
+                html: 'Unable to extract coordinates from this Google Maps link.<br><br><b>Please try:</b><br>1. Open the link in Google Maps<br>2. Right-click on the exact location<br>3. Click the coordinates at the top<br>4. Paste them here (format: -1.104491, 37.019869)',
+                confirmButtonColor: '#007bff'
+            });
+
+        } catch (error) {
+            console.error('Error processing short URL:', error);
+            Swal.fire({
+                icon: 'error',
+                title: 'Link Processing Failed',
+                html: 'Unable to process the Google Maps link.<br><br><b>Manual method:</b><br>1. Open the link in Google Maps<br>2. Right-click on the exact location<br>3. Click the coordinates at the top<br>4. Paste them here (format: -1.104491, 37.019869)',
+                confirmButtonColor: '#007bff'
+            });
+        }
+    }
+
+    // Get user's current location
+    function getCurrentLocation() {
+        if (!navigator.geolocation) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Geolocation Not Supported',
+                text: 'Your browser does not support geolocation. Please use the map to pin your location.',
+                confirmButtonColor: '#007bff'
+            });
+            return;
+        }
+
+        Swal.fire({
+            title: 'Allow Location Access',
+            text: 'We need your permission to access your current location for accurate property placement.',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#28a745',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Allow',
+            cancelButtonText: 'Cancel'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Show loading
+                Swal.fire({
+                    title: 'Getting Your Location...',
+                    html: 'Please wait while we fetch your coordinates.',
+                    allowOutsideClick: false,
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        const lat = position.coords.latitude.toFixed(6);
+                        const lng = position.coords.longitude.toFixed(6);
+                        
+                        updateInputs(lat, lng);
+                        initMap(lat, lng);
+                        
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Location Retrieved!',
+                            html: `<b>Latitude:</b> ${lat}<br><b>Longitude:</b> ${lng}`,
+                            confirmButtonColor: '#28a745'
+                        });
+                        
+                        showStatus(`Location retrieved successfully: ${lat}, ${lng}`, 'success');
+                    },
+                    function(error) {
+                        let errorMessage = 'Unable to retrieve your location.';
+                        
+                        switch(error.code) {
+                            case error.PERMISSION_DENIED:
+                                errorMessage = 'Location access denied. Please enable location permissions in your browser settings.';
+                                break;
+                            case error.POSITION_UNAVAILABLE:
+                                errorMessage = 'Location information is unavailable.';
+                                break;
+                            case error.TIMEOUT:
+                                errorMessage = 'Location request timed out.';
+                                break;
+                        }
+                        
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Location Error',
+                            text: errorMessage,
+                            footer: 'You can still use the map to pin your location manually.',
+                            confirmButtonColor: '#007bff'
+                        });
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 10000,
+                        maximumAge: 0
+                    }
+                );
+            }
+        });
+    }
+
+    // Event Listeners
+    document.getElementById('openMapBtn').addEventListener('click', function() {
+        const mapDiv = document.getElementById('map');
+        const mapActions = document.getElementById('mapActions');
+        const searchContainer = document.getElementById('mapSearchContainer');
+        
+        mapDiv.classList.add('active');
+        mapActions.style.display = 'flex';
+        searchContainer.style.display = 'block';
+        
+        const lat = document.getElementById('latitude').value || defaultLat;
+        const lng = document.getElementById('longitude').value || defaultLng;
+        
+        initMap(lat, lng);
+        updateInputs(lat, lng);
+        
+        // Force map to resize properly
+        setTimeout(() => {
+            map.invalidateSize();
+        }, 100);
+        
+        showStatus('Click on the map, drag the marker, search for a location, or paste a Google Maps link.', 'info');
+    });
+
+    document.getElementById('closeMapBtn').addEventListener('click', function() {
+        document.getElementById('map').classList.remove('active');
+        document.getElementById('mapActions').style.display = 'none';
+        document.getElementById('mapSearchContainer').style.display = 'none';
+    });
+
+    document.getElementById('confirmLocationBtn').addEventListener('click', function() {
+        if (currentLat && currentLng) {
+            Swal.fire({
+                icon: 'success',
+                title: 'Location Confirmed!',
+                html: `<b>Latitude:</b> ${currentLat}<br><b>Longitude:</b> ${currentLng}`,
+                confirmButtonColor: '#28a745'
+            });
+            
+            document.getElementById('map').classList.remove('active');
+            document.getElementById('mapActions').style.display = 'none';
+            document.getElementById('mapSearchContainer').style.display = 'none';
+        } else {
+            Swal.fire({
+                icon: 'warning',
+                title: 'No Location Selected',
+                text: 'Please click on the map to select a location first.',
+                confirmButtonColor: '#007bff'
+            });
+        }
+    });
+
+    document.getElementById('getLocationBtn').addEventListener('click', getCurrentLocation);
+
+    // Search button click - Updated to use processLocationInput
+    document.getElementById('searchBtn').addEventListener('click', function() {
+        const query = document.getElementById('locationSearch').value;
+        processLocationInput(query);
+    });
+
+    // Enter key on search input - Updated to use processLocationInput
+    document.getElementById('locationSearch').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            const query = this.value;
+            processLocationInput(query);
+        }
+    });
+
+    // Auto-prompt for location on page load
+    window.addEventListener('load', function() {
+        console.log('[MAP DEBUG] Page loaded, checking for coordinates...');
+        
+        // Check if location fields are empty
+        const latInput = document.getElementById('latitude');
+        const lngInput = document.getElementById('longitude');
+        
+        console.log('[MAP DEBUG] Latitude input:', latInput);
+        console.log('[MAP DEBUG] Longitude input:', lngInput);
+        console.log('[MAP DEBUG] Latitude value:', latInput ? latInput.value : 'NOT FOUND');
+        console.log('[MAP DEBUG] Longitude value:', lngInput ? lngInput.value : 'NOT FOUND');
+        
+        // Only prompt if both latitude and longitude are empty (new property)
+        if (!latInput.value && !lngInput.value) {
+            console.log('[MAP DEBUG] No coordinates found, showing location prompt');
+            setTimeout(() => {
+                Swal.fire({
+                    title: 'Set Property Location',
+                    text: 'Would you like to use your current location for this property?',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonColor: '#28a745',
+                    cancelButtonColor: '#007bff',
+                    confirmButtonText: 'Use My Location',
+                    cancelButtonText: 'Use Map Instead'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        getCurrentLocation();
+                    } else if (result.dismiss === Swal.DismissReason.cancel) {
+                        document.getElementById('openMapBtn').click();
+                    }
+                });
+            }, 1000);
+        } else if (latInput.value && lngInput.value) {
+            console.log('[MAP DEBUG] Coordinates found, auto-initializing map');
+            
+            // If we have stored values, auto-open the map and show the location
+            currentLat = parseFloat(latInput.value);
+            currentLng = parseFloat(lngInput.value);
+            
+            console.log('[MAP DEBUG] Parsed coordinates:', currentLat, currentLng);
+            
+            // Wait a bit to ensure Leaflet is fully loaded
+            setTimeout(() => {
+                console.log('[MAP DEBUG] Initializing map...');
+                
+                // Auto-open the map with existing coordinates
+                const mapDiv = document.getElementById('map');
+                const mapActions = document.getElementById('mapActions');
+                const searchContainer = document.getElementById('mapSearchContainer');
+                
+                if (!mapDiv) {
+                    console.error('[MAP DEBUG] Map div not found!');
+                    return;
+                }
+                
+                console.log('[MAP DEBUG] Showing map container');
+                mapDiv.classList.add('active');
+                if (mapActions) mapActions.style.display = 'flex';
+                if (searchContainer) searchContainer.style.display = 'block';
+                
+                // Check if Leaflet is loaded
+                if (typeof L === 'undefined') {
+                    console.error('[MAP DEBUG] Leaflet not loaded!');
+                    return;
+                }
+                
+                console.log('[MAP DEBUG] Leaflet is loaded, initializing map');
+                
+                try {
+                    // Initialize map with existing coordinates
+                    initMap(currentLat, currentLng);
+                    console.log('[MAP DEBUG] Map initialized successfully');
+                    
+                    // Force map to resize properly after it's shown
+                    setTimeout(() => {
+                        if (map) {
+                            console.log('[MAP DEBUG] Invalidating map size');
+                            map.invalidateSize();
+                            // Re-center on the coordinates
+                            map.setView([currentLat, currentLng], 15);
+                            console.log('[MAP DEBUG] Map re-centered');
+                        }
+                    }, 500);
+                } catch (error) {
+                    console.error('[MAP DEBUG] Error initializing map:', error);
+                }
+            }, 500);
+        }
+    });
+
+
+</script>
+<script>
+let isPropertySubmitting = false;
+
+function handlePropertySubmit() {
+    const form = document.getElementById('addPropertyForm');
+    const submitBtn = document.getElementById('submitBtn');
+
+    console.log('Submit button clicked');
+
+    if (!form || !submitBtn) {
+        console.error('Form or submit button not found');
+        return;
+    }
+
+    // HARD LOCK: JS flag
+    if (isPropertySubmitting) {
+        console.log('Already submitting, ignoring this click');
+        return;
+    }
+    isPropertySubmitting = true;
+
+    // Extra lock: dataset flag
+    submitBtn.dataset.submitting = 'true';
+
+    // Try to visually lock button
+    try {
+        submitBtn.disabled = true;
+        submitBtn.classList.add('processing');
+        submitBtn.innerHTML = `
+            <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+            Processing...
+        `;
+        submitBtn.style.opacity = '0.7';
+        submitBtn.style.cursor = 'not-allowed';
+    } catch (err) {
+        console.error('Error while updating button UI', err);
+    }
+
+    
+
+    // Small delay so browser can repaint button + spinner before navigating
+    console.log('About to submit form');
+    setTimeout(function () {
+        // FINAL FALLBACK: if for some reason button is still clickable in the DOM,
+        // the JS flags above will still stop subsequent clicks.
+        form.submit();
+    }, 100); // bump to 500–1000 if you want to clearly see spinner in dev
+}
+
+// Spinner CSS
+(function() {
+    const style = document.createElement('style');
+    style.textContent = `
+        .spinner-border {
+            display: inline-block;
+            width: 1rem;
+            height: 1rem;
+            vertical-align: -0.125em;
+            border: 0.15em solid currentColor;
+            border-right-color: transparent;
+            border-radius: 50%;
+            animation: spinner-border 0.75s linear infinite;
+        }
+
+        .spinner-border-sm {
+            width: 0.875rem;
+            height: 0.875rem;
+            border-width: 0.125em;
+        }
+
+        @keyframes spinner-border {
+            to { transform: rotate(360deg); }
+        }
+
+        button.processing {
+            pointer-events: none !important;
+        }
+    `;
+    document.head.appendChild(style);
+})();
+</script>
+
+    {% endblock  %}

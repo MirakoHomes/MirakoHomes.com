@@ -1,0 +1,47 @@
+
+{% extends "frontend/base.html" %}
+{% load static %} 
+{% block content %}
+
+    
+    <!-- breadcrumb end -->
+
+    <!-- user dashboard section start -->
+    <section class="user-dashboard small-section">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-3">
+                        {% include "dashboard/Components/sidenav.html" %}
+                    </div>
+                    <div class="col-lg-9">
+                        <div class="dashboard-content">
+                            <div id="dashboard">
+                                <div class="user-wrapper">
+                                    <div class="row">
+                                        
+                                        {% if user_profile.is_property_owner %}
+                                        {% include "dashboard/Components/User/dashboard/owner/owner_dashboard.html" %}
+                                        {% endif %}
+
+
+                                        {% if user_profile.is_property_seeker %}
+                                        {% include "dashboard/Components/User/dashboard/seeker/seeker_dashboard.html" %}
+                                        {% endif %}
+
+                                        {% if user_profile.is_manager %}
+                                        {% include "dashboard/Components/User/dashboard/admin/admin_dashboard.html" %}
+                                        {% endif %}
+
+                                        {% if user_profile.is_writer %}
+                                        {% include "dashboard/Components/User/dashboard/writer/writer_dashboard.html" %}
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    </section>
+    <!-- user dashboard section end -->
+{% endblock  %}

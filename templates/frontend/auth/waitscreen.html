@@ -1,0 +1,76 @@
+{% extends "frontend/base.html" %}
+{% load static %} 
+{% block content %}
+<!-- section start -->
+<section class="login-wrap">
+    <div class="container">
+        <div class="row log-in">
+            <div class="col-xl-5 col-lg-6 col-md-8 col-sm-10 col-12">
+                <div class="theme-card">
+                <div class="title-3 text-start">
+                    <h2>Success!</h2>
+                    
+                        <p class="text-lg font-bold dark:text-white sm:text-xl">
+                        Please check your Email Inbox and spam folder and click on the link to verify your account.
+                        </p>
+                </div>
+                <br/>
+                <br/>
+                <div class="title-3 text-start">
+                  <!-- The h4 element displays the countdown timer -->
+                  <h4 id="countdown">Did not receive Verification Email? Request a new below in 5:00</h4>
+                </div>
+                
+                <!-- The form is initially hidden via inline style -->
+                <form id="resendForm" action="{% url 'resend_verification_email' %}" method="POST" style="display: none;">
+                  {% csrf_token %}
+                  <div class="form-group">
+                    <div class="input-group">
+                      <div class="input-group-prepend">
+                        <div class="input-group-text">
+                          <i data-feather="user"></i>
+                        </div>
+                      </div>
+                      <input type="email" name="email" placeholder="Enter Your email" class="form-control" required>
+                    </div>
+                  </div>
+                  <div>
+                    <button type="submit" class="btn btn-gradient btn-pill color-2 me-sm-3 me-2">Send Verification</button>
+                  </div>
+                </form>
+
+            </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- section end -->
+<script>
+  // Set the countdown time (300 seconds = 5 minutes)
+  let timeLeft = 300;
+  const countdownElement = document.getElementById('countdown');
+  const resendForm = document.getElementById('resendForm');
+
+  // Update the countdown every second
+  const timer = setInterval(() => {
+    let minutes = Math.floor(timeLeft / 60);
+    let seconds = timeLeft % 60;
+    
+    // Ensure two digits for seconds
+    seconds = seconds < 10 ? '0' + seconds : seconds;
+    
+    // Update the text content with the remaining time
+    countdownElement.textContent = "Did not receive Verification Email? Request a new below in " + minutes + ":" + seconds;
+    
+    // When time is up, stop the timer and show the form
+    if (timeLeft <= 0) {
+      clearInterval(timer);
+      // Optionally hide the countdown message or change it to a final message
+      countdownElement.style.display = 'none';
+      resendForm.style.display = 'block';
+    }
+    
+    timeLeft -= 1;
+  }, 1000);
+</script>
+{% endblock  %}

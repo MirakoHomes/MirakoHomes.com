@@ -1,0 +1,36 @@
+{% load static custom_filters session_tags %}
+
+<!-- featured Towns section start -->
+<section class="feature-section bg-comman-2 slick-between">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col">
+                <div class="title-2 text-white">
+                    <h2>Our Featured Locations</h2>
+                    <p>Find homes and properties in different cities and towns.</p>
+                </div>
+                <div class="feature-2 dot-gradient">
+                    {% for city in cities %}
+                    <div>
+                        <a href="{% url 'property_list' %}">
+                        <div class="feature-box">
+                            {% if city.image %}
+                            <img src="{{ city.image.url }}" class="img-fluid" alt="{{ city.name }}" style="height:450px;" loading="lazy" decoding="async">
+                            
+                            {% endif %}
+                            <div class="feature-bottom">
+                                <h3>{{ city.name }}</h3>
+                                <span>{{ city.property_count }}+ Property</span>
+                            </div>
+                        </div>
+                        </a>
+                    </div>
+                    {% endfor %}
+                    
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- feature section end -->

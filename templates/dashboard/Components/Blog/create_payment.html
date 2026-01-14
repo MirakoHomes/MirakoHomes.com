@@ -1,0 +1,141 @@
+{% extends "frontend/base.html" %}
+{% load static %} 
+{% load custom_filters %}
+{% block content %}
+
+    <!-- user dashboard section start -->
+    <section class="user-dashboard small-section">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-3">
+                        {% include "dashboard/Components/sidenav.html" %}
+                    </div>
+                    <div class="col-lg-9">
+                        <div class="dashboard-content">
+                            <div class="create-tab" id="create-property">
+                                <div class="property-wizard common-card">
+                                    <div class="common-header">
+                                        <h5>Payment for: {{ writer.user.first_name }} {{ writer.user.last_name }} -({{ writer.phone }}).</h5>
+                                    </div>
+                                    <div class="create-property-form">
+                                        <div class="form-inputs">
+                                            <h6>Add Payment for: {{ writer.user.first_name }} {{ writer.user.last_name }}.</h6>
+                                            <form id="payment-form" method="POST" action="" enctype="multipart/form-data" class="row gx-2 gx-sm-3">
+                                                {% csrf_token %}
+                                                <div class="form-group col-sm-12">
+                                                    <label for="payment_method">Payment Method:</label>
+                                                    <select class="form-control" id="payment_method" name="payment_method" required>
+                                                        <option value="">Select Payment Method</option>
+                                                        {% for method, label in payment_methods %}
+                                                            <option value="{{ method }}">{{ label }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+                                                <div class="form-group col-sm-12">
+                                                    <label for="amount">Amount (DUE Amount KES.{{writer.available_earnings|compact_number}})</label>
+                                                    <!-- Set max to writer.available_earnings -->
+                                                    <input type="number" class="form-control" id="amount" value="" value="{{writer.available_earnings|compact_number}}" name="amount" min="1" max="{{ writer.available_earnings }}" required>
+                                                </div>
+                                                <div class="form-group col-sm-12">
+                                                    <label for="payment_reference">Payment Reference No. or ID:</label>
+                                                    <input type="text" class="form-control" id="payment_reference" name="payment_reference" required>
+                                                </div>
+                                                <div class="form-group col-sm-12">
+                                                    <label for="payment_date">Payment Date:</label>
+                                                    <!-- The max attribute for date will be set via JS -->
+                                                    <input type="date" class="form-control" id="payment_date" name="payment_date" required>
+                                                </div>
+                                                <div class="form-group col-sm-12">
+                                                    <label for="payment_support_document">Upload Support Document:</label>
+                                                    <input type="file" class="form-control" id="payment_support_document" name="payment_support_document" accept=".pdf,.jpg,.png,.jpeg" required>
+                                                </div>
+                                                <div class="text-end col-sm-12">
+                                                    <button type="button" id="submitBtn" class="btn btn-gradient color-2 btn-pill">Submit Payment</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    </section>
+    <!-- user dashboard section end -->
+    
+    <script src="https://cdn.ckeditor.com/ckeditor5/39.0.2/classic/ckeditor.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set the max date for the payment_date input to today (YYYY-MM-DD)
+            const paymentDateInput = document.getElementById('payment_date');
+            const today = new Date().toISOString().split('T')[0];
+            paymentDateInput.setAttribute('max', today);
+        
+            // Form submission handler
+            document.getElementById('submitBtn').addEventListener('click', function() {
+                const form = document.getElementById('payment-form');
+        
+                // Retrieve input values
+                const paymentMethod = document.getElementById('payment_method').value;
+                const amountField = document.getElementById('amount');
+                const amount = parseFloat(amountField.value);
+                const maxAmount = parseFloat(amountField.getAttribute('max'));
+                const paymentReference = document.getElementById('payment_reference').value.trim();
+                const paymentDate = document.getElementById('payment_date').value;
+                const supportDocument = document.getElementById('payment_support_document').files[0];
+        
+                // Basic client-side validation
+                let errorMessages = [];
+                if (!paymentMethod) { errorMessages.push("Please select a payment method."); }
+                if (!amount || amount < 1) { errorMessages.push("Amount must be a positive number."); }
+                if (amount > maxAmount) { errorMessages.push("Amount cannot exceed your available earnings."); }
+                if (!paymentReference) { errorMessages.push("Please enter a payment reference."); }
+                if (!paymentDate) { 
+                    errorMessages.push("Please select a payment date."); 
+                } else {
+                    // Ensure payment date is not in the future.
+                    if (paymentDate > today) {
+                        errorMessages.push("Payment date cannot be in the future.");
+                    }
+                }
+                if (!supportDocument) { errorMessages.push("Please upload a support document."); }
+        
+                // If there are validation errors, show an alert and stop submission.
+                if (errorMessages.length > 0) {
+                    Swal.fire({
+                        title: 'Missing or Incorrect Fields',
+                        html: errorMessages.join("<br>"),
+                        icon: 'warning',
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+        
+                // Show confirmation dialog before submission.
+                Swal.fire({
+                    title: 'Confirm Payment Submission',
+                    html: `
+                        <b>Payment Method:</b> ${paymentMethod}<br>
+                        <b>Amount:</b> KES ${amount}<br>
+                        <b>Payment Reference:</b> ${paymentReference}<br>
+                        <b>Payment Date:</b> ${paymentDate}<br>
+                        <b>Support Document:</b> ${supportDocument.name}
+                    `,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: "#28a745",
+                    cancelButtonColor: "#d33",
+                    confirmButtonText: 'Yes, submit it!'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        form.submit();
+                    }
+                });
+            });
+        });
+        </script>
+    
+    
+    {% endblock  %}

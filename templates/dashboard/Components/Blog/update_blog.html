@@ -1,0 +1,365 @@
+{% extends "frontend/base.html" %}
+{% load static %} 
+{% block content %}
+
+
+    <!-- user dashboard section start -->
+    <section class="user-dashboard small-section">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-3">
+                        {% include "dashboard/Components/sidenav.html" %}
+                    </div>
+                    <div class="col-lg-9">
+                        <div class="dashboard-content">
+                            <div class="create-tab" id="create-property">
+                                <div class="property-wizard common-card">
+                                    <div class="common-header">
+                                        <h5>Update Blog: {{ blog.title }}</h5>
+                                    </div>
+                                    <div class="create-property-form">
+                                        <div class="form-inputs">
+                                            <h6>Update</h6>
+                                            <form id="UpdateBlogForm" method="POST" enctype="multipart/form-data" enctype="multipart/form-data" class="row gx-2 gx-sm-3">
+                                                {% csrf_token %}
+                                                <div class="form-group col-sm-12">
+                                                    <label for="title">Title <span style="color:red;">*</span></label>
+                                                    <input type="text" name="title" id="title" class="form-control" value="{{ blog.title }}" placeholder="{{ blog.title }}" >
+                                                </div>
+                                                <div class="form-group col-sm-12">
+                                                     <label for="meta_title">Meta Title <span style="color:green;">*Optional</span></label>
+                                                     <input type="text" name="meta_title" id="meta_title" class="form-control" value="{{ blog.meta_title }}" placeholder="Enter SEO meta title">
+                                                 </div>
+                                                 <div class="form-group col-sm-12">
+                                                     <label for="meta_description">Meta Description <span style="color:green;">*Optional</span></label>
+                                                     <textarea name="meta_description" id="meta_description" class="form-control" rows="3" placeholder="Enter SEO meta description">{{ blog.meta_description }}</textarea>
+                                                 </div>
+                                                 <div class="form-group col-sm-12">
+                                                     <label for="meta_keywords">Meta Keywords <span style="color:green;">*Optional</span></label>
+                                                     <input type="text" name="meta_keywords" id="meta_keywords" class="form-control" value="{{ blog.meta_keywords }}" placeholder="Enter SEO meta keywords, comma-separated">
+                                                 </div>
+                                                 <div class="form-group col-sm-12">
+                                                     <label for="details">Description <span style="color:red;">*</span></label>
+                                                     <div class="ck-editor-container">
+                                                         <textarea name="details" id="details" class="form-control django_ckeditor_5" rows="4">{{ blog.details }}</textarea>
+                                                         <div></div>
+                                                             <span class="word-count" id="id_text_script-word-count"></span>
+                                                             <span class="word-count">Text not visible?...toggle dark and light mode!</span>
+                                                         </div>
+                                                 </div>
+                                                 <div class="form-group col-sm-12">
+                                                    <label for="cover_image">Cover Image <span style="color:red;">*</span></label>
+                                                    {% if blog.cover_image %}
+                                                        <div>
+                                                            <img src="{{ blog.cover_image.url }}" alt="Cover Image" style="max-width:200px; margin-bottom:10px;"/>
+                                                        </div>
+                                                    {% endif %}
+                                                    <input type="file" class="form-control" id="cover_image" name="cover_image" accept="image/*"/>
+                                                </div>
+                                                <div class="form-group col-sm-12">
+                                                    <label for="gallery_images">Gallery Images <span style="color:green;">*Optional</span></label>
+                                                    <div id="dropzone" class="custom-dropzone">
+                                                        <p style="color:blue;">Drag & drop images here or click to upload</p>
+                                                        <input type="file" id="gallery_images" name="gallery_images" accept="image/*" multiple hidden />
+                                                    </div>
+                                                    
+                                                    <!-- Display existing gallery images with removal checkboxes -->
+                                                    <div id="preview" class="image-preview">
+                                                        {% for gallery in blog.gallery_images.all %}
+                                                            <div class="gallery-item" style="position: relative; display: inline-block; margin-right: 10px; margin-bottom: 10px;">
+                                                                <img src="{{ gallery.image.url }}" alt="Gallery Image" style="width:100px; height:100px; object-fit:cover; border: 1px solid #ddd; border-radius: 5px;">
+                                                                <div style="text-align: center;">
+                                                                    <label style="font-size: 12px;">
+                                                                        <input type="checkbox" name="remove_gallery_images" value="{{ gallery.id }}">
+                                                                        Remove
+                                                                    </label>
+                                                                </div>
+                                                            </div>
+                                                        {% endfor %}
+                                                    </div>
+                                                </div>
+                                    
+                                                <div class="text-end col-sm-12">
+                                                    <button type="button" id="submitBtn" class="btn btn-gradient color-2 btn-pill">Update</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                    
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    </section>
+    <!-- user dashboard section end -->
+
+    <script src="https://cdn.ckeditor.com/ckeditor5/39.0.2/classic/ckeditor.js"></script>
+
+    <script>
+        // Create a global object to hold editor instances.
+        window.editors = window.editors || {};
+    
+            // A custom plugin that enables the Base64 upload adapter.
+            // (If your build already includes Base64UploadAdapter, you might not need to add this.)
+        
+        function Base64UploadAdapterPlugin(editor) {
+            editor.plugins.get('FileRepository').createUploadAdapter = (loader) => {
+                return {
+                    upload() {
+                        return loader.file
+                            .then(file => new Promise((resolve, reject) => {
+                                const reader = new FileReader();
+                                reader.readAsDataURL(file);
+                                reader.onload = () => {
+                                    resolve({ default: reader.result });
+                                };
+                                reader.onerror = error => {
+                                    reject(error);
+                                };
+                            }));
+                    },
+                    abort() {
+                        // Reject the promise returned from the upload() method.
+                    }
+                };
+            };
+        }
+
+        function updateEditorTheme() {
+            const isDarkMode = document.body.classList.contains('dark-layout');
+            // Use the global editor reference
+            const editor = window.editor;
+            if (editor) {
+                editor.editing.view.change(writer => {
+                    const root = editor.editing.view.document.getRoot();
+                    if (isDarkMode) {
+                        writer.setStyle('background-color', '#333', root);
+                        writer.setStyle('color', '#fff', root);
+                    } else {
+                        writer.removeStyle('background-color', root);
+                        writer.removeStyle('color', root);
+                    }
+                });
+            }
+        }
+    
+        // Initialize CKEditor for the textarea with id="details".
+        ClassicEditor
+            .create(document.querySelector('#details'), {
+                extraPlugins: [ Base64UploadAdapterPlugin ], // Enable Base64 image uploads.
+                image: {
+                    toolbar: [ 'imageTextAlternative', 'imageStyle:full', 'imageStyle:side' ]
+                }
+            })
+            .then(editor => {
+                // Store the editor instance for later use.
+                window.editors["details"] = editor;
+                window.editor = editor; // Global reference used in updateEditorTheme()
+                updateEditorTheme();
+            })
+            .catch(error => {
+                console.error('Error initializing CKEditor:', error);
+            });
+    
+        
+            // Sync CKEditor content with the textarea
+        
+        document.getElementById('submitBtn').addEventListener('click', () => {
+            const editor = window.editors["details"];
+            const form = document.getElementById('UpdateBlogForm');
+            const inputs = form.querySelectorAll('input, textarea, select');
+            let isValid = true;
+    
+            const editorData = editor.getData();
+            document.getElementById('details').value = editorData;
+
+            // Validate that the editor isn’t empty.
+            if (!editorData.trim()) {
+                document.getElementById('details').classList.add('border-red-500');
+                Swal.fire({
+                    title: 'Missing Fields',
+                    text: 'Please fill in the description field of the blog.',
+                    icon: 'warning',
+                    confirmButtonText: 'Okay',
+                });
+                return;
+            } else {
+                document.getElementById('details').classList.remove('border-red-500');
+            }
+    
+            // Reset previous error states
+            inputs.forEach((input) => {
+                input.classList.remove('border-red-500');
+            });
+    
+            // Validate all other inputs
+            inputs.forEach((input) => {
+                if (input.type === 'file') {
+                    const isRequired = input.hasAttribute('required');
+                    const hasFile = input.files.length > 0;
+    
+                    if (isRequired && !hasFile) {
+                        input.classList.add('border-red-500'); // Highlight missing file input
+                        isValid = false;
+                    }
+                } else if (input.hasAttribute('required') && !input.value.trim()) {
+                    input.classList.add('border-red-500'); // Highlight invalid field
+                    isValid = false;
+                }
+            });
+    
+            
+    
+            if (!isValid) {
+                Swal.fire({
+                    title: 'Missing Fields',
+                    text: 'Please fill in all required fields highlighted in red.',
+                    icon: 'warning',
+                    confirmButtonText: 'Okay',
+                });
+                return;
+            }
+    
+            // Confirmation before submission
+            Swal.fire({
+                title: 'Are you sure?',
+                text: 'Do you want to Update this blog?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Update it!',
+                cancelButtonText: 'Cancel',
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const submitBtn = document.getElementById('submitBtn');
+                    // Disable the button and update its text
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = 'Submitting...';
+        
+                    // Submit the form
+                    const form = document.getElementById('UpdateBlogForm'); 
+                    form.submit();
+                }
+            });
+        });
+    </script>
+    
+    <script>
+        const dropzone = document.getElementById('dropzone');
+        const fileInput = document.getElementById('gallery_images');
+        const preview = document.getElementById('preview');
+    
+        dropzone.addEventListener('click', () => {
+            fileInput.click();
+        });
+    
+        dropzone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropzone.style.backgroundColor = '#e9e9e9';
+        });
+    
+        dropzone.addEventListener('dragleave', () => {
+            dropzone.style.backgroundColor = '#f9f9f9';
+        });
+    
+        dropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropzone.style.backgroundColor = '#f9f9f9';
+            handleFiles(e.dataTransfer.files);
+        });
+    
+        fileInput.addEventListener('change', () => {
+            handleFiles(fileInput.files);
+        });
+    
+        function handleFiles(files) {
+            Array.from(files).forEach(file => {
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const imgWrapper = document.createElement('div');
+                        imgWrapper.className = 'img-wrapper';
+    
+                        const img = document.createElement('img');
+                        img.src = e.target.result;
+    
+                        const removeButton = document.createElement('button');
+                        removeButton.innerText = 'Remove';
+                        removeButton.className = 'remove-btn';
+                        removeButton.addEventListener('click', () => {
+                            imgWrapper.remove();
+                        });
+    
+                        imgWrapper.appendChild(img);
+                        imgWrapper.appendChild(removeButton);
+                        preview.appendChild(imgWrapper);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+    </script>
+    
+    <style>
+        .custom-dropzone {
+            border: 2px dashed #ccc;
+            border-radius: 5px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            background-color: #f9f9f9;
+            transition: background-color 0.3s ease;
+        }
+    
+        .custom-dropzone:hover {
+            background-color: #f1f1f1;
+        }
+    
+        .custom-dropzone p {
+            color: #333;
+            margin: 0;
+        }
+    
+        body.dark-layout .custom-dropzone p {
+            color: #fff;
+        }
+    
+        .image-preview {
+            display: flex;
+            flex-wrap: wrap;
+            margin-top: 10px;
+            gap: 10px;
+        }
+    
+        .img-wrapper {
+            position: relative;
+            width: 100px;
+            height: 100px;
+        }
+    
+        .img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+    
+        .remove-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            padding: 2px 5px;
+        }
+    
+        .remove-btn:hover {
+            background: rgba(0, 0, 0, 0.8);
+        }
+    </style> 
+    {% endblock  %}

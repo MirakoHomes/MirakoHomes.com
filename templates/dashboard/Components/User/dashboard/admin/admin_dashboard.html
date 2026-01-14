@@ -1,0 +1,312 @@
+{% load static %}
+{% load custom_filters %}
+
+<div class="common-card">
+    <div class="widgets">
+        <div class="media">
+            <div>
+                <h2>Welcome to your Dashboard {{user.first_name}}.</h2>
+                <p>
+                    You are currently logged in as a <strong>Mirako Website Manager</strong> with <strong>full managerial privileges</strong>, which means you can <strong>view</strong> and <strong>manage</strong> all aspects of this website.
+                  </p>
+                
+            </div>
+        </div>
+    </div>
+</div>
+<div class="col-md-3">
+    <div class="common-card">
+        <div class="widgets">
+            <div class="media">
+                <div class="media-body">
+                    <p>Properties on Sale</p>
+                    <h5>Kes.  <span style="color:blue;font-weight: 600;font-size: 18px">{{for_sale_properties_value|compact_number }}</span></h5>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+<div class="col-md-3">
+    <div class="common-card">
+        <div class="widgets widget-1">
+            <div class="media">
+                <div class="media-body">
+                    <p>Properties for Rent</p>
+                    <h5>Kes.  <span style="color:green;font-weight: 600;font-size: 18px">{{for_rent_properties_value|compact_number }}</span></h5>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+<div class="col-md-3">
+    <div class="common-card">
+        <div class="widgets widget-2">
+            <div class="media">
+                <div class="media-body">
+                    <p>Properties on Lease</p>
+                    <h5>Kes.  <span style="color:purple;font-weight: 600;font-size: 18px">{{for_lease_properties_value|compact_number }}</span></h5>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+<div class="col-md-3">
+    <div class="common-card">
+        <div class="widgets widget-2">
+            <div class="media">
+                <div class="media-body">
+                    <p>Pro* for Investment</p>
+                    <h5>Kes. <span style="color:gold;font-weight: 600;font-size: 18px">{{for_investment_properties_value|compact_number }}</span></h5>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+<div class="col-xl-12 col-md-12">
+    <div class="common-card overview">
+        <div class="common-header">
+            <h5>Properties Total Value = <span style="color:lime;font-weight: 600;font-size: 18px">{{all_properties_value|compact_number}}</span></h5>
+        </div>
+
+    </div>
+</div>
+<div class="col-xl-12 col-md-12">
+    <div class="common-card overview">
+        <div class="common-header">
+            <h5>Properties overview</h5>
+        </div>
+        <ul class="overview-content">
+            <li>
+                <div class="d-flex">
+                    <div>
+                        <p>Featured Properties</p>
+                        <h4>{{featured_properties|compact_number}}</h4>
+                    </div>
+                    <span><span class="label label-success">Featured</span></span>
+                </div>
+            </li>
+            <li>
+                <div class="d-flex">
+                    <div>
+                        <p>Active Properties</p>
+                        <h4>{{active_properties|compact_number}}</h4>
+                    </div>
+                    <span><span class="label label-success">Active</span></span>
+                </div>
+            </li>
+            <li>
+                <div class="d-flex">
+                    <div>
+                        <p>Inactive Properties</p>
+                        <h4>{{inactive_properties|compact_number}}</h4>
+                    </div>
+                    <span><span class="label label-danger">Inactive</span></span>
+                </div>
+                
+            </li>
+        </ul>
+        
+    </div>
+</div>
+<!-- Container-fluid end -->
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-xl-12 large-12">
+            <div class="row">
+                <div class="large-12 col-lg-12 col-md-12">
+                    <div class="card all-properties">
+                        <div class="card-body">
+                            <div class="media">
+                                {% comment %} <img src="{% static 'assets/images/svg/icon/users.svg' %}" class="img-fluid" alt=""> {% endcomment %}
+                                <div class="media-body">
+                                    <h4 class="mb-0">{{all_users}}</h4>
+                                    <h6 class="light-font">Users</h6>
+                                </div>
+                                <a href="{% url "dashboard_all_users" %}" class="arrow-animated">
+                                    Manage all Users
+                                    <i data-feather="chevron-right"></i>
+                                </a>
+                            </div>
+                            <ul class="light-box">
+                                <li>
+                                    <div>
+                                        <h5>{{property_seekers}}</h5>  
+                                        <span class="light-font">Property Seekers</span>                                                                                                          
+                                    </div>
+                                </li>
+                                <li>     
+                                    <div>                                               
+                                        <h5>{{property_owners}}</h5>
+                                        <span class="light-font">Agents</span>                                                       
+                                    </div>
+                                </li>
+                                <li>      
+                                    <div>                                                   
+                                        <h5>{{managers}}</h5>
+                                        <span class="light-font">Managers</span>
+                                        
+                                    </div>
+                                </li>
+                                <li>     
+                                    <div>                                               
+                                        <h5>{{writers}}</h5>
+                                        <span class="light-font">Bloggers</span>                                                       
+                                    </div>
+                                </li>
+                                <li>      
+                                    <div>                                                   
+                                        <h5>{{unknown_users}}</h5>
+                                        <span class="light-font">Unlisted</span>
+                                        
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="large-12 col-lg-12 col-md-12">
+                    <div class="card all-properties">
+                        <div class="card-body">
+                            <div class="media">
+                                {% comment %} <img src="{% static 'assets/images/svg/icon/1.svg' %}" class="img-fluid" alt=""> {% endcomment %}
+                                <div class="media-body">
+                                    <h4 class="mb-0">{{all_properties}}</h4>
+                                    <h6 class="light-font">Properties</h6>
+                                </div>
+                                <a href="{% url "dashboard_all_properties" %}" class="arrow-animated">
+                                    Manage all properties
+                                    <i data-feather="chevron-right"></i>
+                                </a>
+                            </div>
+                            <ul class="light-box">
+                                <li>
+                                    <div>
+                                        <h5>{{featured_properties}}</h5>  
+                                        <span class="light-font">Featured</span>                                                                                                          
+                                    </div>
+                                </li>
+                                <li>
+                                    <div>
+                                        <h5>{{non_featured_properties}}</h5>  
+                                        <span class="light-font">Not Featured</span>                                                                                                          
+                                    </div>
+                                </li>
+                                <li>     
+                                    <div>                                               
+                                        <h5>{{active_properties}}</h5>
+                                        <span class="light-font">Active</span>                                                       
+                                    </div>
+                                </li>
+                                <li>      
+                                    <div>                                                   
+                                        <h5>{{inactive_properties}}</h5>
+                                        <span class="light-font">In-Active</span>
+                                        
+                                    </div>
+                                </li>
+                                <li>      
+                                    <div>                                                   
+                                        <h5>{{reported_properties}}</h5>
+                                        <span class="light-font">Reported</span>
+                                        
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="large-12 col-lg-12 col-md-12">
+                    <div class="card all-properties">
+                        <div class="card-body">
+                            <div class="media">
+                                {% comment %} <img src="{% static 'assets/images/svg/icon/blogs.svg' %}" class="img-fluid" alt=""> {% endcomment %}
+                                <div class="media-body">
+                                    <h4 class="mb-0">{{total_blogs}}</h4>
+                                    <h6 class="light-font">Blogs</h6>
+                                </div>
+                                <a href="{% url "dashboard_all_blogs" %}" class="arrow-animated">
+                                    Manage all Blogs
+                                    <i data-feather="chevron-right"></i>
+                                </a>
+                            </div>
+                            <ul class="light-box">
+                                <li>
+                                    <img src="{% static 'assets/images/svg/icon/sold.png' %}" class="img-fluid" alt="">
+                                    <div>
+                                        <h5>{{active_blogs}}</h5>  
+                                        <span class="light-font">Active</span>                                                                                                          
+                                    </div>
+                                </li>
+                                <li>     
+                                    <img src="{% static 'assets/images/svg/icon/rent.png' %}" class="img-fluid" alt="">
+                                    <div>                                               
+                                        <h5>{{inactive_blogs}}</h5>
+                                        <span class="light-font">In-Active</span>                                                       
+                                    </div>
+                                </li>
+                                <li>      
+                                    <img src="{% static 'assets/images/svg/icon/unlisted.png' %}" class="img-fluid" alt="">
+                                    <div>                                                   
+                                        <h5>{{reported_blogs}}</h5>
+                                        <span class="light-font">Reported</span>
+                                        
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="large-12 col-lg-12 col-md-12">
+                    <div class="card all-properties">
+                        <div class="card-body">
+                            <div class="media">
+                                {% comment %} <img src="{% static 'assets/images/svg/icon/subscription.svg' %}" class="img-fluid" alt=""> {% endcomment %}
+                                <div class="media-body">
+                                    <h4 class="mb-0">{{all_subscriptions}}</h4>
+                                    <h6 class="light-font">Subscriptions</h6>
+                                </div>
+                                
+                            </div>
+                            <ul class="light-box">
+                                <li>
+                                    <div>
+                                        <h5>{{active_subscriptions}}</h5>  
+                                        <span class="light-font">Active</span>                                                                                                          
+                                    </div>
+                                </li>
+                                <li>     
+                                    <div>                                               
+                                        <h5>{{expired_subscriptions}}</h5>
+                                        <span class="light-font">Expired</span>                                                       
+                                    </div>
+                                </li>
+                                <li>      
+                                    <div>                                                   
+                                        <h5>{{income_total}}</h5>
+                                        <span class="light-font">Total Income</span>
+                                    </div>
+                                </li>
+                                <li>      
+                                    <div>                                                   
+                                        <h5>{{income_this_month}}</h5>
+                                        <span class="light-font">Income This month</span>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+</div>
+<!-- Container-fluid end -->
+
+
+
+{% include "dashboard/Components/City/city_table.html" %}

@@ -1,0 +1,170 @@
+{% extends "frontend/base.html" %}
+{% load static custom_filters session_tags %}
+{% block content %}
+<style>
+    .notIE {
+        position: relative;
+        display: inline-block;
+      }
+      select {
+        display: inline-block;
+        height: 30px;
+        width: 150px;
+        outline: none;
+        color: #74646E;
+        border: 1px solid #C8BFC4;
+        border-radius: 6px;
+        box-shadow: inset 1px 1px 2px #DDD8DC;
+        background: #FFF;
+      }
+      
+</style>
+<!-- home section start -->
+<section class="home-section layout-1 layout-9">
+    <div class="container" >
+        <div class="row">
+            <div class="col-xxl-5 col-xl-6 col-lg-7">
+                <div class="home-main arrow-light">
+                    <div class="home-content">
+                        <div>
+                            <img src="{% static 'assets/images/signature/3.png' %}" class="img-fluid" alt="{{webdata.name}}">
+                            <h6>Want to buy or rent Home ?</h6>
+                            {% if user.is_authenticated %}
+                                <h1>{{user.first_name}}! Find exactly what you really ... <span class="typed"> Want</span></h1>
+                                {% else %}
+                                <h1>Find exactly what you really <span class="typed"> Want</span></h1>
+                            {% endif %}
+                            
+                            <a href="{% url "buy_or_sell" %}" class="btn btn-gradient btn-pill color-1">
+                                Buy, Sell or Rent Now! ➚
+                            </a>
+
+                            <div class="looking-icons">
+                                <h5>What are you looking for?</h5>
+                                <ul>
+                                    <li>
+                                        <a href="{% url "buy_or_sell" %}" class="looking-icon">
+                                            <i class="fas fa-building fa-2x"></i>
+                                            <h6>Properties</h6>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="{% url "jobs" %}" class="looking-icon">
+                                            <i class="fas fa-dollar-sign fa-2x"></i>
+                                            <h6>Blogging</h6>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="{% url "invest" %}" class="looking-icon">
+                                            <i class="fas fa-handshake fa-2x"></i>
+                                            <h6>Invest</h6>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="layout-right-img">
+                    <img src="{% static 'assets/images/layout-9.png' %}" alt="{{webdata.name}}" class="img-fluid">
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="snow-effect"></div>
+</section>
+<section class="home-section layout-1 layout-map p-0 bg-light">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12 withmap-horizontal">
+                <div class="search-panel">
+                    <div class="row width-fit">
+                        <form class="row width-fit" method="GET" action="{% url 'property_search' %}">
+                            <!-- County / City Dropdown -->
+                            <div class="col filter">
+                              <div class="media">
+                                <div class="icon-square">
+                                  <i class="fas fa-map-marker-alt"></i>
+                                </div>
+                                <div class="media-body notIE">
+                                  <h4>County</h4>
+                                  <select class="dropdown-toggle" name="country">
+                                    <option value="">Select County</option>
+                                    {% for city in cities %}
+                                      <option value="{{ city.name }}">{{ city.name }}</option>
+                                    {% endfor %}
+                                  </select>
+                                </div>
+                              </div>
+                            </div>
+                          
+                            <!-- Status Dropdown -->
+                            <div class="col filter">
+                              <div class="media">
+                                <div class="icon-square">
+                                  <i class="fas fa-bed"></i>
+                                </div>
+                                <div class="media-body notIE">
+                                  <h4>Bedrooms</h4>
+                                  <select class="dropdown-toggle" name="beds">
+                                    <option value="">Any Bedrooms</option>
+                                    <option value="1">1 Bedroom</option>
+                                    <option value="2">2 Bedrooms</option>
+                                    <option value="3">3 Bedrooms</option>
+                                    <option value="4">4 Bedrooms</option>
+                                    <option value="5">5+ Bedrooms</option>
+                                  </select>
+                                </div>
+                              </div>
+                            </div>
+                          
+                            <!-- Property Type Dropdown -->
+                            <div class="col filter">
+                              <div class="media">
+                                <div class="icon-square">
+                                  <i class="fas fa-search"></i>
+                                </div>
+                                <div class="media-body notIE">
+                                  <h4>Property Type</h4>
+                                  <select class="dropdown-toggle font-roboto" name="propertyType">
+                                    <option value="">Any property type</option>
+                                    {% for value, label in property_types %}
+                                      <option value="{{ value }}">{{ label }}</option>
+                                    {% endfor %}
+                                  </select>
+                                </div>
+                              </div>
+                              <button type="submit" class="btn btn-gradient color-4">Search</button>
+                            </div>
+                          </form>
+                          
+                          
+                          
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- About us section start -->
+<section class="about-main">
+    <div class="container">
+        <div class="row">
+            <div class="col">
+                <div class="title-2">
+                    <h2>About Us</h2>
+                    <p class="font-roboto">{{webdata.about_us}}</p>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</section>
+<!-- About us section end -->
+{% include "frontend/components/Property/property_featured.html" %}
+
+
+
+{% endblock  %}

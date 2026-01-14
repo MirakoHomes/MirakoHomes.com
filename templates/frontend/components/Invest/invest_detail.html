@@ -1,0 +1,178 @@
+
+{% extends "frontend/base.html" %}
+{% load static %} 
+{% block content %}
+{% comment %} {% static 'assets/images/signature/3.png' %} {% endcomment %}
+<!-- breadcrumb start -->
+<section class="breadcrumb-section p-0">
+    <img src="{% static 'assets/images/inner-background.jpg' %}" class="bg-img img-fluid" alt="">
+    <div class="container">
+        <div class="breadcrumb-content">
+            <div>
+                <h2>Invest </h2>
+                <nav aria-label="breadcrumb" class="theme-breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{% url "home" %}">Home</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Invest with us</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- breadcrumb end -->
+
+<!-- agent profile section start -->
+<section class="agent-section property-section">
+    <div class="container">
+        <div class="row ratio_63">
+            <div class="col-xl-12 col-lg-12 property-grid-2">
+                <div class="our-agent theme-card">
+                    <div class="row">
+                        <div class="col-sm-6 ratio_landscape">
+                            <div class="agent-image">
+                                <img src="{% static 'assets/images/agency/5.png' %}" class="img-fluid bg-img" alt="">
+                                <span class="label label-shadow">10 Properties</span>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="agent-wrap">
+                                <div class="our-agent-details">
+                                    <h3><a href="#11">Mirako Heights Apartments</a></h3>
+                                    <p class="font-roboto">Premium Apartments</p>
+                                    <ul class="agent-contact">
+                                        <li><strong>Location:</strong> Kilimani</li>
+                                        <li><strong>Investment Amount:</strong>KSh 10,000,000</li>
+                                        <li><strong>Investment Open:</strong>January 2024 - March 2024</li>
+                                        <li><strong>Projected Return:</strong> 12% per annum</li>
+                                        <li><strong>Timeline: 2 years</strong> 2 years (Expected completion in Q3 2026)</li>
+                                    </ul>
+                                </div>
+                                <ul class="agent-social">
+                                    <li><a href="https://www.facebook.com/" class="facebook"><i class="fab fa-facebook-f"></i></a></li>
+                                    <li><a href="https://twitter.com/" class="twitter"><i class="fab fa-twitter"></i></a></li>
+                                    <li><a href="https://account.google.com/" class="google"><i class="fab fa-google"></i></a></li>
+                                    <li><a href="https://www.linkedin.com/" class="linkedin"><i class="fab fa-linkedin-in"></i></a></li>
+                                </ul>
+                            </div>
+                            <br/>
+                            <a href="{% url "buy_or_sell" %}" class="btn btn-gradient btn-pill color-1">
+                                Invest Now!
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="about-agent theme-card">
+                    <h3>Key Features of Mirako Heights - Premium Apartments</h3>
+                    <p><strong> Prime Location:</strong>  Situated in the heart of Kilimani, Nairobi, a sought-after area for both renters and buyers due to its proximity to key amenities like shopping malls, schools, and hospitals.</p>
+                    <p><strong> Modern Design:</strong>  A sleek, contemporary architectural style with high-end finishes, designed to attract both locals and expatriates looking for luxury living in a central location.</p>
+                    <p><strong> 100 Luxury Apartments:</strong>  The development features 1-3 bedroom apartments with spacious layouts, stylish interiors, and panoramic city views. Perfect for both young professionals and families.</p>
+                    <p><strong> High Demand for Rentals:</strong>  Kilimani is one of Nairobi's top rental markets, offering consistent demand for quality homes, ensuring a stable cash flow for investors.</p>
+                    <p><strong> Project Timeline:</strong>  Expected completion by Q3 2026, with ongoing pre-sale opportunities for early investors.</p>
+                    <p><strong> Capital Appreciation:</strong>  The area is experiencing rapid urban development, with projected property value appreciation of up to 20% over the next 2 years.</p>
+                    <p><strong> Amenities:</strong>  State-of-the-art fitness center, swimming pool, rooftop garden, 24/7 security, and ample parking, catering to residents' lifestyle needs.</p>
+                    <p><strong> Sustainable Development:</strong>  Incorporates eco-friendly elements such as solar power, rainwater harvesting, and energy-efficient appliances, enhancing the property's long-term value.</p>
+                    <p>These key features showcase Mirako Heights as a premium investment opportunity with high potential for both rental income and capital appreciation.</p>                    <div class="row">
+                                    
+                </div>
+                <div class="agency-title">
+                    <h3>Our Agent</h3>
+                </div>
+                <div class="row column-sm property-label">
+                    <div class="col-xl-4 col-md-6 wow fadeInUp">
+                        <div class="property-box">
+                            <div class="agent-image">
+                                <div>
+                                    <img src="{% static 'assets/images/avatar/5.jpg' %}" class="bg-img" alt="">
+                                    <span class="label label-success">Available</span>
+                                    
+                                </div>
+                            </div>
+                            <div class="agent-content">
+                                <h3><a href="agency-profile.html">Zack Ndichu</a></h3>
+                                <p class="font-roboto">Real estate Agent</p>
+                                <ul class="agent-contact">
+                                    <li>
+                                        <i class="fas fa-phone-alt"></i> 
+                                        <span class="phone-number">+254 426015400</span>
+                                        <span class="character">+254 42601****</span>
+                                        <span class="label label-light label-flat color-2">
+                                            show    
+                                            <span>hide</span>
+                                        </span>
+                                    </li>
+                                    <li><i class="fas fa-envelope"></i> zack@mirakohomes.ke</li>
+                                    <li><i class="fas fa-fax"></i> 247 054 787</li>
+                                </ul>
+                                <a href="#">Contact <i class="fas fa-arrow-right"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-4 col-md-6 wow fadeInUp">
+                        <div class="property-box">
+                            <div class="agent-image">
+                                <div>
+                                    <img src="{% static 'assets/images/avatar/3.jpg' %}" class="bg-img" alt="">
+                                    <span class="label label-success">Available</span>
+                                    
+                                </div>
+                            </div>
+                            <div class="agent-content">
+                                <h3><a href="agency-profile.html">Greta Ndichu</a></h3>
+                                <p class="font-roboto">Investment contact agent</p>
+                                <ul class="agent-contact">
+                                    <li>
+                                        <i class="fas fa-phone-alt"></i> 
+                                        <span class="phone-number">+254 5470087201</span>
+                                        <span class="character">+254 547008****</span>
+                                        <span class="label label-light label-flat color-2">
+                                            show    
+                                            <span>hide</span>
+                                        </span>
+                                    </li>
+                                    <li><i class="fas fa-envelope"></i> greta@mirakohomes.ke</li>
+                                    <li><i class="fas fa-fax"></i> 248 200 325</li>
+                                </ul>
+                                <a href="#">Contact <i class="fas fa-arrow-right"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-4 col-md-6 wow fadeInUp">
+                        <div class="property-box">
+                            <div class="agent-image">
+                                <div>
+                                    <img src="{% static 'assets/images/avatar/2.jpg' %}" class="bg-img" alt="">
+                                    <span class="label label-success">Available</span>
+                                    
+                                </div>
+                            </div>
+                            <div class="agent-content">
+                                <h3><a href="agency-profile.html">Bob Ndichu</a></h3>
+                                <p class="font-roboto">General Inquiry Agent</p>
+                                <ul class="agent-contact">
+                                    <li>
+                                        <i class="fas fa-phone-alt"></i> 
+                                        <span class="phone-number">+254 2714203587</span>
+                                        <span class="character">+254 271420****</span>
+                                        <span class="label label-light label-flat color-2">
+                                            show    
+                                            <span>hide</span>
+                                        </span>
+                                    </li>
+                                    <li><i class="fas fa-envelope"></i> bob@mirakohomes.ke</li>
+                                    <li><i class="fas fa-fax"></i> 571 241 925</li>
+                                </ul>
+                                <a href="#">Contact <i class="fas fa-arrow-right"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+            
+        </div>
+    </div>
+</section>
+<!-- agent profile section end -->
+ 
+{% endblock  %}

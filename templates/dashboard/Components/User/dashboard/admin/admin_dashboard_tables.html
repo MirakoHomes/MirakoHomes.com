@@ -1,0 +1,318 @@
+{% load static %}
+
+
+
+<div class="col-xl-12 col-md-12">
+    <div class="common-card property-overview">
+        {% if all_properties %}
+        <div class="common-header">
+            <!--<div class="next-btn text-end">-->
+            <!--    <a href="{% url "download_property_data" %}" class="btn btn-gradient color-2 next1 btn-pill">Download <i class="fas fa-arrow-down ms-2"></i></a>-->
+            <!--</div>-->
+            <div>
+                <h2>All Properties Featured Status management</h2>
+                
+                <a href="{% url 'add_listing' %}">
+                    <span><span class="label" style="background:green;">Add Property</span></span>
+                </a>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-bordernone responsive-table">
+                <thead>
+                    <tr>
+                        <th>Property Details </th>
+                        <th>Active Status</th>
+                        <th>Subscription Status</th>
+                        <th>Featured Status</th>
+                        
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for property in all_properties %}
+                    <tr>
+                        <td style="white-space: nowrap; width: 100%;">
+                            <a href="{% url 'manager_property_detail' property.slug %}">
+                                <div class="d-flex align-items-center">
+                                    <img src="{{property.property_image_cover.url}}" class="img-fluid" alt="{{property.property_name}}" >
+                                    <h6 class="text-truncate" style="margin: 0; max-width: calc(100% - 30px);"> -{{property.property_name}} ➚</h6>
+                                </div>
+                            </a>
+                        </td>
+
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <!-- Combined Button with Tooltip -->
+                                <form action="{% url 'toggle_property_active' property.slug %}" method="post" class="property-activation-form">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="active" value="{% if property.is_active %}false{% else %}true{% endif %}">
+                                    <button 
+                                        type="button" 
+                                        class="btn btn-sm property-activation-btn {% if property.is_active %}btn-success{% else %}btn-danger{% endif %}"
+                                        data-bs-toggle="tooltip" 
+                                        data-bs-placement="top" 
+                                        title="{% if property.is_active %}Click to deactivate{% else %}Click to activate{% endif %}">
+                                        {% if property.is_active %}
+                                            Is Active 
+                                        {% else %}
+                                            Not Active
+                                        {% endif %}
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                        
+                        
+
+                        <td>
+                            <details>
+                                <summary class="cursor-pointer text-blue-600 hover:underline">Subscription Status</summary>
+                                <ul class="pl-5">
+                                    {% if property.is_subscribed %}
+                                    <li>Subscription: 
+                                        <strong style="color:rgb(71, 250, 0)">Subscribed</strong>
+                                    </li>
+                                    <br/>
+                                    <li>Ends on: <strong style="color:rgb(71, 250, 0)"> {{property.subscription_end_date }}</strong></li><br/>
+                                    {% else %}
+                                    <li>Subscription:
+                                        <strong style="color:rgb(250, 0, 0)">Not Subscribed</strong>
+                                    </li>
+                                    {% endif %}
+                                </ul>
+                            </details>
+                        </td>
+                        
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <!-- Combined Button with Tooltip -->
+                                <form action="{% url 'toggle_property_featured' property.slug %}" method="post" class="property-featured-form">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="active" value="{% if property.is_featured %}false{% else %}true{% endif %}">
+                                    <button 
+                                        type="button" 
+                                        class="btn btn-sm property-featured-btn {% if property.is_featured %}btn-success{% else %}btn-danger{% endif %}" 
+                                        data-bs-toggle="tooltip" 
+                                        data-bs-placement="top" 
+                                        title="{% if property.is_featured %}Click to remove from featured{% else %}Click to mark as featured{% endif %}">
+                                        {% if property.is_featured %}
+                                            Is Featured
+                                        {% else %}
+                                            Not Featured
+                                        {% endif %}
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                        
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <br/>
+        {% else %}
+        <div>
+            <h4>No Properties to manage Featured Status.</h4>
+            <br/>
+            <br/>
+            <a href="{% url 'add_listing' %}">
+                <span><span class="label" style="background:green;">Add Property</span></span>
+            </a>
+        </div>
+        {% endif %}
+        {% if all_properties %}
+
+        <span class="show-result">Showing All properties. <span>{{all_properties.count}}</span> Properties.</span>
+        {% endif %}
+    </div>
+</div>
+
+<div class="col-xl-12 col-md-12">
+    <div class="common-card property-overview">
+        <div class="common-header">
+            
+            <!--<div class="next-btn text-end">-->
+            <!--    <a href="{% url "download_blog_analytics" %}" class="btn btn-gradient color-2 next1 btn-pill" >Download <i class="fas fa-arrow-down ms-2"></i></a>-->
+            <!--</div>-->
+            <div>
+                <h2>Blogs Management Table</h2>
+                <a href="{% url 'add_blog' %}">
+                    <span><span class="label btn-success">Add Blog</span></span>
+                </a>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-bordernone responsive-table">
+                <thead>
+                    <tr>
+                        <th>Blog Title</th>
+                        <th>Blog Author</th>
+                        <th>Details</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                {% if all_blogs %}
+                <tbody>
+                        {% for blog in all_blogs %}
+                        <tr>
+                            <td style="white-space: nowrap;">
+                                <div class="d-flex align-items-center">
+                                    <img src="{{ blog.cover_image.url }}" class="img-fluid" alt="{{ blog.title }}">
+                                    <h6 class="align-items-center" style="text-wrap: nowrap; max-width: calc(100% - 30px);">
+                                        <a href="{% url 'manager_blog_detail' blog.slug %}">
+                                            {{ blog.title }} ➚
+                                        </a>
+                                    </h6>
+                                </div>
+                            </td>
+                            
+                            <td style="white-space: nowrap;">
+                                <div class="d-flex align-items-center">
+                                    {% if blog.owner.profile_picture %}
+                                    <img src="{{ blog.owner.profile_picture.url }}" class="img-fluid" alt="{{ blog.title }}">
+                                    {% else %}
+                                    <img src="{% static 'assets/images/profile_default.png' %}" class="img-fluid" alt="{{ blog.title }}">
+                                    {% endif %}
+                                    <h6 class="align-items-center white-space: nowrap;" style="text-wrap: nowrap; max-width: calc(100% - 30px);"> {{ blog.owner.user.first_name }} {{ blog.owner.user.last_name }}</h6>
+                                </div>
+                            </td>
+                            
+                            <td style="white-space: nowrap;">
+                                <details>
+                                    <summary class="cursor-pointer text-blue-600 hover:underline">Details</summary>
+                                    <ul class="pl-5">
+                                        <li>Author Phone: <strong style="color:rgb(71, 250, 0)"><a href="tel:{{ blog.owner.phone }}" 
+                                            data-bs-toggle="tooltip" data-bs-placement="top" title="Click to call {{ blog.owner.user.first_name }} "> {{ blog.owner.phone }}</a></strong></li><br/>
+                                        <li>Author Email: <strong style="color:rgb(71, 250, 0)"><a href="mailto:{{ blog.owner.user.email }}" 
+                                            data-bs-toggle="tooltip" data-bs-placement="top"
+                                            title="Click to Email {{ blog.owner.user.first_name }} "> {{ blog.owner.user.email }}</a></strong></li><br/>
+                                        <li>Views Count: <strong style="color:rgb(71, 250, 0)"> {{ blog.views_count }}</strong> Views.</li><br/>
+                                        <li>Created at: <strong style="color:rgb(71, 250, 0)"> {{ blog.created_at }}</strong></li><br/>
+                                        <li>Updated at: <strong style="color:rgb(71, 250, 0)"> {{ blog.updated_at }}</strong></li>
+                                    </ul>
+                                </details>
+                            </td>
+
+                            
+                            <td style="white-space: nowrap;">
+                                {% if blog.is_active %}
+                                    <span class="label" style="background:green;">
+                                        <a href="{% url 'deactivate_blog' blog.id %}" 
+                                            style="color:white;" 
+                                            data-bs-toggle="tooltip" data-bs-placement="top"
+                                            title="Blog IS ACTIVE Click to Deactivate"
+                                            {% if forloop.first %}data-bs-trigger="hover focus"{% endif %}
+                                            onclick="confirmAction(event, 'Deactivate', 'Are you sure you want to deactivate this blog?', '{% url 'deactivate_blog' blog.id %}')">Active
+                                        </a>
+                                    </span>
+                                {% else %}
+                                    <span class="label" style="background:red;">
+                                        <a href="{% url 'activate_blog' blog.id %}" 
+                                           style="color:white;" 
+                                           data-bs-toggle="tooltip" data-bs-placement="top"
+                                           title="Blog is NOT ACTIVE Click to Activate"
+                                           {% if forloop.first %}data-bs-trigger="hover focus"{% endif %}
+                                           onclick="confirmAction(event, 'Activate', 'Are you sure you want to activate this blog?', '{% url 'activate_blog' blog.id %}')">Not Active</a>
+                                    </span>
+                                {% endif %}
+                                <br/>
+                                <br/>
+                                {% if blog.is_reported %}
+                                    <span class="label" style="background:red;">
+                                        <a href="{% url 'reset_blog_report' blog.id %}" 
+                                            style="color:white;" 
+                                            data-bs-toggle="tooltip" data-bs-placement="top"
+                                            title="Blog is REPORTED Click to Reset it!"
+                                            {% if forloop.first %}data-bs-trigger="hover focus"{% endif %}
+                                            onclick="confirmAction(event, 'Reset', 'Are you sure you want to Reset Report status for this blog?', '{% url 'reset_blog_report' blog.id %}')">Reset
+                                        </a>
+                                    </span>
+                                {% else %}
+                                    <span class="label" style="background:green;">
+                                        <a style="color:white;"  data-bs-toggle="tooltip" data-bs-placement="top" title="Blog is NOT Reported" {% if forloop.first %}data-bs-trigger="hover focus"{% endif %} >Not Reported</a>
+                                    </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                    <tr>
+                        <td colspan="4">
+                            <h4>No Blogs to Show</h4>
+                            <br/>
+                            <a href="{% url 'add_blog' %}">
+                                <span class="label" style="background:green;">Add Blog</span>
+                            </a>
+                        </td>
+                    </tr>
+                </tbody>
+                {% endif %}
+                
+            </table>
+        </div>
+        <br/>
+        {% if blogs %}
+        <span class="show-result">Showing <span>{{blogs.count}} </span>Blog/s</span>
+        {% else %}
+        <span class="show-result">No Blogs Available</span>
+        {% endif %}
+    </div>
+</div>
+
+{% include "dashboard/Components/City/city_table.html" %}
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        
+        // Activation confirmation
+        document.querySelectorAll('.property-activation-btn').forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.preventDefault();
+                let form = button.closest('.property-activation-form');
+                
+                // Determine action based on button text
+                let isActive = button.innerText.trim().toLowerCase() === 'active';
+                let action = isActive ? 'deactivate' : 'activate';
+        
+                Swal.fire({
+                    title: `Are you sure you want to ${action} this property?`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: isActive ? '#d33' : '#28a745',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: `Yes, ${action} it!`
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        form.submit();
+                    }
+                });
+            });
+        });
+        
+        
+
+        // Featured confirmation
+        document.querySelectorAll('.property-featured-btn').forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.preventDefault();
+                let form = button.closest('.property-featured-form');
+                let action = button.innerText.trim();
+                Swal.fire({
+                    title: `Are you sure you want to ${action.toLowerCase()} this property?`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: action.includes('Remove') ? '#d33' : '#28a745',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: `Yes, ${action.toLowerCase()}!`
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        form.submit();
+                    }
+                });
+            });
+        });
+
+        
+    });
+</script>

@@ -1,0 +1,315 @@
+{% load static %}
+<style>
+    /* Responsive table container */
+    .table-container {
+        overflow-x: auto;
+        width: 100%;
+    }
+    
+    /* Table styling */
+    .responsive-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 600px; /* Ensures proper width for scrolling */
+    }
+    
+    /* Table headers */
+    .responsive-table th {
+        padding: 10px;
+        text-align: left;
+        background-color: #f2f2f2;
+        white-space: nowrap; /* Prevents text wrapping */
+        border-bottom: 1px solid #ddd;
+    }
+    
+    /* Table cells */
+    .responsive-table td {
+        padding: 10px;
+        border-bottom: 1px solid #ddd;
+        white-space: nowrap;
+    }
+    
+    /* Property info flex container */
+    .property-info {
+        display: flex;
+        align-items: center;
+    }
+    
+    /* Property image styling */
+    .property-image {
+        max-width: 100px;
+        height: auto;
+        margin-right: 10px;
+        border-radius: 5px;
+    }
+    
+    /* Property name styling */
+    .property-name {
+        margin: 5px;
+        font-size: 16px;
+    }
+    
+    /* Responsive adjustments */
+    @media screen and (max-width: 768px) {
+        .responsive-table {
+            min-width: 100%;
+        }
+    }
+    
+</style>
+<div class="sidebar-user sticky-cls">
+    <div class="user-profile">
+        <div class="media">
+            <div class="change-pic">
+                {% if user_profile.profile_picture %}
+                <img src="{{user_profile.profile_picture.url}}" class="img-fluid update_img" alt="">
+                {% else %}
+                <img src="{% static 'assets/images/profile_default.png' %}" class="img-fluid update_img" alt="">
+                {% endif %}
+                
+            </div>
+            <div class="media-body">
+                <h5>{{user.first_name|truncatechars:9}} {{user.last_name|truncatechars:9}} </h5>
+                <h6 class="font-roboto">{{user.email|truncatechars:14}}</h6>
+                <h6 class="font-roboto mb-0">{{user_profile.phone}}</h6>
+            </div>
+        </div>
+        <div class="connected-social">
+            <h6>Connect with Us</h6>
+            <ul class="agent-social">
+                {% if webdata.facebook_link %}
+                <li><a href="{{webdata.facebook_link}}" class="facebook"><i class="fab fa-facebook-f"></i></a></li>
+                {% endif %}
+                {% if webdata.twitter_link %}
+                <li><a href="{{webdata.twitter_link}}" class="twitter"><i class="fab fa-twitter"></i></a></li>
+                {% endif %}
+                {% if webdata.instagram_link %}
+                <li><a href="{{webdata.instagram_link}}" class="google"><i class="fab fa-instagram"></i></a></li>
+                {% endif %}
+                {% if webdata.linkedin_link %}
+                <li><a href="{{webdata.linkedin_link}}" class="linkedin"><i class="fab fa-linkedin-in"></i></a></li>
+                {% endif %}
+                {% if webdata.youtube_link %}
+                <li><a href="{{webdata.youtube_link}}" class="google"><i class="fab fa-youtube"></i></a></li>
+                {% endif %}
+                {% if webdata.tiktok_link %}
+                <li><a href="{{webdata.tiktok_link}}" class="twitter"><i class="fab fa-tiktok"></i></a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+    <div class="dashboard-list">
+        <ul class="nav nav-tabs right-line-tab">
+            <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" 
+                   href="{% url 'Dashboard' %}">Dashboard</a>
+            </li>
+            {% if user_profile.is_manager %}
+            <li class="nav-item">
+                <a class="nav-link" 
+                   href="{% url "dashboard_all_users" %}">Users Management</a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" 
+                   href="{% url "dashboard_all_properties" %}">Property Management</a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" 
+                   href="{% url "dashboard_all_blogs" %}">Blogs Management</a>
+            </li>
+            {% endif %}
+            {% if user_profile.is_property_owner %}
+            
+            
+            <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.url_name == 'add_listing' %}active{% endif %}" 
+                   href="{% url 'add_listing' %}">Add a Property</a>
+            </li>
+            {% endif %}
+
+            {% if user_profile.is_writer %}
+            <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.url_name == 'add_blog' %}active{% endif %}" 
+                   href="{% url 'add_blog' %}">Add Blog</a>
+            </li>
+            {% endif %}
+
+            <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.url_name == 'user_profile' %}active{% endif %}" 
+                   href="{% url 'user_profile' %}">My profile</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.url_name == 'property_favorite' %}active{% endif %}" 
+                   href="{% url "property_favorite" %}">Favourites</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.url_name == 'user_settings' %}active{% endif %}" 
+                   href="{% url 'user_settings' %}">Settings</a>
+            </li>
+            <li class="nav-item">
+                <a href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#logout" class="nav-link">Log out</a>
+            </li>
+        </ul>        
+    </div>
+</div>
+
+
+
+<!-- edit profile modal start -->
+<div class="modal fade edit-profile-modal" id="edit-profile">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Profile</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form action="{% url 'user_profile' %}" method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="row gx-3">
+                        <div class="form-group col-md-12">
+                            <div class="change-pic">
+                                {% if user_profile.profile_picture %}
+                                <img id="profilePreview" src="{{ user_profile.profile_picture.url }}" 
+                                     class="img-fluid update_img" style="width:70px; height:auto;" alt="">
+                                {% else %}
+                                <img id="profilePreview" src="{% static 'assets/images/profile_default.png' %}" 
+                                     class="img-fluid update_img" style="width:70px; height:auto;" alt="">
+                                {% endif %}
+                                <br/>
+                                <br/>
+                                <input type="file" id="profilePictureInput" name="profile_picture" style="display:none;">
+                                <button type="button" class="btn btn-gradient color-2 btn-pill" onclick="document.getElementById('profilePictureInput').click();"> Upload Image</button>
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label for="first">First Name</label>
+                            <input type="text" class="form-control" id="first" name="first_name" value="{{ user.first_name }}" required>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label for="last">Last Name</label>
+                            <input type="text" class="form-control" id="last" name="last_name" value="{{ user.last_name }}" required>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label for="phone">Phone</label>
+                            <input type="text" class="form-control" id="phone" name="phone" value="{{ user_profile.phone }}" required>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label for="email">Email (Not Editable.)</label>
+                            <input type="text" class="form-control" id="email" value="{{ user.email }}" readonly>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-dashed color-2 btn-pill" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-gradient color-2 btn-pill">Save changes</button>
+                    </div>
+                </form>
+            </div>
+            
+        </div>
+    </div>
+</div>
+<!-- edit profile modal start -->
+
+
+<!-- edit password modal start -->
+<div class="modal fade edit-profile-modal" id="edit-password">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Change password</h5>
+                
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="change-password-form" action="{% url 'change_password' %}" method="POST" enctype="multipart/form-data" onsubmit="return validatePassword()">
+                    {% csrf_token %}
+                    
+                    <div class="row gx-3">
+                        <div class="form-group col-12">
+                            <div class="input-group">
+                                
+                                <input name="old_password" type="password" id="pwd-input-d" placeholder="Enter Current/Old Password" class="form-control" required>
+                                <div class="input-group-apend">
+                                    <div class="input-group-text">
+                                        <i id="pwd-icon-d" class="far fa-eye-slash"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group col-12">
+                            <div class="input-group">
+                                
+                                <input name="new_password1" type="password" id="pwd-input" placeholder="Enter Password" class="form-control" required>
+                                <div class="input-group-apend">
+                                    <div class="input-group-text">
+                                        <i id="pwd-icon" class="far fa-eye-slash"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group col-12">
+                            <div class="input-group">
+                                
+                                <input name="new_password2" type="password" id="pwd-input-c" placeholder="Confirm Password *" class="form-control" required>
+                                <div class="input-group-apend">
+                                    <div class="input-group-text">
+                                        <i id="pwd-icon-c" class="far fa-eye-slash"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="password-match-status" class="text-muted" style="font-size: 0.9em; margin-top: 5px;"></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-dashed color-2 btn-pill" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-gradient color-2 btn-pill" >Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    function validatePasswordChange() {
+        const newPassword1 = document.getElementById("pwd-input").value;
+        const newPassword2 = document.getElementById("pwd-input-c").value;
+
+        if (newPassword1 !== newPassword2) {
+            alert("New passwords do not match. Please try again.");
+            return false;
+        }
+        return true;
+    }
+</script>
+<script>
+    function validatePassword() {
+        const newPassword1 = document.getElementById("pwd-input").value;
+        const newPassword2 = document.getElementById("pwd-input-c").value;
+        const form = document.getElementById("change-password-formx");
+
+        if (newPassword1 !== newPassword2) {
+            alert("New passwords do not match. Please try again.");
+        } else {
+            form.submit();
+        }
+    }
+</script>
+<script>
+    document.getElementById('profilePictureInput').addEventListener('change', function(event) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('profilePreview').src = e.target.result;
+            }
+            reader.readAsDataURL(file);
+        }
+    });
+</script>

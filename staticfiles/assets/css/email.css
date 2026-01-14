@@ -1,0 +1,178 @@
+body {
+    font-family: Roboto, sans-serif;
+    position: relative;
+    background: white;
+    font-size: 14px;
+    color: black;
+}
+
+ul {
+    margin: 0;
+    padding: 0;
+}
+
+li {
+    display: inline-block;
+    text-decoration: unset;
+}
+
+a {
+    text-decoration: none;
+}
+
+.main-logo {
+    margin: -6px 0 -15px -18px;
+}
+
+.btn {
+    background-color: #292929;
+    border-color: transparent;
+    -webkit-print-color-adjust: exact;
+    letter-spacing: 0.4px;
+    border-radius: 4px;
+    font-weight: 500;
+    font-size: 14px;
+    line-height: 19px;
+    color: #FFFFFF;
+    cursor: pointer;
+    padding: 7px 13px;
+    -webkit-box-shadow: 1px 11px 20px 0px rgba(233, 179, 14, 0.12);
+    box-shadow: 1px 11px 20px 0px rgba(233, 179, 14, 0.12);
+    text-transform: capitalize;
+
+}
+
+.btn:focus {
+    outline: none;
+}
+
+.text-center {
+    text-align: center
+}
+
+.template-width {
+    width: 724px;
+}
+
+.home-section {
+    height: 350px;
+    width: 100%;
+    position: relative;
+}
+
+.property-section .property-img {
+    width: 280px;
+    height: auto;
+    margin-top: 20px;
+    border-radius: 8px;
+}
+.property-section tr td a {
+    display: block;
+    position: relative;
+}
+.property-section tr td a .label {
+    position: absolute;
+    left: 10px;
+    top: 30px;
+}
+.label {
+    border-radius: 5px;
+    padding: 4px 10px 3px;
+    font-weight: 500;
+    font-size: 10px;
+    color: #fff;
+    display: inline-block;
+    text-transform: capitalize;
+}
+.label-shadow {
+    background-color: #f13439;
+    -webkit-box-shadow: 0 0 16px 5px rgba(241, 52, 57, 0.2);
+    box-shadow: 0 0 16px 5px rgba(241, 52, 57, 0.2);
+}
+.label-success {
+    background: #89c826;
+}
+
+.bottom-bg {
+    width: 100%;
+    height: 150px;
+    background-blend-mode: overlay;
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-color: rgba(0, 0, 0, 0.16);
+}
+
+.choose-section {
+    width: 130px;
+}
+
+.choose-section img {
+    width: 55px;
+    opacity: 0.7;
+}
+
+@media (max-width: 767px) {
+    .template-width {
+        width: 550px;
+    }
+
+    .property-section .property-img {
+        width: 220px;
+    }
+
+    .choose-section img {
+        width: 50px;
+    }
+
+}
+
+@media (max-width: 576px) {
+    .template-width {
+        width: 420px;
+    }
+
+    .menu {
+        margin-top: 10px;
+    }
+
+    .header {
+        display: block;
+    }
+
+    .header td {
+        display: block;
+        text-align: center;
+    }
+
+    .top-bar table {
+        margin: 0 auto;
+        float: unset !important;
+    }
+
+    .top-bar table+table {
+        margin-top: 10px;
+    }
+
+    .home-section {
+        height: 250px;
+    }
+
+    .property-section .property-img {
+        width: 150px;
+    }
+
+    .choose-section {
+        width: 70px;
+    }
+
+    .choose-section img {
+        width: 36px;
+    }
+}
+
+
+@media (max-width: 480px) {
+    .template-width {
+        width: 300px;
+    }
+}

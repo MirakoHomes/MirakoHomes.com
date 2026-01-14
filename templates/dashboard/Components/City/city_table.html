@@ -1,0 +1,88 @@
+{% load static %}
+
+<div class="col-xl-12 col-md-12">
+    <div class="common-card property-overview">
+        <div class="common-header">
+           
+            <div>
+                <h2>County Table</h2>
+                <a href="{% url 'add_city' %}">
+                    <span><span class="label btn-success">Add County</span></span>
+                </a>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-bordernone responsive-table" ->
+                <thead>
+                    <tr>
+                        
+                        <th>County</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                {% if cities %}
+                <tbody>
+                        {% for city in cities %}
+                        <tr style="white-space: nowrap; width: 100%;"> -
+                            <td>
+                                <div class="d-flex align-items-center" ->
+                                    
+                                    <h6 class="text-truncate" style="margin: 0; max-width: calc(100% - 60px);"> -{{city.name}}</h6>
+                                </div>
+                            </td>
+                            <td>
+                                
+                                <span class="label label-success">
+                                    <a href="{% url 'update_city' city.slug %}" style="color:white;"
+                                    onclick="confirmActionCity(event, 'Update', 'Are you sure you want to Update this City/Town?', '{% url 'update_city' city.slug %}')">Update</a>
+                                </span>
+                                <span class="label label-danger">
+                                    <a href="{% url 'delete_city' city.id %}" 
+                                       style="color:white;" 
+                                       onclick="confirmActionCity(event, 'Delete', 'Are you sure you want to delete this City/Town?', '{% url 'delete_city' city.id %}')">Delete</a>
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                    <tr>
+                        <td colspan="4">
+                            <h4>No Towns/Cities to Show</h4>
+                            <br/>
+                            <a href="{% url 'add_city' %}">
+                                <span class="label" style="background:green;">Add Town/City</span>
+                            </a>
+                        </td>
+                    </tr>
+                </tbody>
+                {% endif %}
+                
+            </table>
+        </div>
+        <br/>
+        {% if cities %}
+        <span class="show-result">Showing <span>{{cities.count}} </span>Towns/Cities.</span>
+        {% else %}
+        <span class="show-result">No Towns/Cities Available</span>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    function confirmActionCity(event, action, message, url) {
+        event.preventDefault();
+        Swal.fire({
+            title: action,
+            text: message,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, ' + action.toLowerCase() + ' it!'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = url;
+            }
+        });
+    }
+</script>

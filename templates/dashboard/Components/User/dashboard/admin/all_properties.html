@@ -1,0 +1,951 @@
+{% extends "frontend/base-admin.html" %}
+{% load static %} 
+{% block content %}
+<section class="user-dashboard small-section">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-3">
+                        {% include "dashboard/Components/sidenav.html" %}
+                    </div>
+                    <div class="col-lg-9">
+                        <div class="dashboard-content">
+                            <div id="dashboard">
+                                <div class="user-wrapper">
+                                    <div class="row">
+
+                                            <div class="col-xl-12 col-md-12">
+                                                <div class="common-card property-overview">
+                                                    {% if new_properties %}
+                                                    <div class="common-header">
+                                                        
+                                                        <div>
+                                                            <h2>Properties waiting for Approval and Activation</h2>
+                                                            
+                                                            
+                                                        </div>
+                                                    </div>
+                                                    <div class="table-responsive">
+                                                        <table id="new-properties-table" class="table table-bordernone responsive-table">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>ID.</th>
+                                                                    <th>Property Details </th>
+                                                                    <th>Property Review </th>
+                                                                    <th>Active Status</th>
+                                                                    <th>Property Owner Contact</th>
+                                                                    <th>Subscription Status</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody id="new-properties-body">
+                                                                {% for property in new_properties %}
+                                                                <tr>
+                                                                    <td>{{ property.id }}</td>
+                                                                    <td style="white-space: nowrap; width: 100%;">
+                                                                        <a href="{% url 'manager_property_detail' property.slug %}">
+                                                                            <div class="d-flex align-items-center">
+                                                                                <img src="{{property.property_image_cover.url}}" class="img-fluid" alt="{{property.property_name}}" >
+                                                                                <h6 class="text-truncate" style="margin: 0; max-width: calc(100% - 30px);"> -{{property.property_name}} ➚</h6>
+                                                                            </div>
+                                                                        </a>
+                                                                    </td>
+                                                                    <td class="d-flex align-items-center flex-column gap-1">
+                                                                        
+                                                                        <a href="{% url 'manager_property_detail' property.slug %}">
+                                                                            <span class="label btn-info">
+                                                                            Open to Review  ➚
+                                                                            </span>
+                                                                        </a>
+                                                                    </td>
+                                                                    
+                                                                    <td>
+                                                                        <div class="d-flex align-items-center gap-2">
+                                                                            <!-- Combined Button with Tooltip -->
+                                                                            <form action="{% url 'toggle_property_active' property.slug %}" method="post" class="property-activation-form">
+                                                                                {% csrf_token %}
+                                                                                <input type="hidden" name="active" value="{% if property.is_active %}false{% else %}true{% endif %}">
+                                                                                <button 
+                                                                                    type="button" 
+                                                                                    class="btn btn-sm property-activation-btn {% if property.is_active %}btn-success{% else %}btn-danger{% endif %}"
+                                                                                    data-bs-toggle="tooltip" 
+                                                                                    data-bs-placement="top" 
+                                                                                    title="{% if property.is_active %}This Property is Active Click to deactivate{% else %}This Property is NOT Active Click to Approve and activate{% endif %}"
+                                                                                    data-active="{{ property.is_active|yesno:'true,false' }}">
+                                                                                    {% if property.is_active %}
+                                                                                        Is Approved & Active 
+                                                                                    {% else %}
+                                                                                        Not Active & Pending Approval
+                                                                                    {% endif %}
+                                                                                </button>
+                                                                            </form>
+                                                                        </div>
+                                                                    </td>
+                                                                    
+                                                                    <td>
+                                                                        <details>
+                                                                            <summary class="cursor-pointer text-blue-600 hover:underline">Property Owner Contact</summary>
+                                                                            <ul class="pl-5">
+                                                                                <li>Name: 
+                                                                                    <strong style="color:rgb(71, 250, 0)">{{property.owner.user.first_name }} {{property.owner.user.last_name }}</strong>
+                                                                                </li>
+                                                                                <br/>
+                                                                                <li>Phone: <strong style="color:blue">
+                                                                                    <a href="tel:{{property.owner.phone }}" >{{property.owner.phone }}</a>
+                                                                                    </strong></li><br/>
+                                                                                <br/>
+                                                                                <li>Email:
+                                                                                    <strong style="color:purple">
+                                                                                        <a href="mailto:{{property.owner.user.email }}" >{{property.owner.user.email }}</a>
+                                                                                    </strong>
+                                                                                </li>
+                                                                            </ul>
+                                                                        </details>
+                                                                    </td>
+
+                                                                    <td>
+                                                                        <details>
+                                                                            <summary class="cursor-pointer text-blue-600 hover:underline">Subscription Status</summary>
+                                                                            <ul class="pl-5">
+                                                                                {% if property.is_subscribed %}
+                                                                                <li>Subscription: 
+                                                                                    <strong style="color:rgb(71, 250, 0)">Subscribed</strong>
+                                                                                </li>
+                                                                                <br/>
+                                                                                <li>Ends on: <strong style="color:rgb(71, 250, 0)"> {{property.subscription_end_date }}</strong></li><br/>
+                                                                                {% else %}
+                                                                                <li>Subscription:
+                                                                                    <strong style="color:rgb(250, 0, 0)">Not Subscribed</strong>
+                                                                                </li>
+                                                                                {% endif %}
+                                                                            </ul>
+                                                                        </details>
+                                                                    </td>
+                                                                    
+                                                                </tr>
+                                                                {% endfor %}
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                    <!-- Pagination for New Properties -->
+                                                    <nav class="theme-pagination">
+                                                        <ul class="pagination">
+                                                        {% if new_properties.has_previous %}
+                                                            <li class="page-item">
+                                                            <a class="page-link pagination-link" href="?new_page={{ new_properties.previous_page_number }}" aria-label="Previous">
+                                                                <span aria-hidden="true">«..</span>
+                                                                <span class="sr-only">Previous</span>
+                                                            </a>
+                                                            </li>
+                                                        {% else %}
+                                                            <li class="page-item disabled">
+                                                            <span class="page-link" aria-label="Previous">
+                                                                <span aria-hidden="true">«..</span>
+                                                            </span>
+                                                            </li>
+                                                        {% endif %}
+
+                                                        {% for i in new_properties.paginator.page_range %}
+                                                            <li class="page-item {% if new_properties.number == i %}active{% endif %}">
+                                                            <a class="page-link" href="?new_page={{ i }}">{{ i }}</a>
+                                                            </li>
+                                                        {% endfor %}
+
+                                                        {% if new_properties.has_next %}
+                                                            <li class="page-item">
+                                                            <a class="page-link pagination-link" href="?new_page={{ new_properties.next_page_number }}" aria-label="Next">
+                                                                <span aria-hidden="true">..»</span>
+                                                                <span class="sr-only">Next</span>
+                                                            </a>
+                                                            </li>
+                                                        {% else %}
+                                                            <li class="page-item disabled">
+                                                            <span class="page-link" aria-label="Next">
+                                                                <span aria-hidden="true">..»</span>
+                                                            </span>
+                                                            </li>
+                                                        {% endif %}
+                                                        </ul>
+                                                    </nav>
+                                                    {% else %}
+                                                    <div>
+                                                        <h4>No Properties to manage.</h4>
+                                                        <br/>
+                                                        <br/>
+                                                        <a href="{% url 'add_listing' %}">
+                                                            <span><span class="label" style="background:green;">Add Property</span></span>
+                                                        </a>
+                                                    </div>
+                                                    {% endif %}
+                                                    {% if new_properties %}
+
+                                                    <span class="show-result">Showing <span>{{new_properties.paginator.count}}</span> Properties waiting for Approval and Activation.</span>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                            <br/>
+
+                                            <div class="col-xl-12 col-md-12" id="active_properties">
+                                                <div class="common-card property-overview">
+                                                    {% if active_properties %}
+                                                    <div class="common-header">
+                                                        
+                                                        <div>
+                                                            <h2>All Active and Approved Properties</h2>
+                                                            
+                                                        </div>
+                                                    </div>
+                                                    <div class="table-responsive">
+                                                        <table id="active-properties-table"  class="table table-bordernone responsive-table">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>ID.</th>
+                                                                    <th>Property Details </th>
+                                                                    <th>Property Page </th>
+                                                                    <th>Active Status</th>
+                                                                    <th>Property Owner Contact</th>
+                                                                    <th>Subscription Status</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody id="active-properties-body" >
+                                                                {% for property in active_properties %}
+                                                                <tr>
+                                                                    <td>{{ property.id }}</td>
+                                                                    <td style="white-space: nowrap; width: 100%;">
+                                                                        <a href="{% url 'property_detail' property.slug %}">
+                                                                            <div class="d-flex align-items-center">
+                                                                                <img src="{{property.property_image_cover.url}}" class="img-fluid" alt="{{property.property_name}}" >
+                                                                                <h6 class="text-truncate" style="margin: 0; max-width: calc(100% - 30px);"> -{{property.property_name}} ➚</h6>
+                                                                            </div>
+                                                                        </a>
+                                                                    </td>
+                                                                    <td class="d-flex align-items-center flex-column gap-1">
+                                                                        
+                                                                        <a href="{% url 'property_detail' property.slug %}">
+                                                                            <span class="label btn-success">
+                                                                            Open Property Page  ➚
+                                                                            </span>
+                                                                        </a>
+                                                                    </td>
+                                                                    
+                                                                    <td>
+                                                                        <div class="d-flex align-items-center gap-2">
+                                                                            <!-- Combined Button with Tooltip -->
+                                                                            <form action="{% url 'toggle_property_active' property.slug %}" method="post" class="property-activation-form">
+                                                                                {% csrf_token %}
+                                                                                <input type="hidden" name="active" value="{% if property.is_active %}false{% else %}true{% endif %}">
+                                                                                <button 
+                                                                                    type="button" 
+                                                                                    class="btn btn-sm property-activation-btn {% if property.is_active %}btn-success{% else %}btn-danger{% endif %}"
+                                                                                    data-bs-toggle="tooltip" 
+                                                                                    data-bs-placement="top" 
+                                                                                    title="{% if property.is_active %}This Property is Active Click to deactivate{% else %}This Property is NOT Active Click to Approve and activate{% endif %}"
+                                                                                    data-active="{{ property.is_active|yesno:'true,false' }}">
+                                                                                    {% if property.is_active %}
+                                                                                        Is Approved & Active 
+                                                                                    {% else %}
+                                                                                        Not Active & Pending Approval
+                                                                                    {% endif %}
+                                                                                </button>
+                                                                            </form>
+                                                                        </div>
+                                                                    </td>
+                                                                    
+                                                                    <td>
+                                                                        <details>
+                                                                            <summary class="cursor-pointer text-blue-600 hover:underline">Property Owner Contact</summary>
+                                                                            <ul class="pl-5">
+                                                                                <li>Name: 
+                                                                                    <strong style="color:rgb(71, 250, 0)">{{property.owner.user.first_name }} {{property.owner.user.last_name }}</strong>
+                                                                                </li>
+                                                                                <br/>
+                                                                                <li>Phone: <strong style="color:blue">
+                                                                                    <a href="tel:{{property.owner.phone }}" >{{property.owner.phone }}</a>
+                                                                                    </strong></li><br/>
+                                                                                <br/>
+                                                                                <li>Email:
+                                                                                    <strong style="color:purple">
+                                                                                        <a href="mailto:{{property.owner.user.email }}" >{{property.owner.user.email }}</a>
+                                                                                    </strong>
+                                                                                </li>
+                                                                            </ul>
+                                                                        </details>
+                                                                    </td>
+
+                                                                    <td>
+                                                                        <details>
+                                                                            <summary class="cursor-pointer text-blue-600 hover:underline">Subscription Status</summary>
+                                                                            <ul class="pl-5">
+                                                                                {% if property.is_subscribed %}
+                                                                                <li>Subscription: 
+                                                                                    <strong style="color:rgb(71, 250, 0)">Subscribed</strong>
+                                                                                </li>
+                                                                                <br/>
+                                                                                <li>Ends on: <strong style="color:rgb(71, 250, 0)"> {{property.subscription_end_date }}</strong></li><br/>
+                                                                                {% else %}
+                                                                                <li>Subscription:
+                                                                                    <strong style="color:rgb(250, 0, 0)">Not Subscribed</strong>
+                                                                                </li>
+                                                                                {% endif %}
+                                                                            </ul>
+                                                                        </details>
+                                                                    </td>
+                                                                    
+                                                                </tr>
+                                                                {% endfor %}
+                                                            </tbody>
+                                                        </table>
+                                                        
+                                                    </div>
+                                                    <!-- Pagination for active Properties -->
+                                                    <nav class="theme-pagination">
+                                                        <ul class="pagination">
+                                                        {% if active_properties.has_previous %}
+                                                            <li class="page-item">
+                                                            <a class="page-link pagination-link" href="?active_page={{ active_properties.previous_page_number }}#active_properties" aria-label="Previous">
+                                                                <span aria-hidden="true">«..</span>
+                                                                <span class="sr-only">Previous</span>
+                                                            </a>
+                                                            </li>
+                                                        {% else %}
+                                                            <li class="page-item disabled">
+                                                            <span class="page-link" aria-label="Previous">
+                                                                <span aria-hidden="true">«..</span>
+                                                            </span>
+                                                            </li>
+                                                        {% endif %}
+
+                                                        {% for i in active_properties.paginator.page_range %}
+                                                            <li class="page-item {% if active_properties.number == i %}active{% endif %}">
+                                                            <a class="page-link" href="?active_page={{ i }}#active_properties">{{ i }}</a>
+                                                            </li>
+                                                        {% endfor %}
+
+                                                        {% if active_properties.has_next %}
+                                                            <li class="page-item">
+                                                            <a class="page-link pagination-link" href="?active_page={{ active_properties.next_page_number }}#active_properties" aria-label="Next">
+                                                                <span aria-hidden="true">..»</span>
+                                                                <span class="sr-only">Next</span>
+                                                            </a>
+                                                            </li>
+                                                        {% else %}
+                                                            <li class="page-item disabled">
+                                                            <span class="page-link" aria-label="Next">
+                                                                <span aria-hidden="true">..»</span>
+                                                            </span>
+                                                            </li>
+                                                        {% endif %}
+                                                        </ul>
+                                                    </nav>
+                                                    {% else %}
+                                                    <div>
+                                                        <h4>No Properties to manage.</h4>
+                                                        <br/>
+                                                        <br/>
+                                                        <a href="{% url 'add_listing' %}">
+                                                            <span><span class="label" style="background:green;">Add Property</span></span>
+                                                        </a>
+                                                    </div>
+                                                    {% endif %}
+                                                    {% if active_properties %}
+
+                                                    <span class="show-result">Showing All <span>{{active_properties.paginator.count}}</span> Active and Approved Properties.</span>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+
+                                            <br/>
+
+                                            <div class="col-xl-12 col-md-12" id="reported_properties">
+                                                <div class="common-card property-overview">
+                                                    {% if reported_properties %}
+                                                    <div class="common-header">
+                                                        
+                                                        <div>
+                                                            <h2>All Reported Properties</h2>
+                                                            
+                                                        </div>
+                                                    </div>
+                                                    <div class="table-responsive">
+                                                        <table id="reported-properties-table" class="table table-bordernone responsive-table">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>ID.</th>
+                                                                    <th>Property Details </th>
+                                                                    <th>Property Review </th>
+                                                                    <th>Active Status</th>
+                                                                    <th>Property Owner Contact</th>
+                                                                    <th>Subscription Status</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody id="reported-properties-body" >
+                                                                {% for property in reported_properties %}
+                                                                <tr>
+                                                                    <td>{{ property.id }}</td>
+                                                                    <td style="white-space: nowrap; width: 100%;">
+                                                                        <a href="{% url 'manager_property_detail' property.slug %}">
+                                                                            <div class="d-flex align-items-center">
+                                                                                <img src="{{property.property_image_cover.url}}" class="img-fluid" alt="{{property.property_name}}" >
+                                                                                <h6 class="text-truncate" style="margin: 0; max-width: calc(100% - 30px);"> -{{property.property_name}} ➚</h6>
+                                                                            </div>
+                                                                        </a>
+                                                                    </td>
+                                                                    <td class="d-flex align-items-center flex-column gap-1">
+                                                                        
+                                                                        <a href="{% url 'manager_property_detail' property.slug %}">
+                                                                            <span class="label btn-info">
+                                                                            Open to Review  ➚
+                                                                            </span>
+                                                                        </a>
+                                                                    </td>
+                                                                    
+                                                                    <td style="white-space: nowrap;">
+                                                                        {% if property.is_reported %}
+                                                                                <span class="label" style="background:red;">
+                                                                                    <a href="{% url 'reset_property_report' property.id %}" 
+                                                                                    style="color:white;" 
+                                                                                    data-bs-toggle="tooltip" 
+                                                                                    data-bs-placement="top"
+                                                                                    title="Property is REPORTED. Click to Reset it!"
+                                                                                    {% if forloop.first %}data-bs-trigger="hover focus"{% endif %}
+                                                                                    onclick="confirmAction(event, 'Reset', 'Are you sure you want to Activate and Reset Report status for this property?', '{% url 'reset_property_report' property.id %}')">
+                                                                                    Reset & Activate
+                                                                                    </a>
+                                                                                </span>
+                                                                            {% else %}
+                                                                                <span class="label" style="background:green;">
+                                                                                    <a style="color:white;"  
+                                                                                    data-bs-toggle="tooltip" 
+                                                                                    data-bs-placement="top" 
+                                                                                    title="Property is NOT Reported" 
+                                                                                    {% if forloop.first %}data-bs-trigger="hover focus"{% endif %}>
+                                                                                    Not Reported
+                                                                                    </a>
+                                                                                </span>
+                                                                            {% endif %}
+
+                                                                        </td>
+                                                                        <td>
+                                                                            <details>
+                                                                                <summary class="cursor-pointer text-blue-600 hover:underline">Property Owner Contact</summary>
+                                                                                <ul class="pl-5">
+                                                                                    <li>Name: 
+                                                                                        <strong style="color:rgb(71, 250, 0)">{{property.owner.user.first_name }} {{property.owner.user.last_name }}</strong>
+                                                                                    </li>
+                                                                                    <br/>
+                                                                                    <li>Phone: <strong style="color:blue">
+                                                                                        <a href="tel:{{property.owner.phone }}" >{{property.owner.phone }}</a>
+                                                                                        </strong></li><br/>
+                                                                                    <br/>
+                                                                                    <li>Email:
+                                                                                        <strong style="color:purple">
+                                                                                            <a href="mailto:{{property.owner.user.email }}" >{{property.owner.user.email }}</a>
+                                                                                        </strong>
+                                                                                    </li>
+                                                                                </ul>
+                                                                            </details>
+                                                                        </td>
+                                                                    <td>
+                                                                        <details>
+                                                                            <summary class="cursor-pointer text-blue-600 hover:underline">Subscription Status</summary>
+                                                                            <ul class="pl-5">
+                                                                                {% if property.is_subscribed %}
+                                                                                <li>Subscription: 
+                                                                                    <strong style="color:rgb(71, 250, 0)">Subscribed</strong>
+                                                                                </li>
+                                                                                <br/>
+                                                                                <li>Ends on: <strong style="color:rgb(71, 250, 0)"> {{property.subscription_end_date }}</strong></li><br/>
+                                                                                {% else %}
+                                                                                <li>Subscription:
+                                                                                    <strong style="color:rgb(250, 0, 0)">Not Subscribed</strong>
+                                                                                </li>
+                                                                                {% endif %}
+                                                                            </ul>
+                                                                        </details>
+                                                                    </td>
+                                                                    
+                                                                </tr>
+                                                                {% endfor %}
+                                                            </tbody>
+                                                        </table>
+                                                        
+                                                    </div>
+                                                    <br/>
+                                                    <!-- Pagination for reported Properties -->
+                                                    <nav class="theme-pagination">
+                                                        <ul class="pagination">
+                                                        {% if reported_properties.has_previous %}
+                                                            <li class="page-item">
+                                                            <a class="page-link pagination-link" href="?reported_page={{ reported_properties.previous_page_number }}#reported_properties" aria-label="Previous">
+                                                                <span aria-hidden="true">«..</span>
+                                                                <span class="sr-only">Previous</span>
+                                                            </a>
+                                                            </li>
+                                                        {% else %}
+                                                            <li class="page-item disabled">
+                                                            <span class="page-link" aria-label="Previous">
+                                                                <span aria-hidden="true">«..</span>
+                                                            </span>
+                                                            </li>
+                                                        {% endif %}
+
+                                                        {% for i in reported_properties.paginator.page_range %}
+                                                            <li class="page-item {% if reported_properties.number == i %}active{% endif %}">
+                                                            <a class="page-link" href="?reported_page={{ i }}#reported_properties">{{ i }}</a>
+                                                            </li>
+                                                        {% endfor %}
+
+                                                        {% if reported_properties.has_next %}
+                                                            <li class="page-item">
+                                                            <a class="page-link pagination-link" href="?reported_page={{ reported_properties.next_page_number }}#reported_properties" aria-label="Next">
+                                                                <span aria-hidden="true">..»</span>
+                                                                <span class="sr-only">Next</span>
+                                                            </a>
+                                                            </li>
+                                                        {% else %}
+                                                            <li class="page-item disabled">
+                                                            <span class="page-link" aria-label="Next">
+                                                                <span aria-hidden="true">..»</span>
+                                                            </span>
+                                                            </li>
+                                                        {% endif %}
+                                                        </ul>
+                                                    </nav>
+                                                    {% else %}
+                                                    <div>
+                                                        <h4>No Reported Properties.</h4>
+                                                        <br/>
+                                                        <br/>
+                                                        <a href="{% url 'add_listing' %}">
+                                                            <span><span class="label" style="background:green;">Add Property</span></span>
+                                                        </a>
+                                                    </div>
+                                                    {% endif %}
+                                                    {% if reported_properties %}
+
+                                                    <span class="show-result">Showing All <span>{{reported_properties.paginator.count}}</span> Reported Properties.</span>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+
+                                            <br/>
+
+                                            <div class="col-xl-12 col-md-12" id="featured-properties">
+                                                <div class="common-card property-overview">
+                                                    {% if featured_properties %}
+                                                    <div class="common-header">
+                                                        
+                                                        <div>
+                                                            <h2>All Featured Properties</h2>
+                                                            
+                                                        </div>
+                                                    </div>
+                                                    <div class="table-responsive">
+                                                        <table id="featured-properties-table" class="table table-bordernone responsive-table">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>ID.</th>
+                                                                    <th>Property Details </th>
+                                                                    <th>Property status </th>
+                                                                    <th>Active Status</th>
+                                                                    <th>Property Owner Contact</th>
+                                                                    <th>Subscription Status</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody id="featured-properties-body" >
+                                                                {% for property in featured_properties %}
+                                                                <tr>
+                                                                    <td>{{ property.id }}</td>
+                                                                    <td style="white-space: nowrap; width: 100%;">
+                                                                        <a href="{% url 'manager_property_detail' property.slug %}">
+                                                                            <div class="d-flex align-items-center">
+                                                                                <img src="{{property.property_image_cover.url}}" class="img-fluid" alt="{{property.property_name}}" >
+                                                                                <h6 class="text-truncate" style="margin: 0; max-width: calc(100% - 30px);"> -{{property.property_name}} ➚</h6>
+                                                                            </div>
+                                                                        </a>
+                                                                    </td>
+                                                                    <td class="d-flex align-items-center flex-column gap-1">
+                                                                        {% if property.is_sold %}
+                                                                            <span class="label btn-success">
+                                                                            User marked property as Sold
+                                                                            </span>
+                                                                        {% elif property.is_leased %}
+                                                                            <span class="label btn-success">
+                                                                            User marked property as Fully Leased
+                                                                            </span>
+                                                                        {% elif property.is_rented %}
+                                                                            <span class="label btn-success">
+                                                                            User marked property as Fully Rented
+                                                                            </span>
+                                                                        {% elif property.is_invested %}
+                                                                            <span class="label btn-success">
+                                                                            User marked property as Fully Invested
+                                                                            </span>
+                                                                        {% else %}
+                                                                            <span class="label btn-info">
+                                                                            Available
+                                                                            </span>
+                                                                        {% endif %}
+                                                                    </td>
+                                                                    
+                                                                    <td>
+                                                                        <div class="d-flex align-items-center gap-2">
+                                                                            <!-- Combined Button with Tooltip -->
+                                                                            <form action="{% url 'toggle_property_active' property.slug %}" method="post" class="property-activation-form">
+                                                                                {% csrf_token %}
+                                                                                <input type="hidden" name="active" value="{% if property.is_active %}false{% else %}true{% endif %}">
+                                                                                <button 
+                                                                                    type="button" 
+                                                                                    class="btn btn-sm property-activation-btn {% if property.is_active %}btn-success{% else %}btn-danger{% endif %}"
+                                                                                    data-bs-toggle="tooltip" 
+                                                                                    data-bs-placement="top" 
+                                                                                    title="{% if property.is_active %}This Property is Active Click to deactivate{% else %}This Property is NOT Active Click to Approve and activate{% endif %}"
+                                                                                    data-active="{{ property.is_active|yesno:'true,false' }}">
+                                                                                    {% if property.is_active %}
+                                                                                        Is Approved & Active 
+                                                                                    {% else %}
+                                                                                        Not Active & Pending Approval
+                                                                                    {% endif %}
+                                                                                </button>
+                                                                            </form>
+                                                                        </div>
+                                                                    </td>
+                                                                    
+                                                                    <td>
+                                                                        <details>
+                                                                            <summary class="cursor-pointer text-blue-600 hover:underline">Property Owner Contact</summary>
+                                                                            <ul class="pl-5">
+                                                                                <li>Name: 
+                                                                                    <strong style="color:rgb(71, 250, 0)">{{property.owner.user.first_name }} {{property.owner.user.last_name }}</strong>
+                                                                                </li>
+                                                                                <br/>
+                                                                                <li>Phone: <strong style="color:blue">
+                                                                                    <a href="tel:{{property.owner.phone }}" >{{property.owner.phone }}</a>
+                                                                                    </strong></li><br/>
+                                                                                <br/>
+                                                                                <li>Email:
+                                                                                    <strong style="color:purple">
+                                                                                        <a href="mailto:{{property.owner.user.email }}" >{{property.owner.user.email }}</a>
+                                                                                    </strong>
+                                                                                </li>
+                                                                            </ul>
+                                                                        </details>
+                                                                    </td>
+
+                                                                    <td>
+                                                                        <details>
+                                                                            <summary class="cursor-pointer text-blue-600 hover:underline">Subscription Status</summary>
+                                                                            <ul class="pl-5">
+                                                                                {% if property.is_subscribed %}
+                                                                                <li>Subscription: 
+                                                                                    <strong style="color:rgb(71, 250, 0)">Subscribed</strong>
+                                                                                </li>
+                                                                                <br/>
+                                                                                <li>Ends on: <strong style="color:rgb(71, 250, 0)"> {{property.subscription_end_date }}</strong></li><br/>
+                                                                                {% else %}
+                                                                                <li>Subscription:
+                                                                                    <strong style="color:rgb(250, 0, 0)">Not Subscribed</strong>
+                                                                                </li>
+                                                                                {% endif %}
+                                                                            </ul>
+                                                                        </details>
+                                                                    </td>
+                                                                    
+                                                                </tr>
+                                                                {% endfor %}
+                                                            </tbody>
+                                                        </table>
+                                                        
+                                                    </div>
+                                                    <br/>
+                                                    <!-- Pagination for featured Properties -->
+                                                    <nav class="theme-pagination">
+                                                        <ul class="pagination">
+                                                        {% if featured_properties.has_previous %}
+                                                            <li class="page-item">
+                                                            <a class="page-link pagination-link" href="?featured_page={{ featured_properties.previous_page_number }}#featured-properties" aria-label="Previous">
+                                                                <span aria-hidden="true">«..</span>
+                                                                <span class="sr-only">Previous</span>
+                                                            </a>
+                                                            </li>
+                                                        {% else %}
+                                                            <li class="page-item disabled">
+                                                            <span class="page-link" aria-label="Previous">
+                                                                <span aria-hidden="true">«..</span>
+                                                            </span>
+                                                            </li>
+                                                        {% endif %}
+
+                                                        {% for i in featured_properties.paginator.page_range %}
+                                                            <li class="page-item {% if featured_properties.number == i %}active{% endif %}">
+                                                            <a class="page-link" href="?featured_page={{ i }}#featured-properties">{{ i }}</a>
+                                                            </li>
+                                                        {% endfor %}
+
+                                                        {% if featured_properties.has_next %}
+                                                            <li class="page-item">
+                                                            <a class="page-link pagination-link" href="?featured_page={{ featured_properties.next_page_number }}#featured-properties" aria-label="Next">
+                                                                <span aria-hidden="true">..»</span>
+                                                                <span class="sr-only">Next</span>
+                                                            </a>
+                                                            </li>
+                                                        {% else %}
+                                                            <li class="page-item disabled">
+                                                            <span class="page-link" aria-label="Next">
+                                                                <span aria-hidden="true">..»</span>
+                                                            </span>
+                                                            </li>
+                                                        {% endif %}
+                                                        </ul>
+                                                    </nav>
+                                                    {% else %}
+                                                    <div>
+                                                        <h4>No Featured Properties.</h4>
+                                                        
+                                                    </div>
+                                                    {% endif %}
+                                                    {% if featured_properties %}
+
+                                                    <span class="show-result">Showing All <span>{{featured_properties.paginator.count}}</span> Featured Properties.</span>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+
+                                            <br/>
+
+                                            <div class="col-xl-12 col-md-12" id="closed_properties">
+                                                <div class="common-card property-overview">
+                                                    {% if closed_properties %}
+                                                    <div class="common-header">
+                                                        
+                                                        <div>
+                                                            <h2>All User closed Properties Properties</h2>
+                                                            
+                                                        </div>
+                                                    </div>
+                                                    <div class="table-responsive">
+                                                        <table id="closed-properties-table" class="table table-bordernone responsive-table">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>ID.</th>
+                                                                    <th>Property Details </th>
+                                                                    <th>Property status </th>
+                                                                    <th>Active Status</th>
+                                                                    <th>Property Owner Contact</th>
+                                                                    <th>Subscription Status</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody id="closed-properties-body" >
+                                                                {% for property in closed_properties %}
+                                                                <tr>
+                                                                    <td>{{ property.id }}</td>
+                                                                    <td style="white-space: nowrap; width: 100%;">
+                                                                        <a href="{% url 'manager_property_detail' property.slug %}">
+                                                                            <div class="d-flex align-items-center">
+                                                                                <img src="{{property.property_image_cover.url}}" class="img-fluid" alt="{{property.property_name}}" >
+                                                                                <h6 class="text-truncate" style="margin: 0; max-width: calc(100% - 30px);"> -{{property.property_name}} ➚</h6>
+                                                                            </div>
+                                                                        </a>
+                                                                    </td>
+                                                                    <td class="d-flex align-items-center flex-column gap-1">
+                                                                        {% if property.is_sold %}
+                                                                            <span class="label btn-success">
+                                                                            User marked property as Sold
+                                                                            </span>
+                                                                        {% elif property.is_leased %}
+                                                                            <span class="label btn-success">
+                                                                            User marked property as Fully Leased
+                                                                            </span>
+                                                                        {% elif property.is_rented %}
+                                                                            <span class="label btn-success">
+                                                                            User marked property as Fully Rented
+                                                                            </span>
+                                                                        {% elif property.is_invested %}
+                                                                            <span class="label btn-success">
+                                                                            User marked property as Fully Invested
+                                                                            </span>
+                                                                        {% else %}
+                                                                            <span class="label btn-danger">
+                                                                            Pending Approval
+                                                                            </span>
+                                                                        {% endif %}
+                                                                    </td>
+                                                                    
+                                                                    <td>
+                                                                        <div class="d-flex align-items-center gap-2">
+                                                                            <!-- Combined Button with Tooltip -->
+                                                                            <form action="{% url 'toggle_property_active' property.slug %}" method="post" class="property-activation-form">
+                                                                                {% csrf_token %}
+                                                                                <input type="hidden" name="active" value="{% if property.is_active %}false{% else %}true{% endif %}">
+                                                                                <button 
+                                                                                    type="button" 
+                                                                                    class="btn btn-sm property-activation-btn {% if property.is_active %}btn-success{% else %}btn-danger{% endif %}"
+                                                                                    data-bs-toggle="tooltip" 
+                                                                                    data-bs-placement="top" 
+                                                                                    title="{% if property.is_active %}This Property is Active Click to deactivate{% else %}This Property is NOT Active Click to Approve and activate{% endif %}"
+                                                                                    data-active="{{ property.is_active|yesno:'true,false' }}">
+                                                                                    {% if property.is_active %}
+                                                                                        Is Approved & Active 
+                                                                                    {% else %}
+                                                                                        Not Active & Pending Approval
+                                                                                    {% endif %}
+                                                                                </button>
+                                                                            </form>
+                                                                        </div>
+                                                                    </td>
+                                                                    
+                                                                    <td>
+                                                                        <details>
+                                                                            <summary class="cursor-pointer text-blue-600 hover:underline">Property Owner Contact</summary>
+                                                                            <ul class="pl-5">
+                                                                                <li>Name: 
+                                                                                    <strong style="color:rgb(71, 250, 0)">{{property.owner.user.first_name }} {{property.owner.user.last_name }}</strong>
+                                                                                </li>
+                                                                                <br/>
+                                                                                <li>Phone: <strong style="color:blue">
+                                                                                    <a href="tel:{{property.owner.phone }}" id="showPhone" data-phone="{{ property.owner.phone }}">{{property.owner.phone }}</a>
+                                                                                    </strong></li><br/>
+                                                                                <br/>
+                                                                                <li>Email:
+                                                                                    <strong style="color:purple">
+                                                                                        <a href="mailto:{{property.owner.user.email }}" id="showEmail" data-email="{{ property.owner.user.email }}">{{property.owner.user.email }}</a>
+                                                                                    </strong>
+                                                                                </li>
+                                                                            </ul>
+                                                                        </details>
+                                                                    </td>
+
+                                                                    <td>
+                                                                        <details>
+                                                                            <summary class="cursor-pointer text-blue-600 hover:underline">Subscription Status</summary>
+                                                                            <ul class="pl-5">
+                                                                                {% if property.is_subscribed %}
+                                                                                <li>Subscription: 
+                                                                                    <strong style="color:rgb(71, 250, 0)">Subscribed</strong>
+                                                                                </li>
+                                                                                <br/>
+                                                                                <li>Ends on: <strong style="color:rgb(71, 250, 0)"> {{property.subscription_end_date }}</strong></li><br/>
+                                                                                {% else %}
+                                                                                <li>Subscription:
+                                                                                    <strong style="color:rgb(250, 0, 0)">Not Subscribed</strong>
+                                                                                </li>
+                                                                                {% endif %}
+                                                                            </ul>
+                                                                        </details>
+                                                                    </td>
+                                                                    
+                                                                </tr>
+                                                                {% endfor %}
+                                                            </tbody>
+                                                        </table>
+                                                        
+                                                    </div>
+                                                    <br/>
+                                                    <!-- Pagination for featured Properties -->
+                                                    <nav class="theme-pagination">
+                                                        <ul class="pagination">
+                                                        {% if closed_properties.has_previous %}
+                                                            <li class="page-item">
+                                                            <a class="page-link pagination-link" href="?closed_page={{ closed_properties.previous_page_number }}#closed_properties" aria-label="Previous">
+                                                                <span aria-hidden="true">«..</span>
+                                                                <span class="sr-only">Previous</span>
+                                                            </a>
+                                                            </li>
+                                                        {% else %}
+                                                            <li class="page-item disabled">
+                                                            <span class="page-link" aria-label="Previous">
+                                                                <span aria-hidden="true">«..</span>
+                                                            </span>
+                                                            </li>
+                                                        {% endif %}
+
+                                                        {% for i in closed_properties.paginator.page_range %}
+                                                            <li class="page-item {% if closed_properties.number == i %}active{% endif %}">
+                                                            <a class="page-link" href="?closed_page={{ i }}#closed_properties">{{ i }}</a>
+                                                            </li>
+                                                        {% endfor %}
+
+                                                        {% if closed_properties.has_next %}
+                                                            <li class="page-item">
+                                                            <a class="page-link pagination-link" href="?closed_page={{ closed_properties.next_page_number }}#closed_properties" aria-label="Next">
+                                                                <span aria-hidden="true">..»</span>
+                                                                <span class="sr-only">Next</span>
+                                                            </a>
+                                                            </li>
+                                                        {% else %}
+                                                            <li class="page-item disabled">
+                                                            <span class="page-link" aria-label="Next">
+                                                                <span aria-hidden="true">..»</span>
+                                                            </span>
+                                                            </li>
+                                                        {% endif %}
+                                                        </ul>
+                                                    </nav>
+                                                    {% else %}
+                                                    <div>
+                                                        <h4>No User Closed Properties.</h4>
+                                                        
+                                                    </div>
+                                                    {% endif %}
+                                                    {% if closed_properties %}
+
+                                                    <span class="show-result">Showing All <span>{{closed_properties.paginator.count}}</span> User Closed Properties.</span>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    </section>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Activation confirmation
+            document.querySelectorAll('.property-activation-btn').forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    let form = button.closest('.property-activation-form');
+                    
+                    // Use the data attribute to determine the active state
+                    let isActive = button.getAttribute('data-active') === 'true';
+                    let action = isActive ? 'deactivate' : 'activate';
+        
+                    Swal.fire({
+                        title: `Are you sure you want to ${action} this property?`,
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: isActive ? '#d33' : '#28a745',
+                        cancelButtonColor: '#3085d6',
+                        confirmButtonText: `Yes, ${action} it!`
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            form.submit();
+                        }
+                    });
+                });
+            });
+            
+        });  
+        function confirmAction(event, action, text, url) {
+            event.preventDefault(); // Prevent the default link behavior
+            Swal.fire({
+                title: `${action} Confirmation`,
+                text: text,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: `Yes, ${action} it!`
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Redirect to the provided URL if confirmed
+                    window.location.href = url;
+                }
+            });
+        }      
+    </script>
+    
+        
+{% endblock  %}

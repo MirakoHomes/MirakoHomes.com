@@ -1,0 +1,200 @@
+
+{% extends "frontend/base.html" %}
+{% load static %} 
+{% block content %}
+{% load custom_filters %}
+
+{% if blog_writer %}
+<!-- breadcrumb start -->
+
+<!-- agent profile section start -->
+<section class="agent-section property-section agent-profile-wrap">
+    <div class="container">
+        <div class="row ratio_55">
+            <div class="col-xl-9 col-lg-8 property-grid-2">
+                <div class="our-agent theme-card">
+                    <div class="row">
+                        <div class="col-sm-6 ratio_landscape">
+                            <div class="agent-image">
+                                {% if blog_writer.profile_picture %}
+                                    <img src="{{ blog_writer.profile_picture.url }}" alt="img-fluid bg-img" style="width:100%; height:306px" loading="lazy">                                      
+                                    {% else %}
+                                    <img src="{% static 'assets/images/profile_default.png' %}" alt="img-fluid bg-img" style="width:100%; height:306px" loading="lazy">
+                                {% endif %}
+                                <span class="label label-shadow">{{ blogs.count }} Blogs</span>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="our-agent-details">
+                                <h3 class="f-w-600">{{blog_writer.user.first_name}} {{blog_writer.user.last_name}}</h3>
+                                <h6>Blog writer</h6>
+                                <ul>
+                                    <li>
+                                        <div class="media">
+                                            <div class="icons-square">
+                                                <i data-feather="map-pin"></i>
+                                            </div>
+                                            <div class="media-body">
+                                                <h6>Nairobi Kenya</h6>
+                                            </div>
+                                        </div>
+                                    </li>
+                                    
+                                    <li class="with-link">
+                                        <div class="media">
+                                            <div class="icons-square">
+                                                <i data-feather="thumbs-up"></i>
+                                            </div>
+                                            <div class="media-body">
+                                                <h6>Average Rating: {{ avg_rating|floatformat:0 }}⭐'s: <br/> Rated By: {{ rating_count }} {{ rating_count|pluralize:"rater,raters" }}</h6>
+                                            </div>
+                                            
+                                        </div>
+                                    </li>
+                                    <li class="with-link">
+                                        <div class="media">
+                                            <div class="icons-square">
+                                                <i data-feather="star"></i>
+                                            </div>
+                                            
+                                            <div class="visual-rating">
+                                                {% for i in "12345" %}
+                                                    {% if avg_rating >= forloop.counter %}
+                                                        <i class="fas fa-star text-warning"></i>
+                                                    {% elif avg_rating >= forloop.counter|add:'-0.5' %}
+                                                        <i class="fas fa-star-half-alt text-warning"></i>
+                                                    {% else %}
+                                                        <i class="far fa-star"></i>
+                                                    {% endif %}
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="our-agent theme-card">
+                    <div class="col-sm-12">
+                        <div class="about-agent theme-card">
+                            <h3>About {{blog_writer.user.first_name}}</h3>
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    <p class="font-roboto">{{blog_writer.bio}}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="agent-property">
+                    <div class="filter-panel">
+                        <div class="top-panel">
+                            <div>
+                                <h3>{{blog_writer.user.first_name}} Blogs</h3>
+                                <span class="show-result">Showing <span>{{ writer.blog_count }}</span> Blogs by {{blog_writer.user.first_name}}.</span>
+                            </div>
+                            
+                        </div>
+
+                    </div>
+                    <div class="property-2 row column-sm zoom-gallery property-label property-grid">
+                        {% if blogs %}
+                        {% for blog in blogs %}
+                        <div class="col-md-6">
+                                <a href="{% url 'blog_detail' slug=blog.slug %}">
+                                <div class="blog-wrap wow fadeInUp">
+                                    <div class="blog-image">
+                                        <div>
+                                            <img src="{{ blog.cover_image.url }}" class="bg-img img-fluid" alt="{{ blog.title }}" style="height: 336px; width: 168px;" loading="lazy">
+                                        </div>
+                                        <div class="blog-label">
+                                            <div>
+                                                <h3>{{ blog.created_at|date:"d" }}</h3>
+                                                <span>{{ blog.created_at|date:"M" }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="blog-details">
+                                        <div class="blog-title">
+                                            <ul class="post-detail">
+                                                <li><i class="fa fa-eye me-2"></i>{{ blog.views_count }} views </li>
+                                                <li> <i class="fa fa-comments me-2"></i><span id="comment-count"> {{ blog.comments.count }}</span> Comments. </li>
+                                            </ul>
+                                        </div>
+                                        <h3><a href="{% url 'blog_detail' slug=blog.slug %}">{{ blog.title }}</a>
+                                        
+                                        </h3>
+                                        <p class="font-roboto">{{ blog.details|striptags|truncatewords:20|safe }}</p>
+                                        <span><i data-feather="user"></i> {{ blog.owner.user.first_name }} {{ blog.owner.user.last_name }}</span>
+                                        <br/>
+                                        <a href="{% url 'blog_detail' slug=blog.slug %}">read more</a>
+                                    </div>
+                                </div>
+                            </a>
+                            </div>
+                        {% endfor %}
+                        {% else %}
+                        <h3>No Blogs Available Today!</h3>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-lg-4">
+                <div class="left-sidebar single-sidebar sticky-cls">
+                    <div class="filter-cards">
+                        {% if featured_properties %}
+                        <div class="advance-card feature-card">
+                            <h6>Featured Properties</h6>
+                            <div class="feature-slider">
+                                {% for property in featured_properties %}
+                                <div>
+                                    <a href="{% url 'property_detail' property.slug %}">
+                                        <img src="{{property.property_image_cover.url}}" class="bg-img" alt="{{property.property_name}}" loading="lazy">
+                                    </a>
+                                    <a href="{% url 'property_detail' property.slug %}">
+                                    <div class="bottom-feature">
+                                        <h5>{{property.property_name|truncatechars:15}}</h5>
+                                        <h6>{{property.property_currency}} {{property.property_price|compact_number}} <small>/ {{property.property_rate}}</small></h6>
+                                    </div>
+                                    </a>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            <div class="labels-left">
+                                <span class="label label-success">featured</span>
+                            </div>
+                        </div>
+                        {% endif %}
+                            
+                        {% if more_blogs %}
+                        <div class="advance-card">
+                            <h6>More Blogs</h6>
+                            <div class="recent-property">
+                                <ul>
+                                    {% for blog in more_blogs %}
+                                    <li>
+                                        <div class="media">
+                                            <img src="{{ blog.cover_image.url }}" class="img-fluid" alt="{{ blog.title }}" loading="lazy">
+                                            <div class="media-body">
+                                                <h5><a href="{% url 'blog_detail' slug=blog.slug %}">{{ blog.title }}</a></h5>
+                                            </div>
+                                        </div>
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- agent profile section end -->
+{% endif %}
+
+
+{% endblock %}

@@ -1,0 +1,1131 @@
+{% extends "frontend/base-admin.html" %}
+{% load static %} 
+{% load custom_filters %}
+
+{% block content %}
+        <section class="user-dashboard small-section">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-3">
+                        {% include "dashboard/Components/sidenav.html" %}
+                    </div>
+                    <div class="col-lg-9">
+                        <div class="dashboard-content">
+                            <div id="dashboard">
+                                <div class="user-wrapper">
+                                    <div class="row">
+                                        <div class="col-xl-12 col-md-12">
+                                            <div class="common-card property-overview">
+                                                <div class="common-header">
+                                                    
+                                                    <div>
+                                                        <h2>Registered Users Table</h2>
+                                                        
+                                                    </div>
+                                                </div>
+                                                <div class="table-responsive">
+                                                    <table class="table table-bordernone responsive-table">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>ID.</th>
+                                                                <th>User</th>
+                                                                <th>User status</th>
+                                                                <th>User Details</th>
+                                                                <th>Actions</th>
+                                                            </tr>
+                                                        </thead>
+                                                        {% if seekers %}
+                                                        <tbody>
+                                                                {% for user in seekers %}
+                                                                <tr>
+                                                                    <td>{{ user.id }}</td>
+                                                                    <td style="white-space: nowrap;">
+                                                                            <div class="d-flex align-items-center">
+                                                                                {% if user.profile_picture %}
+                                                                                <img src="{{user.profile_picture.url}}" class="img-fluid" alt="{{user.user.first_name}}" >
+                                                                                {% else %}
+                                                                                <img src="{% static 'assets/images/profile_default.png' %}" class="img-fluid" alt="{{user.user.first_name}}" >
+                                                                                {% endif %}
+                                                                                <h6> -{{user.user.first_name}} {{user.user.last_name}}</h6>
+                                                                            </div>
+                                                                    </td>
+                                                                    
+                                                                    <td>
+                                                                        {% if user.is_active and user.is_verified %}
+                                                                            <span class="label btn-success">
+                                                                            User Is Active and Verified
+                                                                            </span>
+                                                                        {% elif user.is_active and not user.is_verified %}
+                                                                            <span class="label btn-warning">
+                                                                            User Is Active but not Verified
+                                                                            </span>
+                                                                            {% elif not user.is_active and user.is_verified %}
+                                                                            <span class="label btn-danger">
+                                                                                User Is Not Active but Verified
+                                                                            <span>
+                                                                            
+                                                                            {% else %}
+                                                                            <span class="label btn-danger">
+                                                                                User Is Not Active and Not Verified
+                                                                            </span>
+                                                                        {% endif %}
+                                                                    </td>
+                                                                    
+                                                                    <td>
+                                                                        <details>
+                                                                            <summary class="cursor-pointer text-blue-600 hover:underline">Property Owner Contact</summary>
+                                                                            <ul class="pl-5">
+                                                                                <li>Name: 
+                                                                                    <strong style="color:rgb(71, 250, 0)">{{user.user.first_name }} {{user.user.last_name }}</strong>
+                                                                                </li>
+                                                                                <br/>
+                                                                                <li>Phone: 
+                                                                                    <strong style="color:blue">
+                                                                                        <a href="#" 
+                                                                                            title="Click here to call {{user.user.first_name }} {{user.user.last_name }}" class="showPhone" data-phone="{{user.phone}}">
+                                                                                            {{user.phone}}
+                                                                                        </a>
+                                                                                    </strong>
+                                                                                </li>
+                                                                                <br/>
+                                                                                <li>Email:
+                                                                                    <strong style="color:purple">
+                                                                                        <a href="#"
+                                                                                            title="Click here to send an email to {{user.user.first_name }} {{user.user.last_name }}" class="showEmail" data-email="{{user.user.email}}">
+                                                                                            {{user.user.email}}
+                                                                                        </a>
+                                                                                    </strong>
+                                                                                </li>
+                                                                            </ul>
+                                                                        </details>
+                                                                    </td>
+                                                                    <td>
+                                                                        <div class="d-flex align-items-center gap-2">
+                                                                            <!-- Combined Button with Tooltip -->
+                                                                            <form action="{% url 'toggle_manager_role' user.slug %}" method="post" class="user-manager-activation-form">
+                                                                                {% csrf_token %}
+                                                                                <input type="hidden" name="active" value="{% if user.is_manager %}false{% else %}true{% endif %}">
+                                                                                <button 
+                                                                                    type="button" 
+                                                                                    class="btn btn-sm user-manager-activation-btn {% if user.is_manager %}btn-success{% else %}btn-danger{% endif %}"
+                                                                                    data-bs-toggle="tooltip" 
+                                                                                    data-bs-placement="top" 
+                                                                                    title="{% if user.is_manager %}{{ user.user.first_name }} {{ user.user.last_name }} has a Manager role. Click to remove and set as a Property Seeker.{% else %}{{ user.user.first_name }} {{ user.user.last_name }} does not have a Manager role. Click to assign a Manager Role.{% endif %}"
+                                                                                    data-active="{{ user.is_manager|yesno:'true,false' }}"
+                                                                                    data-name="{{ user.user.get_full_name }}">
+                                                                                    {% if user.is_manager %}
+                                                                                        Is a Manager 
+                                                                                    {% else %}
+                                                                                        Not a Manager
+                                                                                    {% endif %}
+                                                                                </button>
+                                                                            </form>
+                                                                        </div>
+                                                                    </td>
+                                                                </tr>
+                                                                {% endfor %}
+                                                            {% else %}
+                                                            <tr>
+                                                                <td colspan="4">
+                                                                    <h4>No Users to Show</h4>
+                                                                    
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                        {% endif %}
+                                                        
+                                                    </table>
+                                                </div>
+                                                <!-- Pagination Navigation for Seekers -->
+                                                <nav class="theme-pagination">
+                                                    <ul class="pagination">
+                                                    {% if seekers.has_previous %}
+                                                        <li class="page-item">
+                                                        <a class="page-link pagination-link" href="?seekers_page={{ seekers.previous_page_number }}" aria-label="Previous">
+                                                            <span aria-hidden="true">«..</span>
+                                                            <span class="sr-only">Previous</span>
+                                                        </a>
+                                                        </li>
+                                                    {% else %}
+                                                        <li class="page-item disabled">
+                                                        <span class="page-link" aria-label="Previous">
+                                                            <span aria-hidden="true">«..</span>
+                                                        </span>
+                                                        </li>
+                                                    {% endif %}
+
+                                                    {% for i in seekers.paginator.page_range %}
+                                                        <li class="page-item {% if seekers.number == i %}active{% endif %}">
+                                                        <a class="page-link" href="?seekers_page={{ i }}">{{ i }}</a>
+                                                        </li>
+                                                    {% endfor %}
+
+                                                    {% if seekers.has_next %}
+                                                        <li class="page-item">
+                                                        <a class="page-link pagination-link" href="?seekers_page={{ seekers.next_page_number }}" aria-label="Next">
+                                                            <span aria-hidden="true">..»</span>
+                                                            <span class="sr-only">Next</span>
+                                                        </a>
+                                                        </li>
+                                                    {% else %}
+                                                        <li class="page-item disabled">
+                                                        <span class="page-link" aria-label="Next">
+                                                            <span aria-hidden="true">..»</span>
+                                                        </span>
+                                                        </li>
+                                                    {% endif %}
+                                                    </ul>
+                                                </nav>
+                                                <br/>
+                                                {% if seekers %}
+                                                <span class="show-result">Showing <span>{{seekers.paginator.count}} </span>User/s</span>
+                                                {% else %}
+                                                <span class="show-result">No Registered Users Available.</span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+
+                                        <div class="col-xl-12 col-md-12">
+                                            <div class="common-card property-overview">
+                                                <div class="common-header">
+                                                    
+                                                    <div>
+                                                        <h2>Registered Property Agents Table</h2>
+                                                        
+                                                    </div>
+                                                </div>
+                                                <div class="table-responsive">
+                                                    <table class="table table-bordernone responsive-table">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>ID.</th>
+                                                                <th>Agent Name</th>
+                                                                <th>Active status</th>
+                                                                <th>User Profile Details</th>
+                                                                <th>User Details</th>
+                                                                <th>Actions</th>
+
+                                                            </tr>
+                                                        </thead>
+                                                        {% if owners %}
+                                                        <tbody>
+                                                                {% for user in owners %}
+                                                                <tr>
+                                                                    <td>{{ user.id }}</td>
+                                                                    <td style="white-space: nowrap; width: 100%;">
+                                                                            <div class="d-flex align-items-center">
+                                                                                {% if user.profile_picture %}
+                                                                                <img src="{{user.profile_picture.url}}" class="img-fluid" alt="{{user.user.first_name}}" >
+                                                                                {% else %}
+                                                                                <img src="{% static 'assets/images/profile_default.png' %}" class="img-fluid" alt="{{user.user.first_name}}" >
+                                                                                {% endif %}
+                                                                                <h6  class="text-truncate" style="margin: 0; max-width: calc(100% - 30px);"> -{{user.user.first_name}} {{user.user.last_name}}</h6>
+                                                                            </div>
+                                                                    </td>
+                                                                    
+                                                                    <td>
+                                                                        {% if user.is_active and user.is_verified %}
+                                                                            <span class="label btn-success">
+                                                                            Active & Verified
+                                                                            </span>
+                                                                        {% elif user.is_active and not user.is_verified %}
+                                                                            <span class="label btn-warning">
+                                                                            Active but NOT Verified
+                                                                            </span>
+                                                                            {% elif not user.is_active and user.is_verified %}
+                                                                            <span class="label btn-danger">
+                                                                                User Is NOT Active but Verified
+                                                                            <span>
+                                                                            
+                                                                            {% else %}
+                                                                            <span class="label btn-danger">
+                                                                                User Is NOT Active and NOT Verified
+                                                                            </span>
+                                                                        {% endif %}
+                                                                    </td>
+                                                                    <td>
+                                                                        <details>
+                                                                            <summary class="cursor-pointer text-blue-600 hover:underline">Profile Details</summary>
+                                                                            <ul class="pl-5">
+                                                                                <li>Subscription Package: 
+                                                                                    {% if user.subscription.subscription_package %}
+                                                                                        <strong style="color:blue">{{ user.subscription.subscription_package.name|title }} Package</strong>
+                                                                                    {% else %}
+                                                                                        <strong style="color:red">Not Subscribed</strong>
+                                                                                    {% endif %}
+                                                                                </li>
+                                                                                <br/>
+                                                                                
+                                                                                {% if user.subscription.is_active %}
+                                                                                    <li>Days Remaining: 
+                                                                                        <strong style="color:green">{{ user.subscription.days_remaining }} days</strong>
+                                                                                    </li>
+                                                                                {% endif %}
+                                                                                <br/>
+                                                                                <li>Business Name: 
+                                                                                    <strong style="color:rgb(71, 250, 0)">{{user.business_name }}</strong>
+                                                                                </li>
+                                                                                <br/>
+                                                                                <li>Identification Number: 
+                                                                                    <strong style="color:rgb(71, 250, 0)">{{user.national_id_number }}</strong>
+                                                                                </li>
+                                                                                <br/>
+                                                                                <li>Identification Number File:
+                                                                                    {% if user.national_id_image %}
+                                                                                        <strong>
+                                                                                            <a href="{{ user.national_id_image.url }}" 
+                                                                                            target="_blank" 
+                                                                                            style="color:orange"
+                                                                                            title="Click to download/view the National ID file">
+                                                                                                Download National ID
+                                                                                            </a>
+                                                                                        </strong>
+                                                                                    {% else %}
+                                                                                        <strong style="color:red">Not Uploaded</strong>
+                                                                                    {% endif %}
+                                                                                </li>
+                                                                            </ul>
+                                                                        </details>
+                                                                    </td>
+                                                                    <td>
+                                                                        <details>
+                                                                            <summary class="cursor-pointer text-blue-600 hover:underline">Property Owner Contact</summary>
+                                                                            <ul class="pl-5">
+                                                                                <li>Name: 
+                                                                                    <strong style="color:rgb(71, 250, 0)">{{user.user.first_name }} {{user.user.last_name }}</strong>
+                                                                                </li>
+                                                                                <br/>
+                                                                                <li>Phone: 
+                                                                                    <strong style="color:blue">
+                                                                                        <a href="#" 
+                                                                                            title="Click here to call {{user.user.first_name }} {{user.user.last_name }}" class="showPhone" data-phone="{{user.phone}}">
+                                                                                            {{user.phone}}
+                                                                                        </a>
+                                                                                    </strong>
+                                                                                </li>
+                                                                                <br/>
+                                                                                <li>Email:
+                                                                                    <strong style="color:purple">
+                                                                                        <a href="#"
+                                                                                            title="Click here to send an email to {{user.user.first_name }} {{user.user.last_name }}" class="showEmail" data-email="{{user.user.email}}">
+                                                                                            {{user.user.email}}
+                                                                                        </a>
+                                                                                    </strong>
+                                                                                </li>
+                                                                            </ul>
+                                                                        </details>
+                                                                    </td>
+                                                                    <td>
+                                                                        <div class="d-flex align-items-center gap-2">
+                                                                            <!-- Combined Button with Tooltip -->
+                                                                            <form action="{% url 'toggle_manager_role' user.slug %}" method="post" class="user-manager-activation-form">
+                                                                                {% csrf_token %}
+                                                                                <input type="hidden" name="active" value="{% if user.is_manager %}false{% else %}true{% endif %}">
+                                                                                <button 
+                                                                                    type="button" 
+                                                                                    class="btn btn-sm user-manager-activation-btn {% if user.is_manager %}btn-success{% else %}btn-danger{% endif %}"
+                                                                                    data-bs-toggle="tooltip" 
+                                                                                    data-bs-placement="top" 
+                                                                                    title="{% if user.is_manager %}{{ user.user.first_name }} {{ user.user.last_name }} has a Manager role. Click to remove and set as a Property Seeker.{% else %}{{ user.user.first_name }} {{ user.user.last_name }} does not have a Manager role. Click to assign a Manager Role.{% endif %}"
+                                                                                    data-active="{{ user.is_manager|yesno:'true,false' }}"
+                                                                                    data-name="{{ user.user.get_full_name }}">
+                                                                                    {% if user.is_manager %}
+                                                                                        Is a Manager 
+                                                                                    {% else %}
+                                                                                        Not a Manager
+                                                                                    {% endif %}
+                                                                                </button>
+                                                                            </form>
+                                                                        </div>
+                                                                    </td>
+                                                                </tr>
+                                                                {% endfor %}
+                                                            {% else %}
+                                                            <tr>
+                                                                <td colspan="4">
+                                                                    <h4>No Users to Show</h4>
+                                                                    
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                        {% endif %}
+                                                        
+                                                    </table>
+                                                </div>
+                                                <nav class="theme-pagination">
+                                                    <ul class="pagination">
+                                                    {% if owners.has_previous %}
+                                                        <li class="page-item">
+                                                        <a class="page-link pagination-link" href="?owners_page={{ owners.previous_page_number }}" aria-label="Previous">
+                                                            <span aria-hidden="true">«..</span>
+                                                            <span class="sr-only">Previous</span>
+                                                        </a>
+                                                        </li>
+                                                    {% else %}
+                                                        <li class="page-item disabled">
+                                                        <span class="page-link" aria-label="Previous">
+                                                            <span aria-hidden="true">«..</span>
+                                                        </span>
+                                                        </li>
+                                                    {% endif %}
+
+                                                    {% for i in owners.paginator.page_range %}
+                                                        <li class="page-item {% if owners.number == i %}active{% endif %}">
+                                                        <a class="page-link" href="?owners_page={{ i }}">{{ i }}</a>
+                                                        </li>
+                                                    {% endfor %}
+
+                                                    {% if owners.has_next %}
+                                                        <li class="page-item">
+                                                        <a class="page-link pagination-link" href="?owners_page={{ owners.next_page_number }}" aria-label="Next">
+                                                            <span aria-hidden="true">..»</span>
+                                                            <span class="sr-only">Next</span>
+                                                        </a>
+                                                        </li>
+                                                    {% else %}
+                                                        <li class="page-item disabled">
+                                                        <span class="page-link" aria-label="Next">
+                                                            <span aria-hidden="true">..»</span>
+                                                        </span>
+                                                        </li>
+                                                    {% endif %}
+                                                    </ul>
+                                                </nav>
+                                                <br/>
+                                                {% if owners %}
+                                                <span class="show-result">Showing <span>{{owners.paginator.count}} </span>User/s</span>
+                                                {% else %}
+                                                <span class="show-result">No Registered Users Available.</span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+
+                                        <div class="col-xl-12 col-md-12">
+                                            <div class="common-card property-overview">
+                                                <div class="common-header">
+                                                    
+                                                    <div>
+                                                        <h2>Registered Blog Writers Table</h2>
+                                                        
+                                                    </div>
+                                                </div>
+                                                <div class="table-responsive">
+                                                    <table class="table table-bordernone responsive-table">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>ID.</th>
+                                                                <th>Writer Name</th>
+                                                                <th>Active status</th>
+                                                                <th>Rating & Earnings Details</th>
+                                                                <th>User Contact Details</th>
+                                                                <th>Actions</th>
+
+                                                            </tr>
+                                                        </thead>
+                                                        {% if writers %}
+                                                        <tbody>
+                                                                {% for user in writers %}
+                                                                <tr>
+                                                                    <td>{{ user.id }}</td>
+                                                                    <td style="white-space: nowrap; width: 100%;">
+                                                                        <a {%if user.is_active %} href="{% url 'blog_writer_detail' user.slug %}"{% endif %}>
+                                                                            <div class="d-flex align-items-center">
+                                                                                    {% if user.profile_picture %}
+                                                                                    <img src="{{user.profile_picture.url}}" class="img-fluid" alt="{{user.user.first_name}}" >
+                                                                                    {% else %}
+                                                                                    <img src="{% static 'assets/images/profile_default.png' %}" class="img-fluid" alt="{{user.user.first_name}}" >
+                                                                                    {% endif %}
+                                                                                    <h6  class="text-truncate" style="margin: 0; max-width: calc(100% - 30px);"> -{{user.user.first_name}} {{user.user.last_name}}</h6>
+                                                                                </div>
+                                                                            </a>
+                                                                    </td>
+                                                                    
+                                                                    <td>
+                                                                        {% if user.is_active and user.is_verified %}
+                                                                            <span class="label btn-success">
+                                                                            Active & Verified
+                                                                            </span>
+                                                                        {% elif user.is_active and not user.is_verified %}
+                                                                            <span class="label btn-warning">
+                                                                            Active but NOT Verified
+                                                                            </span>
+                                                                            {% elif not user.is_active and user.is_verified %}
+                                                                            <span class="label btn-danger">
+                                                                                User Is NOT Active but Verified
+                                                                            <span>
+                                                                            
+                                                                            {% else %}
+                                                                            <span class="label btn-danger">
+                                                                                User Is NOT Active and NOT Verified
+                                                                            </span>
+                                                                        {% endif %}
+                                                                    </td>
+                                                                    <td>
+                                                                        <details>
+                                                                            <summary class="cursor-pointer text-blue-600 hover:underline">Rating & Earnings Details</summary>
+                                                                            <ul class="pl-5">
+                                                                                <li>Average Rating: ({{user.average_rating|floatformat:0}}/5)
+                                                                                    {% if user.average_rating > 0 %}
+                                                                                        <strong style="color:gold;">
+                                                                                            {% for i in "12345"|make_list %}
+                                                                                                {% if i|add:0 <= user.average_rating %}
+                                                                                                    ★
+                                                                                                {% elif user.average_rating > i|add:-1 and user.average_rating < i|add:0 %}
+                                                                                                    ☆
+                                                                                                {% else %}
+                                                                                                    ☆
+                                                                                                {% endif %}
+                                                                                            {% endfor %}
+                                                                                        </strong> ({{ user.rating_count|compact_number }} reviews)
+                                                                                    {% else %}
+                                                                                        <strong style="color:gray">No Ratings Yet</strong>
+                                                                                    {% endif %}
+                                                                                </li>
+                                                                                <br/>
+                                                                                
+                                                                                    <li>Total Blog Earnings: 
+                                                                                        <strong style="color:green">KES.{{ user.calculate_blog_earnings|compact_number }}</strong>
+                                                                                    </li>
+                                                                                    <br/>
+                                                                                    <li>Available Earnings: 
+                                                                                        <strong style="color:green">KES.{{ user.available_earnings|compact_number }}</strong>
+                                                                                    </li>
+                                                                                <br/>
+                                                                                
+                                                                            </ul>
+                                                                        </details>
+                                                                    </td>
+                                                                    <td>
+                                                                        <details>
+                                                                            <summary class="cursor-pointer text-blue-600 hover:underline">Contact Details</summary>
+                                                                            <ul class="pl-5">
+                                                                                <li>Name: 
+                                                                                    <strong style="color:rgb(71, 250, 0)">{{user.user.first_name }} {{user.user.last_name }}</strong>
+                                                                                </li>
+                                                                                <br/>
+                                                                                <li>Phone: 
+                                                                                    <strong style="color:blue">
+                                                                                        <a href="#" 
+                                                                                            title="Click here to call {{user.user.first_name }} {{user.user.last_name }}" class="showPhone" data-phone="{{user.phone}}">
+                                                                                            {{user.phone}}
+                                                                                        </a>
+                                                                                    </strong>
+                                                                                </li>
+                                                                                <br/>
+                                                                                <li>Email:
+                                                                                    <strong style="color:purple">
+                                                                                        <a href="#"
+                                                                                            title="Click here to send an email to {{user.user.first_name }} {{user.user.last_name }}" class="showEmail" data-email="{{user.user.email}}">
+                                                                                            {{user.user.email}}
+                                                                                        </a>
+                                                                                    </strong>
+                                                                                </li>
+                                                                            </ul>
+                                                                        </details>
+                                                                    </td>
+                                                                    <td>
+                                                                        <div class="d-flex align-items-center gap-2">
+                                                                            {% if user.pending_payments_count > 0 %}
+                                                                                <button type="button" class="btn btn-sm btn-info" disabled
+                                                                                        data-bs-toggle="tooltip" data-bs-placement="top"
+                                                                                        title="Payment(s) already made ({{ user.pending_payments_count }}) totaling KES {{ user.pending_payments_total|compact_number }}. Waiting for confirmation.">
+                                                                                    Payment Made, Waiting for Confirmation
+                                                                                </button>
+                                                                            {% else %}
+                                                                                <form action="{% url 'create_payment' user.slug %}" method="get" class="writer-payment-form">
+                                                                                    {% csrf_token %}
+                                                                                    <input type="hidden" name="active" value="{% if user.available_earnings > 0 %}true{% else %}false{% endif %}">
+                                                                                    <button 
+                                                                                        type="button" 
+                                                                                        class="btn btn-sm writer-payment-btn {% if user.available_earnings > 0 %}btn-success{% else %}btn-danger{% endif %}"
+                                                                                        data-bs-toggle="tooltip" 
+                                                                                        data-bs-placement="top" 
+                                                                                        title="{% if user.available_earnings > 0 %}
+                                                                                                    {{ user.user.get_full_name|default:'User' }} is due KES {{ user.available_earnings|compact_number }}
+                                                                                                    (Total Earnings: KES {{ user.calculate_blog_earnings|compact_number }})
+                                                                                            {% else %}
+                                                                                                    {{ user.user.get_full_name|default:'User' }} has no pending payment
+                                                                                            {% endif %}"
+                                                                                        data-active="{% if user.available_earnings > 0 %}true{% else %}false{% endif %}"
+                                                                                        data-name="{{ user.user.get_full_name|default:'User' }}">
+                                                                                        {% if user.available_earnings > 0 %}
+                                                                                            Pay KES {{ user.available_earnings|compact_number }}
+                                                                                        {% else %}
+                                                                                            No Payment Due 
+                                                                                        {% endif %}
+                                                                                    </button>
+                                                                                </form>
+                                                                            {% endif %}
+
+                                                                            
+                                                                        </div>
+                                                                    </td>
+                                                                </tr>
+                                                                {% endfor %}
+                                                            {% else %}
+                                                            <tr>
+                                                                <td colspan="4">
+                                                                    <h4>No Users to Show</h4>
+                                                                    
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                        {% endif %}
+                                                        
+                                                    </table>
+                                                </div>
+                                                <nav class="theme-pagination">
+                                                    <ul class="pagination">
+                                                    {% if writers.has_previous %}
+                                                        <li class="page-item">
+                                                        <a class="page-link pagination-link" href="?writers_page={{ writers.previous_page_number }}" aria-label="Previous">
+                                                            <span aria-hidden="true">«..</span>
+                                                            <span class="sr-only">Previous</span>
+                                                        </a>
+                                                        </li>
+                                                    {% else %}
+                                                        <li class="page-item disabled">
+                                                        <span class="page-link" aria-label="Previous">
+                                                            <span aria-hidden="true">«..</span>
+                                                        </span>
+                                                        </li>
+                                                    {% endif %}
+
+                                                    {% for i in writers.paginator.page_range %}
+                                                        <li class="page-item {% if writers.number == i %}active{% endif %}">
+                                                        <a class="page-link" href="?writers_page={{ i }}">{{ i }}</a>
+                                                        </li>
+                                                    {% endfor %}
+
+                                                    {% if writers.has_next %}
+                                                        <li class="page-item">
+                                                        <a class="page-link pagination-link" href="?writers_page={{ writers.next_page_number }}" aria-label="Next">
+                                                            <span aria-hidden="true">..»</span>
+                                                            <span class="sr-only">Next</span>
+                                                        </a>
+                                                        </li>
+                                                    {% else %}
+                                                        <li class="page-item disabled">
+                                                        <span class="page-link" aria-label="Next">
+                                                            <span aria-hidden="true">..»</span>
+                                                        </span>
+                                                        </li>
+                                                    {% endif %}
+                                                    </ul>
+                                                </nav>
+                                                <br/>
+                                                {% if writers %}
+                                                <span class="show-result">Showing <span>{{writers.paginator.count}} </span> Registered Blog Writers</span>
+                                                {% else %}
+                                                <span class="show-result">No writers Available.</span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+
+                                        <div class="col-xl-12 col-md-12">
+                                            <div class="common-card property-overview">
+                                                <div class="common-header">
+                                                    
+                                                    <div>
+                                                        <h2>Mirako Site Managers Table</h2>
+                                                        
+                                                    </div>
+                                                </div>
+                                                <div class="table-responsive">
+                                                    <table class="table table-bordernone responsive-table">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>ID.</th>
+                                                                <th>Name</th>
+                                                                <th>Active status</th>
+                                                                <th>Contact Details</th>
+                                                                <th>Actions</th>
+
+                                                            </tr>
+                                                        </thead>
+                                                        {% if managers %}
+                                                        <tbody>
+                                                                {% for user in managers %}
+                                                                <tr>
+                                                                    <td>{{ user.id }}</td>
+                                                                    <td style="white-space: nowrap; width: 100%;">
+                                                                        <a {%if user.is_active %} href="{% url 'blog_writer_detail' user.slug %}"{% endif %}>
+                                                                            <div class="d-flex align-items-center">
+                                                                                    {% if user.profile_picture %}
+                                                                                    <img src="{{user.profile_picture.url}}" class="img-fluid" alt="{{user.user.first_name}}" >
+                                                                                    {% else %}
+                                                                                    <img src="{% static 'assets/images/profile_default.png' %}" class="img-fluid" alt="{{user.user.first_name}}" >
+                                                                                    {% endif %}
+                                                                                    <h6  class="text-truncate" style="margin: 0; max-width: calc(100% - 30px);"> -{{user.user.first_name}} {{user.user.last_name}}</h6>
+                                                                                </div>
+                                                                            </a>
+                                                                    </td>
+                                                                    
+                                                                    <td>
+                                                                        {% if user.is_active and user.is_verified %}
+                                                                            <span class="label btn-success">
+                                                                            Active & Verified
+                                                                            </span>
+                                                                        {% elif user.is_active and not user.is_verified %}
+                                                                            <span class="label btn-warning">
+                                                                            Active but NOT Verified
+                                                                            </span>
+                                                                            {% elif not user.is_active and user.is_verified %}
+                                                                            <span class="label btn-danger">
+                                                                                User Is NOT Active but Verified
+                                                                            <span>
+                                                                            
+                                                                            {% else %}
+                                                                            <span class="label btn-danger">
+                                                                                User Is NOT Active and NOT Verified
+                                                                            </span>
+                                                                        {% endif %}
+                                                                    </td>
+                                                                    
+                                                                    <td>
+                                                                        <details>
+                                                                            <summary class="cursor-pointer text-blue-600 hover:underline">Contact Details</summary>
+                                                                            <ul class="pl-5">
+                                                                                <li>Name: 
+                                                                                    <strong style="color:rgb(71, 250, 0)">{{user.user.first_name }} {{user.user.last_name }}</strong>
+                                                                                </li>
+                                                                                <br/>
+                                                                                <li>Phone: 
+                                                                                    <strong style="color:blue">
+                                                                                        <a href="#" 
+                                                                                            title="Click here to call {{user.user.first_name }} {{user.user.last_name }}" class="showPhone" data-phone="{{user.phone}}">
+                                                                                            {{user.phone}}
+                                                                                        </a>
+                                                                                    </strong>
+                                                                                </li>
+                                                                                <br/>
+                                                                                <li>Email:
+                                                                                    <strong style="color:purple">
+                                                                                        <a href="#"
+                                                                                            title="Click here to send an email to {{user.user.first_name }} {{user.user.last_name }}" class="showEmail" data-email="{{user.user.email}}">
+                                                                                            {{user.user.email}}
+                                                                                        </a>
+                                                                                    </strong>
+                                                                                </li>
+                                                                            </ul>
+                                                                        </details>
+                                                                    </td>
+                                                                    <td>
+                                                                        <div class="d-flex align-items-center gap-2">
+                                                                            <!-- Combined Button with Tooltip -->
+                                                                            <form action="{% url 'toggle_manager_role' user.slug %}" method="post" class="user-manager-activation-form">
+                                                                                {% csrf_token %}
+                                                                                <input type="hidden" name="active" value="{% if user.is_manager %}false{% else %}true{% endif %}">
+                                                                                <button 
+                                                                                    type="button" 
+                                                                                    class="btn btn-sm user-manager-activation-btn {% if user.is_manager %}btn-success{% else %}btn-danger{% endif %}"
+                                                                                    data-bs-toggle="tooltip" 
+                                                                                    data-bs-placement="top" 
+                                                                                    title="{% if user.is_manager %}{{ user.user.first_name }} {{ user.user.last_name }} has a Manager role. Click to remove and set as a Property Seeker.{% else %}{{ user.user.first_name }} {{ user.user.last_name }} does not have a Manager role. Click to assign a Manager Role.{% endif %}"
+                                                                                    data-active="{{ user.is_manager|yesno:'true,false' }}"
+                                                                                    data-name="{{ user.user.get_full_name }}">
+                                                                                    {% if user.is_manager %}
+                                                                                        Is a Manager 
+                                                                                    {% else %}
+                                                                                        Not a Manager
+                                                                                    {% endif %}
+                                                                                </button>
+                                                                            </form>
+                                                                        </div>
+                                                                    </td>
+                                                                </tr>
+                                                                {% endfor %}
+                                                            {% else %}
+                                                            <tr>
+                                                                <td colspan="4">
+                                                                    <h4>No Users to Show</h4>
+                                                                    
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                        {% endif %}
+                                                        
+                                                    </table>
+                                                </div>
+                                                <nav class="theme-pagination">
+                                                    <ul class="pagination">
+                                                    {% if managers.has_previous %}
+                                                        <li class="page-item">
+                                                        <a class="page-link pagination-link" href="?managers_page={{ managers.previous_page_number }}" aria-label="Previous">
+                                                            <span aria-hidden="true">«..</span>
+                                                            <span class="sr-only">Previous</span>
+                                                        </a>
+                                                        </li>
+                                                    {% else %}
+                                                        <li class="page-item disabled">
+                                                        <span class="page-link" aria-label="Previous">
+                                                            <span aria-hidden="true">«..</span>
+                                                        </span>
+                                                        </li>
+                                                    {% endif %}
+
+                                                    {% for i in managers.paginator.page_range %}
+                                                        <li class="page-item {% if managers.number == i %}active{% endif %}">
+                                                        <a class="page-link" href="?managers_page={{ i }}">{{ i }}</a>
+                                                        </li>
+                                                    {% endfor %}
+
+                                                    {% if managers.has_next %}
+                                                        <li class="page-item">
+                                                        <a class="page-link pagination-link" href="?managers_page={{ managers.next_page_number }}" aria-label="Next">
+                                                            <span aria-hidden="true">..»</span>
+                                                            <span class="sr-only">Next</span>
+                                                        </a>
+                                                        </li>
+                                                    {% else %}
+                                                        <li class="page-item disabled">
+                                                        <span class="page-link" aria-label="Next">
+                                                            <span aria-hidden="true">..»</span>
+                                                        </span>
+                                                        </li>
+                                                    {% endif %}
+                                                    </ul>
+                                                </nav>
+                                                <br/>
+                                                {% if managers %}
+                                                <span class="show-result">Showing <span>{{managers.paginator.count}} </span> Mirako Site Managers</span>
+                                                {% else %}
+                                                <span class="show-result">No Managers Available.</span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+
+                                        <div class="col-xl-12 col-md-12">
+                                            <div class="common-card property-overview">
+                                                <div class="common-header">
+                                                    
+                                                    <div>
+                                                        <h2>unknown Registered Users Table</h2>
+                                                        
+                                                    </div>
+                                                </div>
+                                                <div class="table-responsive">
+                                                    <table class="table table-bordernone responsive-table">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>ID.</th>
+                                                                <th>Name</th>
+                                                                <th>Active status</th>
+                                                                <th>User Profile Details</th>
+                                                                <th>Actions</th>
+
+                                                            </tr>
+                                                        </thead>
+                                                        {% if unknown_users %}
+                                                        <tbody>
+                                                                {% for user in unknown_users %}
+                                                                <tr>
+                                                                    <td>{{ user.id }}</td>
+                                                                    <td style="white-space: nowrap; width: 100%;">
+                                                                        <a {%if user.is_active %} href="{% url 'blog_writer_detail' user.slug %}"{% endif %}>
+                                                                            <div class="d-flex align-items-center">
+                                                                                    {% if user.profile_picture %}
+                                                                                    <img src="{{user.profile_picture.url}}" class="img-fluid" alt="{{user.user.first_name}}" >
+                                                                                    {% else %}
+                                                                                    <img src="{% static 'assets/images/profile_default.png' %}" class="img-fluid" alt="{{user.user.first_name}}" >
+                                                                                    {% endif %}
+                                                                                    <h6  class="text-truncate" style="margin: 0; max-width: calc(100% - 30px);"> -{{user.user.first_name}} {{user.user.last_name}}</h6>
+                                                                                </div>
+                                                                            </a>
+                                                                    </td>
+                                                                    
+                                                                    <td>
+                                                                        {% if user.is_active and user.is_verified %}
+                                                                            <span class="label btn-success">
+                                                                            Active & Verified
+                                                                            </span>
+                                                                        {% elif user.is_active and not user.is_verified %}
+                                                                            <span class="label btn-warning">
+                                                                            Active but NOT Verified
+                                                                            </span>
+                                                                            {% elif not user.is_active and user.is_verified %}
+                                                                            <span class="label btn-danger">
+                                                                                User Is NOT Active but Verified
+                                                                            <span>
+                                                                            
+                                                                            {% else %}
+                                                                            <span class="label btn-danger">
+                                                                                User Is NOT Active and NOT Verified
+                                                                            </span>
+                                                                        {% endif %}
+                                                                    </td>
+                                                                    
+                                                                    <td>
+                                                                        <details>
+                                                                            <summary class="cursor-pointer text-blue-600 hover:underline">Property Owner Contact</summary>
+                                                                            <ul class="pl-5">
+                                                                                <li>Name: 
+                                                                                    <strong style="color:rgb(71, 250, 0)">{{user.user.first_name }} {{user.user.last_name }}</strong>
+                                                                                </li>
+                                                                                <br/>
+                                                                                <li>Phone: 
+                                                                                    <strong style="color:blue">
+                                                                                        <a href="#" 
+                                                                                            title="Click here to call {{user.user.first_name }} {{user.user.last_name }}" class="showPhone" data-phone="{{user.phone}}">
+                                                                                            {{user.phone}}
+                                                                                        </a>
+                                                                                    </strong>
+                                                                                </li>
+                                                                                <br/>
+                                                                                <li>Email:
+                                                                                    <strong style="color:purple">
+                                                                                        <a href="#"
+                                                                                            title="Click here to send an email to {{user.user.first_name }} {{user.user.last_name }}" class="showEmail" data-email="{{user.user.email}}">
+                                                                                            {{user.user.email}}
+                                                                                        </a>
+                                                                                    </strong>
+                                                                                </li>
+                                                                            </ul>
+                                                                        </details>
+                                                                    </td>
+                                                                    <td>
+                                                                        <div class="d-flex align-items-center gap-2">
+                                                                            <!-- Combined Button with Tooltip -->
+                                                                            <form action="{% url 'toggle_manager_role' user.slug %}" method="post" class="user-manager-activation-form">
+                                                                                {% csrf_token %}
+                                                                                <input type="hidden" name="active" value="{% if user.is_manager %}false{% else %}true{% endif %}">
+                                                                                <button 
+                                                                                    type="button" 
+                                                                                    class="btn btn-sm user-manager-activation-btn {% if user.is_manager %}btn-success{% else %}btn-danger{% endif %}"
+                                                                                    data-bs-toggle="tooltip" 
+                                                                                    data-bs-placement="top" 
+                                                                                    title="{% if user.is_manager %}{{ user.user.first_name }} {{ user.user.last_name }} has a Manager role. Click to remove and set as a Property Seeker.{% else %}{{ user.user.first_name }} {{ user.user.last_name }} does not have a Manager role. Click to assign a Manager Role.{% endif %}"
+                                                                                    data-active="{{ user.is_manager|yesno:'true,false' }}"
+                                                                                    data-name="{{ user.user.get_full_name }}">
+                                                                                    {% if user.is_manager %}
+                                                                                        Is a Manager 
+                                                                                    {% else %}
+                                                                                        Not a Manager
+                                                                                    {% endif %}
+                                                                                </button>
+                                                                            </form>
+                                                                        </div>
+                                                                    </td>
+                                                                </tr>
+                                                                {% endfor %}
+                                                            {% else %}
+                                                            <tr>
+                                                                <td colspan="4">
+                                                                    <h4>No Users to Show</h4>
+                                                                    
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                        {% endif %}
+                                                        
+                                                    </table>
+                                                </div>
+                                                <nav class="theme-pagination">
+                                                    <ul class="pagination">
+                                                    {% if unknown_users.has_previous %}
+                                                        <li class="page-item">
+                                                        <a class="page-link pagination-link" href="?unknown_users_page={{ unknown_users.previous_page_number }}" aria-label="Previous">
+                                                            <span aria-hidden="true">«..</span>
+                                                            <span class="sr-only">Previous</span>
+                                                        </a>
+                                                        </li>
+                                                    {% else %}
+                                                        <li class="page-item disabled">
+                                                        <span class="page-link" aria-label="Previous">
+                                                            <span aria-hidden="true">«..</span>
+                                                        </span>
+                                                        </li>
+                                                    {% endif %}
+
+                                                    {% for i in unknown_users.paginator.page_range %}
+                                                        <li class="page-item {% if unknown_users.number == i %}active{% endif %}">
+                                                        <a class="page-link" href="?unknown_users_page={{ i }}">{{ i }}</a>
+                                                        </li>
+                                                    {% endfor %}
+
+                                                    {% if unknown_users.has_next %}
+                                                        <li class="page-item">
+                                                        <a class="page-link pagination-link" href="?unknown_users_page={{ unknown_users.next_page_number }}" aria-label="Next">
+                                                            <span aria-hidden="true">..»</span>
+                                                            <span class="sr-only">Next</span>
+                                                        </a>
+                                                        </li>
+                                                    {% else %}
+                                                        <li class="page-item disabled">
+                                                        <span class="page-link" aria-label="Next">
+                                                            <span aria-hidden="true">..»</span>
+                                                        </span>
+                                                        </li>
+                                                    {% endif %}
+                                                    </ul>
+                                                </nav>
+                                                <br/>
+                                                {% if unknown_users %}
+                                                <span class="show-result">Showing <span>{{unknown_users.paginator.count}} </span> unknown Users</span>
+                                                {% else %}
+                                                <span class="show-result">No Managers Available.</span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+<script>
+    /**
+    * Opens a SweetAlert2 modal displaying the contact info.
+    *
+    * @param {string} contactType - The type of contact info (e.g., 'Phone Number', 'Email Address').
+    * @param {string} text - The contact info text to display.
+    * @param {string} actionUrl - The URL to redirect to if the user confirms (tel: or mailto:).
+    * @param {string} actionButtonText - The text for the confirm button.
+    */
+    function showContactModal(contactType, text, actionUrl, actionButtonText) {
+        Swal.fire({
+        title: contactType,
+        html: `
+            <div>
+            <input type="text" id="swalInput" class="swal2-input" value="${text}" readonly>
+            <button id="copyBtn" class="btn btn-secondary btn-sm" style="margin-top: 10px;">Copy</button>
+            </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: actionButtonText,
+        cancelButtonText: 'Cancel',
+        focusConfirm: false,
+        didOpen: () => {  // Ensure the modal’s HTML is in the DOM.
+            const htmlContainer = Swal.getHtmlContainer();
+            const copyBtn = htmlContainer.querySelector('#copyBtn');
+            const input = htmlContainer.querySelector('#swalInput');
+    
+            if (copyBtn && input) {
+            copyBtn.addEventListener('click', () => {
+                navigator.clipboard.writeText(input.value)
+                .then(() => {
+                    Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'success',
+                    title: 'Copied!',
+                    showConfirmButton: false,
+                    timer: 1500,
+                    timerProgressBar: true
+                    });
+                })
+                .catch(err => {
+                    console.error('Error copying to clipboard:', err);
+                });
+            });
+            }
+        }
+        }).then((result) => {
+        if (result.isConfirmed) {
+            window.location.href = actionUrl;
+        }
+        });
+    }
+    
+    // Attach event listeners once the DOM is fully loaded
+    document.addEventListener('DOMContentLoaded', function() {
+        // Handle all phone links
+        document.querySelectorAll('.showPhone').forEach(function(phoneLink) {
+        const phone = phoneLink.getAttribute('data-phone');
+        phoneLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            showContactModal(
+            'Phone Number',
+            phone,
+            "tel:" + phone,
+            'Call Now'
+            );
+        });
+        });
+    
+        // Handle all email links
+        document.querySelectorAll('.showEmail').forEach(function(emailLink) {
+        const email = emailLink.getAttribute('data-email');
+        emailLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            showContactModal(
+            'Email Address',
+            email,
+            "mailto:" + email,
+            'Send Email'
+            );
+        });
+        });
+    });  
+</script>
+        
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Activation confirmation
+        document.querySelectorAll('.user-manager-activation-btn').forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.preventDefault();
+                let form = button.closest('.user-manager-activation-form');
+                
+                // Determine current state from data attribute.
+                let isActive = button.getAttribute('data-active') === 'true';
+                let action = isActive ? 'remove' : 'assign';
+                let userName = button.getAttribute('data-name');
+                
+                Swal.fire({
+                    title: `Are you sure you want to ${action} the managerial role for ${userName}?`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: isActive ? '#d33' : '#28a745',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: `Yes, ${action} it!`
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        form.submit();
+                    }
+                });
+            });
+        });
+    });
+</script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Activation confirmation for payment submission
+        document.querySelectorAll('.writer-payment-btn').forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.preventDefault();
+                let form = button.closest('.writer-payment-form');
+                
+                // Check if payment is due based on the data attribute.
+                let isActive = button.getAttribute('data-active') === 'true';
+                let userName = button.getAttribute('data-name');
+                
+                if(isActive) {
+                    Swal.fire({
+                        title: "Confirm Payment Submission",
+                        html: `
+                            <strong>${userName}</strong><br>
+                            Amount Due: <strong>${button.textContent.trim()}</strong>
+                        `,
+                        icon: "warning",
+                        showCancelButton: true,
+                        confirmButtonColor: "#28a745",
+                        cancelButtonColor: "#d33",
+                        confirmButtonText: "Yes, submit payment!"
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            form.submit();
+                        }
+                    });
+                } else {
+                    Swal.fire("No payment due for " + userName);
+                }
+            });
+        });
+    });
+</script>
+{% endblock  %}

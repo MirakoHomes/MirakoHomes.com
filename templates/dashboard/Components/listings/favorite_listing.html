@@ -1,0 +1,246 @@
+{% extends "frontend/base.html" %}
+{% load static %} 
+{% block content %}
+
+
+    <!-- user dashboard section start -->
+    <section class="user-dashboard small-section">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-3">
+                        {% include "dashboard/Components/sidenav.html" %}
+                    </div>
+                    <div class="col-lg-9">
+                        <div class="dashboard-content">
+                            <div class="tab-listing" id="favourites">
+                                <div class="property-section">
+                                    <div class="property-grid-2 ratio_63">
+                                        <div class="filter-panel">
+                                            <div class="top-panel">
+                                                <div>
+                                                    <h2>Favourites</h2>
+                                                    <span class="show-result">Showing <span>1-15 of 69</span> Listings</span>
+                                                </div>
+                                                <ul class="grid-list-filter">
+                                                    <li>
+                                                        <div class="dropdown">
+                                                            <span class="dropdown-toggle font-rubik" data-bs-toggle="dropdown"><span>Sort by
+                                                                    Newest</span> <i class="fas fa-angle-down ms-lg-3 ms-2"></i></span>
+                                                            <div class="dropdown-menu text-start">
+                                                                <a class="dropdown-item" href="javascript:void(0)">Sort by Newest</a>
+                                                                <a class="dropdown-item" href="javascript:void(0)">Sort by Oldest</a>
+                                                                <a class="dropdown-item" href="javascript:void(0)">Sory by featured</a>
+                                                                <a class="dropdown-item" href="javascript:void(0)">Sort by price(Low to
+                                                                    high)</a>
+                                                            </div>
+                                                        </div>
+                                                    </li>
+                                                    <li>
+                                                        <div class="filter-bottom-title">
+                                                            <h6 class="mb-0 font-roboto">Advance search <i data-feather="align-center"
+                                                                    class="float-end ms-2"></i></h6>
+                                                        </div>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                        <div class="left-sidebar filter-bottom-content">
+                                            <h6 class="d-lg-none d-block text-end"><a href="javascript:void(0)"
+                                                    class="close-filter-bottom">Close filter</a></h6>
+                                            <div class="row">
+                                                <div class="col-lg-4">
+                                                    <div class="dropdown">
+                                                        <span class="dropdown-toggle font-rubik" data-bs-toggle="dropdown"><span>Property
+                                                                Status</span> <i class="fas fa-angle-down"></i></span>
+                                                        <div class="dropdown-menu text-start">
+                                                            <a class="dropdown-item" href="javascript:void(0)">Property Status</a>
+                                                            <a class="dropdown-item" href="javascript:void(0)">For Rent</a>
+                                                            <a class="dropdown-item" href="javascript:void(0)">For Sale</a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-4">
+                                                    <div class="dropdown">
+                                                        <span class="dropdown-toggle font-rubik" data-bs-toggle="dropdown"><span>Property
+                                                                Type</span> <i class="fas fa-angle-down"></i></span>
+                                                        <div class="dropdown-menu text-start">
+                                                            <a class="dropdown-item" href="javascript:void(0)">Property Type</a>
+                                                            <a class="dropdown-item" href="javascript:void(0)">Apartment</a>
+                                                            <a class="dropdown-item" href="javascript:void(0)">Family House</a>
+                                                            <a class="dropdown-item" href="javascript:void(0)">Cottage</a>
+                                                            <a class="dropdown-item" href="javascript:void(0)">Condominium</a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-4">
+                                                    <div class="dropdown">
+                                                        <span class="dropdown-toggle font-rubik" data-bs-toggle="dropdown"><span>Property
+                                                                Location</span> <i class="fas fa-angle-down"></i></span>
+                                                        <div class="dropdown-menu text-start">
+                                                            <a class="dropdown-item" href="javascript:void(0)">Property Location</a>
+                                                            <a class="dropdown-item" href="javascript:void(0)">Austria</a>
+                                                            <a class="dropdown-item" href="javascript:void(0)">Brazil</a>
+                                                            <a class="dropdown-item" href="javascript:void(0)">New york</a>
+                                                            <a class="dropdown-item" href="javascript:void(0)">USA</a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-4">
+                                                    <div class="dropdown">
+                                                        <span class="dropdown-toggle font-rubik" data-bs-toggle="dropdown"><span>Max
+                                                                Rooms</span> <i class="fas fa-angle-down"></i></span>
+                                                        <div class="dropdown-menu text-start">
+                                                            <a class="dropdown-item" href="javascript:void(0)">Max Rooms</a>
+                                                            <a class="dropdown-item" href="javascript:void(0)">1</a>
+                                                            <a class="dropdown-item" href="javascript:void(0)">2</a>
+                                                            <a class="dropdown-item" href="javascript:void(0)">3</a>
+                                                            <a class="dropdown-item" href="javascript:void(0)">4</a>
+                                                            <a class="dropdown-item" href="javascript:void(0)">5</a>
+                                                            <a class="dropdown-item" href="javascript:void(0)">6</a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-4">
+                                                    <div class="dropdown">
+                                                        <span class="dropdown-toggle font-rubik" data-bs-toggle="dropdown"><span>Bed</span> <i
+                                                                class="fas fa-angle-down"></i></span>
+                                                        <div class="dropdown-menu text-start">
+                                                            <a class="dropdown-item" href="javascript:void(0)">Bed</a>
+                                                            <a class="dropdown-item" href="javascript:void(0)">1</a>
+                                                            <a class="dropdown-item" href="javascript:void(0)">2</a>
+                                                            <a class="dropdown-item" href="javascript:void(0)">3</a>
+                                                            <a class="dropdown-item" href="javascript:void(0)">4</a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-4">
+                                                    <div class="dropdown">
+                                                        <span class="dropdown-toggle font-rubik" data-bs-toggle="dropdown"><span>Bath</span> <i
+                                                                class="fas fa-angle-down"></i></span>
+                                                        <div class="dropdown-menu text-start">
+                                                            <a class="dropdown-item" href="javascript:void(0)">Bath</a>
+                                                            <a class="dropdown-item" href="javascript:void(0)">1</a>
+                                                            <a class="dropdown-item" href="javascript:void(0)">2</a>
+                                                            <a class="dropdown-item" href="javascript:void(0)">3</a>
+                                                            <a class="dropdown-item" href="javascript:void(0)">4</a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12 text-end">
+                                                    <a href="javascript:void(0)" class="mt-3 btn btn-gradient color-2 btn-pill">Search Property</a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="property-2 row column-sm zoom-gallery property-label property-grid list-view">
+                                            {% if favorite_properties %}
+                                            {% for property in favorite_properties %}
+                                            <div class="col-md-12">
+                                                <div class="property-box liked-img">
+                                                    <div class="property-image">
+                                                        <div class="property-slider">
+                                                            {% for image in property.property_gallery.all %}
+                                                            <a href="javascript:void(0)">
+                                                                <img src="{{ image.image.url }}" class="bg-img" alt="{{ property.property_name }}">
+                                                            </a>
+                                                            {% endfor %}
+                                                        </div>
+                                                        <div class="labels-left">
+                                                            <div>
+                                                                <span class="label label-shadow">{{ property.property_status|capfirst }}</span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="seen-data">
+                                                            <i data-feather="camera"></i>
+                                                            <span>{{ property.views_count }}</span>
+                                                        </div>                 
+                                                        <div class="overlay-property-box">
+                                                            <a href="compare.html" class="effect-round" data-bs-toggle="tooltip" data-bs-placement="left" title="Compare"> 
+                                                                <i data-feather="shuffle"></i>
+                                                            </a>
+                                                            <a href="user-favourites.html" class="effect-round like" data-bs-toggle="tooltip" data-bs-placement="left" title="wishlist">
+                                                                <i data-feather="heart"></i>                                                                               
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                    
+                                                    <div class="property-details">
+                                                        <span class="font-roboto">{{ property.city.name }}</span>
+                                                        <div class="my-listing font-roboto">Added {{ property.created_at|timesince }} ago</div>
+                                                        <a href="single-property-8.html">
+                                                            <h3>{{ property.property_name }}</h3>
+                                                        </a>
+                                                        <h6>{{ property.property_currency|upper }} {{ property.property_price }}</h6>
+                                                        <p class="font-roboto">{{ property.property_brief_description }}</p>
+                                                        <ul>
+                                                            <li><img src="{% static 'icons/double-bed.svg' %}" class="img-fluid" alt=""> Bedrooms : {{ property.property_beds }}</li>
+                                                            <li><img src="{% static 'icons/bathroom.svg' %}" class="img-fluid" alt=""> Bathrooms : {{ property.property_baths }}</li>
+                                                            <li><img src="{% static 'icons/square-ruler-tool.svg' %}" class="img-fluid ruler-tool" alt=""> Sq Ft : {{ property.property_area_sqft }}</li>
+                                                        </ul>
+                                                        <div class="property-btn d-flex">
+                                                            <span>{{ property.created_at|date:"F d, Y" }}</span>
+                                                            <button type="button"  onclick="document.location='single-property-8.html'" class="btn btn-dashed btn-pill color-2">Details</button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            {% endfor %}
+                                            {% else %}
+                                            <div>
+                                                <h4>You have no Favourite Properties to Show</h4>
+                                                
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                        <nav class="theme-pagination">
+                                            <ul class="pagination">
+                                                {# Previous page link #}
+                                                {% if favorite_properties.has_previous %}
+                                                    <li class="page-item">
+                                                        <a class="page-link" href="?page={{ favorite_properties.previous_page_number }}" aria-label="Previous">
+                                                            <span aria-hidden="true">«</span>
+                                                        </a>
+                                                    </li>
+                                                {% else %}
+                                                    <!-- Disabled state (optional) -->
+                                                    <li class="page-item disabled">
+                                                        <span class="page-link">«</span>
+                                                    </li>
+                                                {% endif %}
+                                    
+                                                {# Page number links #}
+                                                {% for num in favorite_properties.paginator.page_range %}
+                                                    {% if favorite_properties.number == num %}
+                                                        <li class="page-item active">
+                                                            <span class="page-link">{{ num }}</span>
+                                                        </li>
+                                                    {% else %}
+                                                        <li class="page-item">
+                                                            <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                                        </li>
+                                                    {% endif %}
+                                                {% endfor %}
+                                    
+                                                {# Next page link #}
+                                                {% if favorite_properties.has_next %}
+                                                    <li class="page-item">
+                                                        <a class="page-link" href="?page={{ favorite_properties.next_page_number }}" aria-label="Next">
+                                                            <span aria-hidden="true">»</span>
+                                                        </a>
+                                                    </li>
+                                                {% else %}
+                                                    <li class="page-item disabled">
+                                                        <span class="page-link">»</span>
+                                                    </li>
+                                                {% endif %}
+                                            </ul>
+                                        </nav>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    </section>
+    <!-- user dashboard section end -->
+    {% endblock  %}

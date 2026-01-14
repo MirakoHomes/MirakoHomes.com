@@ -1,0 +1,1273 @@
+{% load static custom_filters session_tags compress %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Mirako Homes{% endblock title %}</title>
+    <meta name="description" content="{% block description %}Mirako Homes | We are Mirako Homes where you find Better Homes to live, work and thrive! Buy and sell with us!{% endblock description %}">
+    <meta name="keywords" content="{% if property.keywords %} {{property.keywords}}{% endif %} {% if blog.meta_keywords %} {{blog.meta_keywords}}{% endif %}">
+    <meta name="author" content="Mirako Homes">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    
+    {% if webdata.favicon %}
+    <link rel="icon" href="{{ webdata.favicon.url }}" type="image/x-icon" />
+    <link rel="apple-touch-icon" sizes="57x57" href="{{ webdata.favicon.url }}">
+    <link rel="icon" type="image/png" sizes="192x192"  href="{{ webdata.favicon.url }}">
+    {% endif %}
+    {% block head_extra %}{% endblock head_extra %}
+
+
+   <!--Google font-->
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:400,400i,500,500i,600,600i,700,700i,800,800i"
+        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Roboto:400,400i,500,500i,700,700i&amp;display=swap"
+        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Rubik:400,400i,500,500i,700,700i" rel="stylesheet">
+    {% compress css %}
+    <link rel="stylesheet" type="text/css" href="{% static 'assets/css/jquery-ui.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'assets/css/animate.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'assets/css/bootstrap.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'assets/css/color1.css' %}">
+    {% endcompress %}
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.5.0/css/font-awesome.min.css">
+	<link rel="stylesheet" href="https://cdn.ckeditor.com/ckeditor5/44.1.0/ckeditor5.css" crossorigin>
+    
+    <!-- Font Awesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-papqV/8G3MG0zNc7hE6g/GnIrg9A+fUdMcnJYO5jaAqPkKhiT4TTa4Aqc6M3E4zqikCz2TWVNgA0grzTfFVD3Q==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+        
+    
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+    <style>
+        .border-red-500 {
+            border: 2px solid red;
+        }
+        /* Dark mode border style */
+        body.dark-layout .border-red-500 {
+            border: 2px solid #ff4d4d; /* Slightly lighter red for better visibility in dark mode */
+        }
+    </style>
+    <!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5CQ2TQCRFT"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-5CQ2TQCRFT');
+</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4659341751575234"
+     crossorigin="anonymous"></script>
+</head>
+
+<body>
+
+    {% comment %} <!-- Loader start -->
+    <div class="loader-wrapper">
+        <div class="row loader-text">
+            
+            <div class="col-12">
+                <img src="{% static 'assets/images/loader/loader.gif' %}" class="img-fluid" >
+            </div>
+            <div class="col-12">
+                <div>
+                    <h3 class="mb-0">
+                        Getting things ready for you!
+                    </h3>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Loader end --> {% endcomment %}
+
+    <!-- header start -->
+    <header class="header-1 header-9 inner-page light-header shadow-cls">
+        <div class="container">
+            
+            <div class="row">
+                <div class="col">
+                    <div class="menu">
+                        <div class="brand-logo">
+                            <a href="{% url "home" %}">
+                            {% if webdata.logo %}
+                            <img src="{{ webdata.logo.url }}" alt="Light Mode" class="img-fluid for-light">
+                            {% endif %}
+                            {% if webdata.logoD %}
+                            <img src="{{ webdata.logoD.url }}" alt="Dark Mode" class="img-fluid for-dark">
+                            {% endif %}
+                        </a>
+                        </div>
+                        <nav>
+                            <div class="main-navbar">
+                                <div id="mainnav">
+                                    <div class="toggle-nav"><i class="fa fa-bars sidebar-bar"></i></div>
+                                    <ul class="nav-menu">
+                                        <li class="back-btn">
+                                            <div class="mobile-back text-end">
+                                                <span>Back</span>
+                                                <i aria-hidden="true" class="fa fa-angle-right ps-2"></i>
+                                            </div>
+                                        </li>
+                                        <li class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+                                            <a href="{% url 'home' %}" class="nav-link menu-title">Home</a>
+                                        </li>
+                                        
+                                        <li class="{% if request.resolver_match.url_name == 'property_list' %}active{% endif %}">
+                                            <a href="{% url 'property_list' %}" class="nav-link menu-title">Properties</a>
+                                        </li>
+                                        <li class="{% if request.resolver_match.url_name == 'blogs' %}active{% endif %}">
+                                            <a href="{% url 'blogs' %}" class="nav-link menu-title">News</a>
+                                        </li>
+                                        <li class="{% if request.resolver_match.url_name == 'invest' %}active{% endif %}">
+                                            <a href="{% url 'invest' %}" class="nav-link menu-title">Invest</a>
+                                        </li>
+                                        {% if user.is_authenticated %}
+                                        <li class="{% if request.resolver_match.url_name == 'change_subscription' %}active{% endif %}">
+                                            <a href="{% url 'change_subscription' %}" class="nav-link menu-title">Pricing</a>
+                                        </li>
+                                        {% endif %}
+
+                                        <li class="{% if request.resolver_match.url_name == 'donate' %}active{% endif %}">
+                                            <a href="{% url 'donate' %}" class="nav-link menu-title">Donate</a>
+                                        </li>
+                                        <li class="{% if request.resolver_match.url_name == 'about' %}active{% endif %}">
+                                            <a href="{% url 'about' %}" class="nav-link menu-title">About</a>
+                                        </li>
+                                        <li class="{% if request.resolver_match.url_name == 'contact' %}active{% endif %}">
+                                            <a href="{% url 'contact' %}" class="nav-link menu-title">Contact</a>
+                                        </li>
+                                        
+                                    </ul>
+                                </div>
+                            </div>
+                        </nav>                        
+                        <ul class="header-right">
+                            
+                            <li class="right-menu color-1">
+                                <ul class="nav-menu">
+                                    
+                                    {% if user.is_authenticated %}
+                                    <li class="dropdown">
+                                        <a href="{% url 'property_favorite' %}"
+                                            id="favoriteLink"
+                                            data-bs-toggle="tooltip"
+                                            title="Hi {{ user.first_name }}, view your favorite list here!">
+                                            <i data-feather="heart"></i>
+                                        </a>
+
+                                    </li>
+                                    <li class="dropdown">
+                                        <a href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#logout2" class="btn-gradient btn-pill color-1"
+                                            title="Logout Here!">
+                                            <i data-feather="log-out"></i>
+                                        </a>
+                                    </li>
+
+                                    <li class="dropdown">
+                                        <a href="{% url 'Dashboard' %}" class="btn-gradient btn-pill color-1"
+                                            title="Dashboard!">
+                                            <i data-feather="monitor"></i>
+                                        </a>
+                                    </li>
+                                    
+                                    {% else %}
+                                    
+                                    
+                                    <li class="dropdown">
+                                        <a href="{% url "auth_signin" %}" class="btn btn-gradient btn-pill color-1" style="color: white;">
+                                        Login
+                                        </a>
+                                    </li>
+                                    
+                                    {% endif %}
+                                    <li class="dropdown">
+                                        <a href="javascript:void(0)" class="btn btn-gradient color-4" data-bs-toggle="modal" data-bs-target="#search" 
+                                            style="color: white;">✨Search</a>
+                                    </li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!--  header end -->
+    
+    {% block content %} {% endblock %}
+    <!-- footer start -->
+    <footer class="footer-brown">
+        <div class="footer footer-custom-col">
+            <div class="container">
+                <div class="row">
+                    <div class="col-xl-4 col-md-6 order-xl">
+                        <div class="footer-links footer-details">
+                            <h5 class="footer-title d-md-none">Contact us
+                                <span class="according-menu"><i class="fas fa-chevron-down"></i></span>
+                            </h5>
+                            <div class="footer-content">
+                                {% if webdata.logoD %}
+                                <a href="#">
+                                    <img src="{{webdata.logoD.url}}" alt="{{webdata.name}} Logo" class="img-fluid" loading="lazy" decoding="async">
+                                </a>
+                                {% endif %}
+                                <p>{{webdata.about_us}}</p>
+                                <div class="footer-contact">
+
+                                    <ul>
+                                        {% if webdata.address %}
+                                        <li>
+                                            <i class="fas fa-map-marker-alt"></i>
+                                            {{webdata.address}}
+                                        </li>
+                                        {% endif %}
+
+                                        {% if webdata.phone_inquiries %}
+                                        <li>
+                                            <i class="fas fa-phone-alt"></i>
+                                            <a href="#" 
+                                                class="showPhone" 
+                                                data-phone="{{ webdata.phone_inquiries|default_if_none:'' }}" 
+                                                style="text-decoration: none;">
+                                                {{ webdata.phone_inquiries }}
+                                            </a>
+                                        </li>
+                                        {% endif %}
+
+                                        {% if webdata.email_inquiries %}
+                                        <li>
+                                            <i class="fas fa-envelope"></i>
+                                            <a href="#" 
+                                                class="showEmail" 
+                                                data-email="{{ webdata.email_inquiries|default_if_none:'' }}" 
+                                                style="text-decoration: none;">
+                                                {{ webdata.email_inquiries }}
+                                            </a>
+                                        </li>
+                                        {% endif %}
+
+
+
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    
+                    <div class="col-xl-5 col-md-6 ">
+                        <div class="footer-links footer-left-space">
+                            <h5 class="footer-title">Our Latest Blog
+                                <span class="according-menu"><i class="fas fa-chevron-down"></i></span>
+                            </h5>
+                            <div class="footer-content">
+                                <div class="footer-blog">
+                                    {% if latest_blogs %}
+                                    {% for blog in latest_blogs %}
+                                    <div class="media">
+                                        <a href="{% url 'blog_detail' slug=blog.slug %}">
+                                            <div class="img-overlay">
+                                                    <img src="{{ blog.cover_image.url }}" alt="{{ blog.title }} cover image" style="height: 96px; width: 96px;" loading="lazy" decoding="async">
+                                            </div>
+                                        </a>
+                                        <div class="media-body">
+                                            <h6><a href="{% url 'blog_detail' slug=blog.slug %}">{{ blog.title }}</a></h6>
+                                            <p class="font-roboto mb-0"><a href="blog-detail-right-sidebar.html">{{ blog.details|striptags|truncatewords:7|safe }}</a></p>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                    {% else %}
+                                    <h3>No Blogs Available Today!</h3>
+                                    {% endif %}
+                                    
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-3">
+                        <div class="footer-links footer-left-space footer-left-space">
+                            <h5 class="footer-title">Navigate
+                                <span class="according-menu"><i class="fas fa-chevron-down"></i></span>
+                            </h5>
+                            <ul class="footer-content">
+                                <li>
+                                    <a href="{% url "contact" %}">- Home</a>
+                                </li>
+                                <li>
+                                    <a href="{% url "contact" %}">- Contact</a>
+                                </li>
+                                <li>
+                                    <a href="{% url "donate" %}">- Donate</a>
+                                </li>
+                                <li>
+                                    <a href="{% url "invest" %}">- Invest</a>
+                                </li>
+                                
+                                <li>
+                                    <a href="{% url 'reactivate_account_request' %}">- Reactivate your account</a>
+                                </li>
+                                {% if latest_privacy_policy %}
+                                    <li>
+                                        <a href="{{latest_privacy_policy}}" target="_blank" rel="noopener noreferrer">- Our Privacy Policy</a>
+                                    </li>
+                                {% endif %}
+
+                                {% if latest_terms_and_conditions %}
+                                    <li>
+                                        <a href="{{latest_terms_and_conditions }}" target="_blank" rel="noopener noreferrer">- Our Terms and Conditions</a>
+                                    </li>
+                                {% endif %}
+
+                            </ul>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+        <div class="sub-footer">
+            <div class="container">
+                <div class="row">
+                    <div class="col-xl-6 col-md-6">
+                        <div class="footer-social sub-footer-link">
+                            <ul>
+                                {% if facebook_link %}
+                                <li><a href="{{facebook_link}}"><i class="fab fa-facebook-f"></i></a></li>
+                                {% endif %}
+
+                                {% if twitter_link %}
+                                <li><a href="{{twitter_link}}"><i class="fab fa-twitter"></i></a></li>
+                                {% endif %}
+
+                                {% if instagram_link %}
+                                <li><a href="{{instagram_link}}"><i class="fab fa-instagram"></i></a></li>
+                                {% endif %}
+                                
+                                {% if linkedin_link %}
+                                <li><a href="{{linkedin_link}}"><i class="fab fa-linkedin"></i></a></li>
+                                {% endif %}
+
+                            </ul>
+                        </div>
+                    </div>
+                    <p class="mb-0" style="text-align: center;">
+                        {% if latest_privacy_policy or latest_terms_and_conditions %}
+                            {% if latest_privacy_policy %}
+                                <a href="{{ latest_privacy_policy }}">Our Privacy Policy</a>
+                            {% endif %}
+                            {% if latest_privacy_policy and latest_terms_and_conditions %} and {% endif %}
+                            {% if latest_terms_and_conditions %}
+                                <a href="{{ latest_terms_and_conditions }}">Our Terms and Conditions</a> Apply
+                            {% endif %}
+                        {% endif %}
+                    </p>
+
+                    <p class="mb-0" style="text-align: center;">© Copyright All rights reserved. <script> document.write(new Date().getFullYear()) </script>. </p>
+                    
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- footer end -->
+
+    <!-- start scroll to top -->
+    
+    <!-- customizer start -->
+    <div class="customizer-wrap">
+        <div class="customizer-links">
+            <i data-feather="settings"></i>
+        </div>
+        <div class="customizer-contain custom-scrollbar">
+            <div class="setting-back">
+                <i data-feather="x"></i>
+            </div>
+            <div class="layouts-settings">
+                <div class="customizer-title">
+                    <h6 class="color-2">Theme</h6>
+                </div>
+                <div class="option-setting">
+                    <span>Light</span>
+                    <label class="switch">
+                        <input type="checkbox" name="chk1" value="option" class="setting-check"><span class="switch-state"></span>
+                    </label>
+                    <span>Dark</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- customizer end -->
+
+    <!-- tap to top start -->
+    <div class="tap-top color-6">
+        {% if webdata.phone_inquiries %}
+        <!-- WhatsApp Button -->
+        <a id="whatsappBtn" data-bs-toggle="tooltip" data-bs-placement="top" title="Talk to us on WhatsApp!" style="position: fixed; width: 50px; height: 50px; bottom: 160px; right: 25px; background-color: #25d366; color: #FFF; border-radius: 40px; text-align: center; font-size: 20px; box-shadow: 2px 2px 3px #999; z-index: 100; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+            <i class="fa fa-whatsapp" aria-hidden="true" style="font-size:24px;"></i>
+        </a>
+        {% endif %}
+        
+        {% if webdata.email_inquiries %}
+        <!-- Email Button -->
+        <button id="emailBtn" data-bs-toggle="tooltip" data-bs-placement="top" title="Send us an Email!"
+                style="position: fixed; width: 50px; height: 50px; bottom: 100px; right: 25px; 
+                       background-color: #000000; color: #FFF; border: none; border-radius: 50%; 
+                       text-align: center; font-size: 20px; box-shadow: 2px 2px 3px #999; 
+                       z-index: 100; cursor: pointer; display: flex; align-items: center; 
+                       justify-content: center;">
+            <i class="fa fa-envelope" aria-hidden="true" style="font-size: 24px;"></i>
+        </button>
+        {% endif %}
+
+        <div>
+            <i class="fas fa-arrow-up"></i>
+        </div>
+    </div>
+    <!-- tap to top end -->
+<!-- Search modal start -->
+<div class="modal fade search-modal" id="search">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Search Property</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <h6>Search with Property ID</h6>
+                <input type="number" id="property_id" name="property_id" class="form-control" placeholder="Enter Property ID (e.g., 123)">
+                <br />
+                <h6>Or</h6>
+                <br />
+                <h6>AI Search Properties</h6>
+                <textarea id="property_fuzzy_description" name="property_fuzzy_description" class="form-control" rows="3" placeholder="e.g., 3 bedroom house in Nairobi with parking, gated community near town"></textarea>
+                <small class="text-muted">Try: "2 bedroom apartment Westlands", "luxury villa with pool", "office space CBD", etc.</small>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-dashed color-2 btn-pill" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" onclick="performFuzzySearch()" class="btn btn-gradient color-2 btn-pill">Search</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Search modal end -->
+
+<!-- log out modal start -->
+<div class="modal fade edit-profile-modal logout-modal" id="logout">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Logging out</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <h6>Are you sure ? you want to log out.</h6>
+                <p>Once you are logged out you will be redirected to the home page.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-dashed color-2 btn-pill" data-bs-dismiss="modal">no</button>
+                <button type="button" onclick="document.location='{% url "auth_logout" %}'" class="btn btn-gradient color-2 btn-pill">yes</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- log out modal end -->
+
+<!-- log out modal start -->
+<div class="modal fade edit-profile-modal logout-modal" id="logout2">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Logging out</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <h6>Are you sure ? you want to log out.</h6>
+                <p>Once you are logged out you will be redirected to the home page.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-dashed color-2 btn-pill" data-bs-dismiss="modal">no</button>
+                <button type="button" onclick="document.location='{% url "auth_logout" %}'" class="btn btn-gradient color-2 btn-pill">yes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade edit-profile-modal deactivate-modal" id="deactivateAccountModal">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Deactivate Account</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <h6>Are you sure you want to deactivate your account?</h6>
+                <p>Once deactivated, you won't be able to log in until reactivated.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-dashed color-2 btn-pill" data-bs-dismiss="modal">No</button>
+                <form method="POST" action="{% url 'deactivate_account' %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-gradient color-2 btn-pill">Yes</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade edit-profile-modal delete-modal" id="deleteAccountModal">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Delete Account</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <h6>Are you sure you want to delete your account?</h6>
+                <p>Once deleted, all your data will be permanently removed and cannot be recovered.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-dashed color-2 btn-pill" data-bs-dismiss="modal">No</button>
+                <form method="POST" action="{% url 'delete_account' %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-gradient color-2 btn-pill">Yes</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .save-property i {
+        stroke: #000;
+        fill: none;
+        stroke-width: 2;
+        transition: fill 0.3s, stroke 0.3s;
+    }
+
+    .save-property.added i {
+        fill: #FF0000; /* Filled heart for saved properties */
+        stroke: none;
+    }
+
+    .save-property .save-text {
+        transition: color 0.3s;
+    }
+
+    .save-property.added .save-text {
+        color:rgb(0, 255, 42); /* Change text color when saved */
+        font-weight: bold;
+    }
+</style>
+<script src="https://unpkg.com/feather-icons"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        function performFuzzySearch() {
+            const propertyId = document.getElementById('property_id').value.trim();
+            const fuzzyDescription = document.getElementById('property_fuzzy_description').value.trim();
+            
+            // Validate that at least one field is filled
+            if (!propertyId && !fuzzyDescription) {
+                alert('Please enter either a Property ID or a description to search');
+                return;
+            }
+            
+            // Build the search URL
+            const baseUrl = '{% url "property_ai_search" %}';
+            const params = new URLSearchParams();
+            
+            if (propertyId) {
+                params.append('property_id', propertyId);
+            } else if (fuzzyDescription) {
+                params.append('property_fuzzy_description', fuzzyDescription);
+            }
+            
+            // Redirect to search results
+            window.location.href = `${baseUrl}?${params.toString()}`;
+        }
+
+        // Allow Enter key to trigger search in the textarea
+        document.getElementById('property_fuzzy_description')?.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && e.ctrlKey) {
+                performFuzzySearch();
+            }
+        });
+
+        // Allow Enter key to trigger search in the input
+        document.getElementById('property_id')?.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                performFuzzySearch();
+            }
+        });
+    </script>
+
+    <script>
+        // Dynamic Loader Text Animation
+        (function() {
+            // Array of engaging loading messages
+            const loadingMessages = [
+                "Getting things ready for you!",
+                "Finding your dream property!",
+                "Loading amazing properties!",
+                "Preparing your experience!",
+                "Almost there!",
+                "Fetching the latest & the best!",
+                "You will probably love this one!"
+            ];
+
+            // Array of dot animations for variety
+            const dotPatterns = [".", "..", "..."];
+            
+            let messageIndex = 0;
+            let dotIndex = 0;
+            
+            // Get the text element
+            const loaderText = document.querySelector('.loader-text h3');
+            
+            if (!loaderText) return;
+
+            // Function to update text with animation
+            function updateLoaderText() {
+                const currentMessage = loadingMessages[messageIndex];
+                const dots = dotPatterns[dotIndex];
+                
+                
+                setTimeout(() => {
+                    loaderText.textContent = `${currentMessage}${dots}`;
+                    loaderText.style.opacity = '1';
+                }, 300);
+                
+                // Cycle through dot patterns faster
+                dotIndex = (dotIndex + 1) % dotPatterns.length;
+                
+                // Change message after completing all dot patterns
+                if (dotIndex === 0) {
+                    messageIndex = (messageIndex + 1) % loadingMessages.length;
+                }
+            }
+
+            // Add CSS transition for smooth fade
+            loaderText.style.transition = 'opacity 0.3s ease-in-out';
+            
+            // Update text every 500ms
+            const textInterval = setInterval(updateLoaderText, 1000);
+            
+            // Initial call
+            updateLoaderText();
+            
+            // Clean up when page is fully loaded
+            window.addEventListener('load', function() {
+                clearInterval(textInterval);
+                
+                // Optional: Fade out the entire loader
+                const loaderWrapper = document.querySelector('.loader-wrapper');
+                if (loaderWrapper) {
+                    loaderWrapper.style.transition = 'opacity 0.5s ease-out';
+                    loaderWrapper.style.opacity = '0';
+                    
+                    setTimeout(() => {
+                        loaderWrapper.style.display = 'none';
+                    }, 500);
+                }
+            });
+        })();
+    </script>
+    {% comment %} open fav links {% endcomment %}
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+        // Initialize Bootstrap tooltip (for Bootstrap 5)
+        document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function(tooltipEl) {
+            new bootstrap.Tooltip(tooltipEl);
+        });
+
+        // Add click event listener to show SweetAlert confirmation
+        var favoriteLink = document.getElementById('favoriteLink');
+        if (favoriteLink) {
+            favoriteLink.addEventListener('click', function(e) {
+            e.preventDefault(); // Prevent the default link action
+
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "Hi {{ user.first_name }}, do you want to view your favorite list?",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, view it!',
+                cancelButtonText: 'Cancel'
+            }).then(function(result) {
+                if (result.isConfirmed) {
+                // Redirect to the link if confirmed
+                window.location.href = favoriteLink.href;
+                }
+            });
+            });
+        }
+        });
+    </script>
+    {% comment %} WhatsApp/email float {% endcomment %}
+
+    <script>
+        // Function to confirm and navigate to WhatsApp
+        function navigateToWhatsApp() {
+            Swal.fire({
+                title: "Proceed to WhatsApp?",
+                text: "Do you want to open WhatsApp?",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes, open WhatsApp!",
+                cancelButtonText: "Cancel"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Ensure that your templating engine correctly replaces this variable.
+                    const phone = "{{webdata.phone_inquiries}}";
+                    const message = "Hello, My name is .... and I would like more information about ......";
+                    const url = "https://api.whatsapp.com/send?phone=" + phone + "&text=" + encodeURIComponent(message);
+                    window.location.href = url;
+                }
+            });
+        }
+        
+        // Function to confirm and open Email Client
+        function openEmailClient() {
+            Swal.fire({
+                title: "Open Email?",
+                text: "Do you want to proceed with your email client?",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes, open email!",
+                cancelButtonText: "Cancel"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const email = "{{webdata.email_inquiries}}";
+                    const mailtoLink = document.createElement("a");
+                    mailtoLink.href = `mailto:${email}`;
+                    mailtoLink.style.display = "none";
+                    document.body.appendChild(mailtoLink);
+                    mailtoLink.click();
+                    document.body.removeChild(mailtoLink);
+            
+                    // Backup: Copy email to clipboard after a delay
+                    setTimeout(() => {
+                        navigator.clipboard.writeText(email).then(() => {
+                            alert("Email copied to clipboard! Paste it manually if needed.");
+                        }).catch(err => {
+                            console.error("Failed to copy email:", err);
+                        });
+                    }, 1000);
+                }
+            });
+        }
+        
+        // Attach event listeners
+        document.getElementById("whatsappBtn").addEventListener("click", navigateToWhatsApp);
+        document.getElementById("emailBtn").addEventListener("click", openEmailClient);
+    </script>
+    <!-- Include Feather Icons -->
+
+
+
+    {% comment %} save property {% endcomment %}
+    <script>
+        // Pass the login URL from Django to JavaScript
+        var loginUrl = "{% url 'auth_signin' %}";
+
+        $(document).ready(function() {
+            // Initialize Feather Icons
+            feather.replace();
+
+            // Initialize Bootstrap Tooltips
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl)
+            });
+
+            // Handle Save Property Click
+            $('.save-property').click(function(event) {
+                event.preventDefault();
+
+                const $button = $(this);
+                const propertyId = $button.data('property-id');
+                const url = $button.attr('href');
+
+                // Disable the button to prevent multiple clicks
+                $button.prop('disabled', true);
+
+                $.ajax({
+                    url: url,
+                    type: 'POST',
+                    data: {
+                        'csrfmiddlewaretoken': getCookie('csrftoken')
+                    },
+                    success: function(response) {
+                        if (response.status === 'success') {
+                            if (response.temporary) {
+                                handleTemporarySave($button, response.action, response.message);
+                            } else {
+                                handleAuthenticatedSave($button, response.action, response.message);
+                            }
+                            feather.replace(); // Update icons
+                        } else if (response.status === 'unauthenticated') {
+                            handleUnauthenticated($button, response.message);
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: response.message
+                            });
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        let errorMessage = "An unexpected error occurred.";
+                        if (xhr.responseJSON && xhr.responseJSON.message) {
+                            errorMessage = xhr.responseJSON.message;
+                        }
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: errorMessage
+                        });
+                    },
+                    complete: function() {
+                        // Re-enable the button after request completes
+                        $button.prop('disabled', false);
+                    }
+                });
+            });
+
+            // Function to Handle Authenticated Users' Save/Remove Actions
+            function handleAuthenticatedSave($button, action, message) {
+                if (action === 'added') {
+                    $button.addClass('added');
+                    updateTooltip($button, 'Remove from Favorites');
+                    updateSaveText($button, 'Saved');
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Added!',
+                        text: message,
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                } else if (action === 'removed') {
+                    $button.removeClass('added');
+                    updateTooltip($button, 'Save to Favorites');
+                    updateSaveText($button, 'Save');
+                    Swal.fire({
+                        icon: 'info',
+                        title: 'Removed!',
+                        text: message,
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                }
+            }
+
+            // Function to Handle Unauthenticated Users' Save/Remove Actions
+            function handleTemporarySave($button, action, message) {
+                if (action === 'added') {
+                    $button.addClass('added');
+                    updateTooltip($button, 'Remove from Favorites');
+                    updateSaveText($button, 'Saved');
+                    showLikeAlert(true);
+                } else if (action === 'removed') {
+                    $button.removeClass('added');
+                    updateTooltip($button, 'Save to Favorites');
+                    updateSaveText($button, 'Save');
+                    showLikeAlert(false);
+                }
+            }
+
+            // Function to Show SweetAlert for Unauthenticated Users
+            function showLikeAlert(isAdded) {
+                if (!sessionStorage.getItem('first_like_alert_shown')) {
+                    Swal.fire({
+                        icon: isAdded ? 'success' : 'info',
+                        title: isAdded ? 'Liked Successfully!' : 'Unliked Successfully!',
+                        html: `
+                            <p style="color:black;">${isAdded ? 'You have Successfully liked and saved property temporarily.' : 'You have unliked and removed property Successfully.'}</p>
+                            <p style="color:black;">
+                                <a href="${loginUrl}">Log In</a> 
+                                to ${isAdded ? 'see all liked properties' : 'manage your favorite properties'}. 
+                                Or continue without an account.
+                            </p>
+                        `,
+                        showCancelButton: true,
+                        confirmButtonText: 'Log In',
+                        cancelButtonText: 'Continue',
+                        allowOutsideClick: false
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            // Redirect to login page
+                            window.location.href = loginUrl;
+                        }
+                    });
+
+                    // Set the flag to indicate that the alert has been shown
+                    sessionStorage.setItem('first_like_alert_shown', 'true');
+                } else {
+                    // Show a different message based on action
+                    Swal.fire({
+                        icon: isAdded ? 'success' : 'info',
+                        title: isAdded ? 'Liked Successfully!' : 'Unliked Successfully!',
+                        html: `
+                            <p style="color:black;">${isAdded ? 'You have Successfully liked and saved property temporarily.' : 'You have unliked and removed property Successfully.'}</p>
+                            <p style="color:black;">
+                                <a href="${loginUrl}">Log In</a> 
+                                to ${isAdded ? 'see all liked properties' : 'manage your favorite properties'}.
+                            </p>
+                        `,
+                        timer: 3000,
+                        showConfirmButton: false
+                    });
+                }
+            }
+
+            // Function to Handle Unauthenticated Users When Server Returns 'unauthenticated'
+            function handleUnauthenticated($button, message) {
+                // This block might not be necessary if unauthenticated users are handled via 'temporary' flag
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Authentication Required',
+                    text: message,
+                    showCancelButton: true,
+                    confirmButtonText: 'Log In',
+                    cancelButtonText: 'Cancel'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        // Redirect to login page
+                        window.location.href = loginUrl;
+                    }
+                });
+            }
+
+            // Function to Get CSRF Token from Cookies
+            function getCookie(name) {
+                let cookieValue = null;
+                if (document.cookie && document.cookie !== '') {
+                    const cookies = document.cookie.split(';');
+                    for (let i = 0; i < cookies.length; i++) {
+                        const cookie = cookies[i].trim();
+                        // Does this cookie string begin with the name we want?
+                        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                            break;
+                        }
+                    }
+                }
+                return cookieValue;
+            }
+
+            // Function to Update Tooltip Text
+            function updateTooltip($element, newTitle) {
+                // Dispose the existing tooltip instance
+                var tooltipInstance = bootstrap.Tooltip.getInstance($element[0]);
+                if (tooltipInstance) {
+                    tooltipInstance.dispose();
+                }
+
+                // Update the title attribute
+                $element.attr('title', newTitle);
+
+                // Re-initialize the tooltip with the new title
+                new bootstrap.Tooltip($element[0]);
+            }
+
+            // Function to Update Save/Saved Text
+            function updateSaveText($element, newText) {
+                $element.find('.save-text').text(newText);
+            }
+        });
+    </script>
+
+
+
+    <!-- log out modal end -->
+    {% if messages %}
+    <script>
+            const messages = [];
+            {% for message in messages %}
+                messages.push({
+                    level: "{{ message.tags }}",
+                    content: "{{ message }}",
+                });
+            {% endfor %}
+
+            messages.forEach(msg => {
+                displayMessage(msg.level, msg.content);
+            });
+
+            function displayMessage(level, content) {
+                // Using SweetAlert2 for user-friendly alerts (optional)
+                if (level === 'error') {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: content,
+                    });
+                } else if (level === 'success') {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Success',
+                        text: content,
+                    });
+                } else if (level === 'info') {
+                    Swal.fire({
+                        icon: 'info',
+                        title: 'Info',
+                        text: content,
+                    });
+                } else if (level === 'warning') {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Warning',
+                        text: content,
+                    });
+                } else {
+                    alert(content); // Fallback for plain alerts
+                }
+            }
+    </script>
+    {% endif %}
+
+    {% comment %} dark mode {% endcomment %}
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const themeToggle = document.querySelector('input[name="chk1"]');
+            const customizerWrap = document.querySelector(".customizer-wrap");
+
+            // Load and apply the saved theme preference
+            const savedTheme = localStorage.getItem("theme");
+            if (savedTheme) {
+                document.body.classList.toggle("dark-layout", savedTheme === "dark");
+                themeToggle.checked = savedTheme === "dark";
+            }
+
+            // Add an event listener to handle theme changes
+            themeToggle.addEventListener("change", () => {
+                if (themeToggle.checked) {
+                    document.body.classList.add("dark-layout");
+                    localStorage.setItem("theme", "dark");
+                } else {
+                    document.body.classList.remove("dark-layout");
+                    localStorage.setItem("theme", "light");
+                }
+            });
+        });
+    </script>
+
+        
+    {% comment %} view ** {% endcomment %}
+    <script>
+        var open = 'fa-eye';
+        var close = 'fa-eye-slash';
+
+        // Function to toggle visibility
+        function togglePassword(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+
+            if (icon.classList.contains(open)) {
+                input.type = "password";
+                icon.classList.remove(open);
+                icon.classList.add(close);
+            } else {
+                input.type = "text";
+                icon.classList.remove(close);
+                icon.classList.add(open);
+            }
+        }
+
+        // Attach event listeners for password and confirm password
+        document.getElementById('pwd-icon').onclick = function () {
+            togglePassword('pwd-input', 'pwd-icon');
+        };
+
+        document.getElementById('pwd-icon-c').onclick = function () {
+            togglePassword('pwd-input-c', 'pwd-icon-c');
+        };
+
+        document.getElementById('pwd-icon-d').onclick = function () {
+            togglePassword('pwd-input-d', 'pwd-icon-d');
+        };
+
+        // Real-time password match check
+        const passwordInput = document.getElementById("pwd-input");
+        const confirmPasswordInput = document.getElementById("pwd-input-c");
+        const matchStatus = document.getElementById("password-match-status");
+
+        confirmPasswordInput.addEventListener("input", function () {
+            if (confirmPasswordInput.value === "") {
+                matchStatus.textContent = "";
+            } else if (passwordInput.value === confirmPasswordInput.value) {
+                matchStatus.textContent = "Success! Passwords match!.";
+                matchStatus.style.color = "green";
+            } else {
+                matchStatus.textContent = "Passwords do not match.";
+                matchStatus.style.color = "red";
+            }
+        });
+    </script>
+    {% comment %} show phone/email {% endcomment %}
+    <script>
+        /**
+        * Opens a SweetAlert2 modal displaying the contact info.
+        *
+        * @param {string} contactType - The type of contact info (e.g., 'Phone Number', 'Email Address').
+        * @param {string} text - The contact info text to display.
+        * @param {string} actionUrl - The URL to redirect to if the user confirms (tel: or mailto:).
+        * @param {string} actionButtonText - The text for the confirm button.
+        */
+        function showContactModal(contactType, text, actionUrl, actionButtonText) {
+            Swal.fire({
+            title: contactType,
+            html: `
+                <div>
+                <input type="text" id="swalInput" class="swal2-input" value="${text}" readonly>
+                <button id="copyBtn" class="btn btn-secondary btn-sm" style="margin-top: 10px;">Copy</button>
+                </div>
+            `,
+            showCancelButton: true,
+            confirmButtonText: actionButtonText,
+            cancelButtonText: 'Cancel',
+            focusConfirm: false,
+            didOpen: () => {  // Ensure the modal’s HTML is in the DOM.
+                const htmlContainer = Swal.getHtmlContainer();
+                const copyBtn = htmlContainer.querySelector('#copyBtn');
+                const input = htmlContainer.querySelector('#swalInput');
+        
+                if (copyBtn && input) {
+                copyBtn.addEventListener('click', () => {
+                    navigator.clipboard.writeText(input.value)
+                    .then(() => {
+                        Swal.fire({
+                        toast: true,
+                        position: 'top-end',
+                        icon: 'success',
+                        title: 'Copied!',
+                        showConfirmButton: false,
+                        timer: 1500,
+                        timerProgressBar: true
+                        });
+                    })
+                    .catch(err => {
+                        console.error('Error copying to clipboard:', err);
+                    });
+                });
+                }
+            }
+            }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = actionUrl;
+            }
+            });
+        }
+        
+        // Attach event listeners once the DOM is fully loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            // Handle all phone links
+            document.querySelectorAll('.showPhone').forEach(function(phoneLink) {
+            const phone = phoneLink.getAttribute('data-phone');
+            phoneLink.addEventListener('click', function(e) {
+                e.preventDefault();
+                showContactModal(
+                'Phone Number',
+                phone,
+                "tel:" + phone,
+                'Call Now'
+                );
+            });
+            });
+        
+            // Handle all email links
+            document.querySelectorAll('.showEmail').forEach(function(emailLink) {
+            const email = emailLink.getAttribute('data-email');
+            emailLink.addEventListener('click', function(e) {
+                e.preventDefault();
+                showContactModal(
+                'Email Address',
+                email,
+                "mailto:" + email,
+                'Send Email'
+                );
+            });
+            });
+        });  
+    </script>
+
+    {% compress js %}
+    <!-- latest jquery-->
+    <script src="{% static 'assets/js/jquery-3.6.0.min.js' %}"></script>
+
+    <!-- popper js-->
+    <script src="{% static 'assets/js/popper.min.js' %}"></script>
+
+    <!-- Bootstrap js-->
+    <script src="{% static 'assets/js/bootstrap.bundle.min.js' %}"></script>
+
+    <!-- range slider js -->
+    <script src="{% static 'assets/js/jquery-ui.js' %}"></script>
+    <script src="{% static 'assets/js/jquery.ui.touch-punch.min.js' %}"></script>
+    <script src="{% static 'assets/js/range-slider.js' %}"></script>
+
+    <!-- feather icon js-->
+    <script src="{% static 'assets/js/feather-icon/feather.min.js' %}"></script>
+    <script src="{% static 'assets/js/feather-icon/feather-icon.js' %}"></script>
+
+    <!-- slick js -->
+    <script src="{% static 'assets/js/slick.js' %}"></script>
+    <script src="{% static 'assets/js/slick-animation.min.js' %}"></script>
+    <script src="{% static 'assets/js/custom-slick.js' %}"></script>
+
+    <!-- notify js -->
+    <script src="{% static 'assets/js/bootstrap-notify.min.js' %}"></script>
+
+    <!-- wow js-->
+    <script src="{% static 'assets/js/wow.min.js' %}" ></script>
+
+    <!-- typed js -->
+    <script src="{% static 'assets/js/typed.min.js' %}"></script>
+    <script src="{% static 'assets/js/typed.js' %}"></script>
+
+    <!-- Template js-->
+    <script src="{% static 'assets/js/script.js' %}"></script>
+
+    <!-- Customizer js-->
+    <script src="{% static 'assets/js/customizer.js' %}"></script>
+
+    <!-- Color-picker js-->
+    <script src="{% static 'assets/js/color/layout5.js' %}"></script>
+
+
+
+    <!-- wizard js -->
+    <script src="{% static 'assets/js/signup-wizard.js' %}"></script>
+
+    <!-- login js -->
+    <script src="{% static 'assets/js/login.js' %}"></script>
+
+    <!-- chartist chart js-->
+     {% endcompress %}
+
+
+
+</body>
+
+
+</html>

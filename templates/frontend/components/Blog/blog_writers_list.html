@@ -1,0 +1,75 @@
+
+{% load static %} 
+
+{% if blog_writers %}
+<section class="about-section slick-between ratio_square">
+    <div class="container">
+        <div class="row">
+            <div class="col">
+                <div class="title-1">
+                    <span class="label label-gradient color-1">Blog Writers</span>
+                    <h2>Meet our Blog Writers {{blog_writers.count}}</h2>
+                    <hr>
+                </div>
+                <div class="about-1 about-wrap arrow-white">
+                    {% for writer in blog_writers %}
+                    <div>
+                        <div class="about-content row">
+                            <div class="col-xl-6">
+                                <a href="{% url 'blog_writer_detail' writer.slug %}">
+                                    <div class="about-image" style="position: relative; overflow: hidden; height: 324px;">
+                                        <div>
+                                                {% if writer.profile_picture %}
+                                                    <img src="{{ writer.profile_picture.url }}" alt="{{writer.user.first_name}} {{writer.user.last_name}}" 
+                                                            style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                                                {% else %}
+                                                    <img src="{% static 'assets/images/profile_default.png' %}" alt="{{writer.user.first_name}} {{writer.user.last_name}}" 
+                                                            style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                                                {% endif %}
+                                            
+                                        </div>
+                                        <div class="about-overlay" 
+                                                style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;"></div>
+                                        <div class="overlay-content" 
+                                                style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
+                                            <span>View</span>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-xl-6">
+                                <div class="our-details">
+                                    <a href="{% url 'blog_writer_detail' writer.slug %}"><h6 class="d-flex">{{writer.user.first_name}} {{writer.user.last_name}}</h6></a>
+                                    <h3>Blog writer.</h3>
+                                    <br/>
+                                    <span class="font-roboto"><i data-feather="book-open" class="me-1"></i>Written Blogs: {{ writer.blog_count }}</span>
+                                    <br/>
+                                    <span class="font-roboto">Average Rating: ({{ writer.avg_rating|floatformat:0 }}⭐'s)</span>
+                                    <p class="font-roboto">
+                                        
+                                        {% with full_stars=writer.avg_rating|floatformat:0 half_star=writer.avg_rating|floatformat:1|slice:"-1" %}
+                                            {% for _ in ""|rjust:full_stars %}
+                                                ⭐
+                                            {% endfor %}
+                                            {% if half_star == "5" %}
+                                                ⭐½
+                                            {% endif %}
+                                        {% endwith %}
+                                        
+                                    </p>
+                                    <p class="font-roboto">
+                                        ({{ writer.ratings_received.count }} reviews)
+                                    </p>
+                                    <a href="{% url 'blog_writer_detail' writer.slug %}" class="btn btn-gradient btn-pill color-1 mt-2"><i data-feather="eye"></i>View Portfolio</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+

@@ -1,0 +1,51 @@
+{% load static %}
+{% load custom_filters %}
+
+<div class="common-card">
+    <div class="widgets">
+        <div class="media">
+            <div>
+                <h2>Welcome to your Dashboard {{user.first_name}}.</h2>
+                <p>Find Your Dream Property, Seamlessly with Us!</p>
+                {% if user_profile.has_active_subscription %}
+                    {% with active_sub=user_profile.get_active_subscription %}
+                        <a href="{% url 'change_subscription' %}" class="btn btn-gradient btn-pill color-1" style="color: white;">
+                            Package: {{ active_sub.subscription_package.name|capfirst }} - KES {{ active_sub.subscription_package.price|compact_number }}
+                            {% if active_sub.end_date %}
+                                - Ends on: {{ active_sub.end_date|date:"M d, Y" }}
+                            {% endif %}
+                            {% if active_sub.subscription_package.name|lower == "free" %}
+                                - Free Subscription
+                            {% else %}
+                                - Active Paid Subscription
+                            {% endif %}
+                        </a>
+                    {% endwith %}
+                {% elif latest_subscription %}
+                    {# User has a subscription but it's not active (expired or payment pending) #}
+                    <a href="{% url 'change_subscription' %}" class="btn btn-gradient btn-pill color-1" style="color: white;">
+                        {% if latest_subscription.subscription_package %}
+                            Package: {{ latest_subscription.subscription_package.name|capfirst }}
+                            {% if latest_subscription.end_date and latest_subscription.end_date < current_datetime %}
+                                - Subscription Expired
+                            {% elif latest_subscription.pesapal_transaction_status != "Completed" %}
+                                - Payment Pending
+                            {% else %}
+                                - Inactive
+                            {% endif %}
+                        {% else %}
+                            No Package Selected
+                        {% endif %}
+                    </a>
+                {% else %}
+                    {# No subscription at all #}
+                    <a href="{% url 'change_subscription' %}" class="btn btn-gradient btn-pill color-1" style="color: white;">
+                        No Active Subscription - Subscribe Now
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% include "dashboard/Components/User/dashboard/seeker/seeker_dashboard_tables.html" %}

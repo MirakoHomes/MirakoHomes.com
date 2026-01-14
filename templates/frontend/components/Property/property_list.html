@@ -1,0 +1,399 @@
+{% extends "frontend/base.html" %}
+{% load static custom_filters session_tags %}
+{% block content %}
+<style>
+/* Enhanced AI Typing Container Styles */
+.ai-typing-container {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    max-width: 450px;
+    width: calc(100% - 40px);
+    z-index: 1000;
+    animation: slideInUp 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+@keyframes slideInUp {
+    from {
+        transform: translateY(100px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.ai-typing-content {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 10px 40px rgba(102, 126, 234, 0.4);
+    display: flex;
+    gap: 15px;
+    position: relative;
+}
+
+.ai-avatar {
+    width: 40px;
+    height: 40px;
+    background: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.ai-avatar svg {
+    width: 24px;
+    height: 24px;
+    color: #667eea;
+}
+
+.ai-message-wrapper {
+    flex: 1;
+    min-width: 0;
+}
+
+.ai-badge {
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.8);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+}
+
+.ai-message {
+    color: white;
+    font-size: 15px;
+    line-height: 1.6;
+    word-wrap: break-word;
+}
+
+.ai-cursor {
+    display: inline-block;
+    width: 2px;
+    height: 18px;
+    background-color: white;
+    margin-left: 2px;
+    animation: blink 1s infinite;
+    vertical-align: text-bottom;
+}
+
+@keyframes blink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+}
+
+.ai-close-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: white;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ai-close-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: scale(1.1);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .ai-typing-container {
+        bottom: 10px;
+        right: 10px;
+        max-width: calc(100% - 20px);
+    }
+    
+    .ai-typing-content {
+        padding: 15px;
+    }
+    
+    .ai-message {
+        font-size: 14px;
+    }
+}
+</style>
+
+<section class="property-section">
+    <div class="container">
+        <div class="row ratio_55">
+            <div class="col-12 property-grid-3">
+
+                <!-- AI Typing Effect Container -->
+                {% if search_performed %}
+                <div id="ai-typing-container" class="ai-typing-container">
+                    <div class="ai-typing-content">
+                        <!-- AI Avatar -->
+                        <div class="ai-avatar">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                                <path d="M2 17l10 5 10-5"/>
+                                <path d="M2 12l10 5 10-5"/>
+                            </svg>
+                        </div>
+
+                        <!-- Message Content -->
+                        <div class="ai-message-wrapper">
+                            <div class="ai-badge">AI Assistant</div>
+                            <div class="ai-message" id="ai-message">
+                                <span id="ai-text"></span>
+                                <span class="ai-cursor" id="ai-cursor"></span>
+                            </div>
+                        </div>
+
+                        <!-- Close Button -->
+                        <button class="ai-close-btn" onclick="closeAIMessage()" aria-label="Close">×</button>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Property List -->
+                <div id="property-list-container">
+                    <div class="property-2 column-sm zoom-gallery property-label property-grid row grid">
+                        {% if properties %}
+                            {% for property in properties %}
+                        <div class="col-xl-4 col-md-6 {{ property.property_type }} grid-item wow fadeInUp" data-class="{{ property.property_type }}">
+                            <div class="property-box">
+                                <div class="property-image">
+                                    <img src="{{ property.property_image_cover.url }}" class="bg-img" alt="" loading="lazy" decoding="async">
+                                    <div class="labels-left">
+                                        <div>
+                                            <span class="label label-success">{{ property.get_property_status_display }}</span>
+                                            {% if property.property_tag == 'No View Fees' %}
+                                                <span class="label label-solid">No View fees</span>
+                                            {% else %}
+                                                <span class="label label-dark">View Fees Applicable</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="seen-data">
+                                        <i data-feather="camera"></i>
+                                        <span>{{ property.property_gallery.count }}</span>
+                                    </div>                 
+                                    <div class="overlay-property-box">
+                                        <a href="{% url 'save_property' property.id %}" 
+                                            class="effect-round like save-property {% if user.is_authenticated and property in user.userprofile.saved_properties.all %}added{% elif property.id|stringformat:"s" in request.session.saved_properties %}added{% endif %}" 
+                                            data-property-id="{{ property.id }}" 
+                                            data-bs-toggle="tooltip" 
+                                            data-bs-placement="left" 
+                                            title="{% if user.is_authenticated and property in user.userprofile.saved_properties.all %}Remove from Likes{% elif property.id|stringformat:"s" in request.session.saved_properties %}Remove from Likes{% else %}Save to Favorites{% endif %}">
+                                            <i data-feather="heart"></i>
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <div class="property-details">
+                                    <span class="font-roboto">{{ property.city.name }}</span>
+                                    <a href="{% url 'property_detail' property.slug %}">
+                                        <h3>{{ property.property_name }}</h3>
+                                    </a>
+                                    <h6 style="color:green;">Property ID: {{ property.id}}</h6>
+                                    <h6>{{ property.property_currency|upper }} {{ property.property_price|compact_number }}</h6>
+
+                                    <p class="font-roboto">{{ property.property_brief_description|truncatewords:20 }}</p>
+                                    <ul>
+                                        <li>
+                                            <img src="{% static 'assets/images/svg/icon/double-bed.svg' %}" class="img-fluid" alt="Beds: {{ property.property_beds|default:"0" }}" loading="lazy" decoding="async">
+                                            Bedrooms: {{ property.property_beds|default:"0" }}
+                                        </li>
+                                        <li>
+                                            <img src="{% static 'assets/images/svg/icon/bathroom.svg' %}" class="img-fluid" alt="Baths: {{ property.property_baths|default:"0" }}" loading="lazy" decoding="async">
+                                            Bathrooms: {{ property.property_baths|default:"0" }}
+                                        </li>
+                                    </ul>
+                                    <div class="property-btn d-flex">
+                                        <span>{{ property.created_at|date:"F j, Y" }}</span>
+                                        <button type="button" onclick="document.location='{% url 'property_detail' property.slug %}'" class="btn btn-dashed btn-pill color-2">
+                                            Details
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        {% else %}
+                            <p>No properties found.</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Pagination -->
+                <nav class="theme-pagination">
+                    <ul class="pagination">
+                      {% if properties.has_previous %}
+                        <li class="page-item">
+                          <a class="page-link pagination-link" href="{% url 'property_list' %}?page={{ properties.previous_page_number }}&{{ query_params }}" aria-label="Previous">
+                            <span aria-hidden="true">«..Back</span>
+                            <span class="sr-only">Previous</span>
+                          </a>
+                        </li>
+                      {% endif %}
+                  
+                      {% for i in properties.paginator.page_range %}
+                        {% if properties.number == i %}
+                          <li class="page-item active">
+                            <a class="page-link" href="javascript:void(0)">{{ i }}</a>
+                          </li>
+                        {% else %}
+                          <li class="page-item">
+                            <a class="page-link pagination-link" href="{% url 'property_list' %}?page={{ i }}&{{ query_params }}">{{ i }}</a>
+                          </li>
+                        {% endif %}
+                      {% endfor %}
+                  
+                      {% if properties.has_next %}
+                        <li class="page-item">
+                          <a class="page-link pagination-link" href="{% url 'property_list' %}?page={{ properties.next_page_number }}&{{ query_params }}" aria-label="Next">
+                            <span aria-hidden="true">More..»</span>
+                            <span class="sr-only">Next</span>
+                          </a>
+                        </li>
+                      {% endif %}
+                    </ul>
+                </nav>
+                
+            </div>
+        </div>
+    </div>
+</section>
+<script>
+
+(function() {
+    {% if search_performed %}
+    
+    const aiMessages = {{ ai_messages|safe }};
+    
+    if (!aiMessages || aiMessages.length === 0) {
+        console.log('No AI messages to display');
+        return;
+    }
+    
+    let currentMessageIndex = 0;
+    let charIndex = 0;
+    
+    const textElement = document.getElementById('ai-text');
+    const cursorElement = document.getElementById('ai-cursor');
+    
+    
+    function getTypingSpeed(char, nextChar) {
+        // Punctuation gets a longer pause
+        if (['.', '!', '?'].includes(char)) {
+            return 400; // Pause after sentence endings
+        }
+        if ([',', ';', ':'].includes(char)) {
+            return 200; // Shorter pause after commas
+        }
+        
+        // Emoji get a slight pause
+        if (/[\u{1F300}-\u{1F9FF}]/u.test(char)) {
+            return 150;
+        }
+        
+        // Space after a word
+        if (char === ' ') {
+            return 80;
+        }
+        
+        // Numbers are typed slightly faster
+        if (/\d/.test(char)) {
+            return 50;
+        }
+        
+        // Regular characters - vary slightly for natural feel
+        return 40 + Math.random() * 30; // 40-70ms variance
+    }
+    
+    /**
+     * Type out the current message character by character
+     */
+    function typeMessage() {
+        const currentMessage = aiMessages[currentMessageIndex];
+        
+        if (charIndex < currentMessage.length) {
+            const char = currentMessage[charIndex];
+            const nextChar = currentMessage[charIndex + 1];
+            
+            textElement.textContent += char;
+            charIndex++;
+            
+            // Calculate speed for next character
+            const speed = getTypingSpeed(char, nextChar);
+            setTimeout(typeMessage, speed);
+        } else {
+            // Message complete - hide cursor briefly
+            cursorElement.style.display = 'none';
+            
+            // Move to next message after a pause
+            if (currentMessageIndex < aiMessages.length - 1) {
+                setTimeout(() => {
+                    currentMessageIndex++;
+                    charIndex = 0;
+                    textElement.textContent += '\n'; // Add line break
+                    cursorElement.style.display = 'inline-block';
+                    typeMessage();
+                }, 1500); // Pause between messages
+            } else {
+                // All messages complete - keep cursor hidden
+                setTimeout(() => {
+                    cursorElement.style.display = 'none';
+                }, 500);
+            }
+        }
+    }
+    
+    // Start typing after initial delay
+    setTimeout(() => {
+        typeMessage();
+    }, 600);
+    
+    {% endif %}
+})();
+
+/**
+ * Close the AI message container
+ */
+function closeAIMessage() {
+    const container = document.getElementById('ai-typing-container');
+    if (container) {
+        container.style.animation = 'slideOutDown 0.3s ease-in';
+        setTimeout(() => {
+            container.style.display = 'none';
+        }, 300);
+    }
+}
+
+// Add slideOutDown animation
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes slideOutDown {
+        from {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        to {
+            transform: translateY(100px);
+            opacity: 0;
+        }
+    }
+`;
+document.head.appendChild(style);
+</script>
+
+    
+{% endblock %}

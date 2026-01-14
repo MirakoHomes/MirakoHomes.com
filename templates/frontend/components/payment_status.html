@@ -1,0 +1,33 @@
+
+{% extends "frontend/base-admin.html" %}
+{% load static %} 
+{% block content %}
+<!-- 404 section start -->
+<section class="error-section small-section">
+    <div class="container">
+        <div class="row">
+            <div class="col text-center not-found">
+                <h2>Payment Processing</h2>
+                {% if payment_success %}
+                <p class="font-roboto">{{message}}</p>
+                <div class="btns">
+                    <a href="{% url "Dashboard" %}" class="btn btn-gradient color-4">Proceed to Dashboard</a>
+                </div>
+                {% else %}
+                <p class="font-roboto">{{message}}</p>
+                <div class="btns">
+                    <a href="{% url "Dashboard" %}" class="btn btn-gradient color-4">Proceed to Dashboard</a>
+                </div>
+                {% endif %}
+                <h2 class="mt-4">Transaction Details</h2>
+                <ul class="list-group">
+                    <li class="list-group-item"><strong>Order Tracking ID:</strong> {{ order_tracking_id }}</li>
+                    <li class="list-group-item"><strong>Order Merchant Reference:</strong> {{ order_merchant_reference }}</li>
+                    <li class="list-group-item"><strong>Order Notification Type:</strong> {{ order_notification_type }}</li>
+                </ul>
+                <img src="https://themes.pixelstrap.com/sheltos/assets/images/inner-pages/1.svg" class="img-fluid" alt="" style="height:40%;">
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock  %}

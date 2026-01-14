@@ -1,0 +1,186 @@
+
+{% extends "frontend/base-admin.html" %}
+{% load static %} 
+{% block content %}
+   <section class="error-section small-section">
+    <div class="container">
+        <div class="row">
+            <div class="col text-center not-found">
+                {% if payment_success %}
+                    <div class="success-icon">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <h2>Payment Successful!</h2>
+                {% else %}
+                    <div class="error-icon">
+                        <i class="fas fa-times"></i>
+                    </div>
+                    <h2>Payment Failed</h2>
+                {% endif %}
+                
+                <p class="font-roboto">{{ message }}</p>
+                
+                {% if booking %}
+                <!-- Important Notice -->
+                {% if payment_success %}
+                <div class="alert alert-warning" style="margin: 20px auto; max-width: 700px; background-color: #fff3cd; border: 2px solid #ffc107; border-radius: 8px; padding: 15px;">
+                    <i class="fas fa-exclamation-triangle" style="color: #ff9800; margin-right: 10px;"></i>
+                    <strong>Important:</strong> Please do not close this page until you have sent or copied your booking details to our WhatsApp booking office.
+                </div>
+                {% endif %}
+                
+                <!-- Booking Details -->
+                <div class="booking-details-card">
+                    <h3><i class="fas fa-receipt" style="margin-right: 10px; color: #667eea;"></i>Booking Details</h3>
+                    
+                    <div class="detail-row">
+                        <span class="detail-label">Booking ID:</span>
+                        <span class="detail-value">{{ booking.booking_id }}</span>
+                    </div>
+                    
+                    <div class="detail-row">
+                        <span class="detail-label">Name:</span>
+                        <span class="detail-value">{{ booking.first_name }} {{ booking.last_name }}</span>
+                    </div>
+                    
+                    <div class="detail-row">
+                        <span class="detail-label">Email:</span>
+                        <span class="detail-value">{{ booking.email }}</span>
+                    </div>
+                    
+                    <div class="detail-row">
+                        <span class="detail-label">Phone:</span>
+                        <span class="detail-value">{{ booking.phone }}</span>
+                    </div>
+                    
+                    <div class="detail-row">
+                        <span class="detail-label">Property Location:</span>
+                        <span class="detail-value">{{ booking.property_location }}</span>
+                    </div>
+                    
+                    <div class="detail-row">
+                        <span class="detail-label">Scheduled Date:</span>
+                        <span class="detail-value">{{ booking.preferred_date|date:"F d, Y" }} at {{ booking.preferred_time|time:"g:i A" }}</span>
+                    </div>
+                    
+                    <div class="detail-row">
+                        <span class="detail-label">Service Type:</span>
+                        <span class="detail-value">{{ booking.get_booking_type_display }}</span>
+                    </div>
+                    
+                    <div class="detail-row">
+                        <span class="detail-label">Amount:</span>
+                        <span class="detail-value amount-highlight">KES {{ booking.amount|floatformat:2 }}</span>
+                    </div>
+                    
+                </div>
+                
+                <!-- WhatsApp Action Buttons -->
+                {% if payment_success %}
+                <div style="margin: 30px auto; max-width: 600px;">
+                    <h4 style="margin-bottom: 20px; color: #333;">
+                        <i class="fab fa-whatsapp" style="color: #25D366; margin-right: 10px;"></i>
+                        Send Booking Confirmation
+                    </h4>
+                    
+                    <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                        <!-- Send to WhatsApp Button -->
+                        <a href="{{ whatsapp_link }}" 
+                                target="_blank" 
+                                class="btn btn-success" 
+                                style="background-color: #25D366; border: none; padding: 12px 30px; font-size: 16px; border-radius: 8px; display: inline-flex; align-items: center; gap: 10px;">
+                            <i class="fab fa-whatsapp" style="font-size: 20px;"></i>
+                            Send to WhatsApp
+                        </a>
+                        
+                        <!-- Copy Details Button -->
+                        <button onclick="copyBookingDetails()" 
+                                class="btn btn-gradient color-4" 
+                                style="padding: 12px 30px; font-size: 16px; border-radius: 8px; display: inline-flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-copy"></i>
+                            Copy Booking Details
+                        </button>
+                    </div>
+                    
+                    <div id="copySuccessMessage" style="display: none; margin-top: 15px; color: #28a745; font-weight: bold;">
+                        <i class="fas fa-check-circle"></i> Booking details copied to clipboard!
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% endif %}
+                
+                <div class="btns">
+                    {% if payment_success %}
+                        <a href="/" class="btn btn-gradient color-4">Back to Home</a>
+                    {% else %}
+                        <a href="{% url 'property_list' %}" class="btn btn-gradient color-4">Try Again</a>
+                        <a href="/" class="btn btn-gradient color-4" style="margin-left: 10px;">Back to Home</a>
+                    {% endif %}
+                </div>
+                
+                <h2 class="mt-4">Transaction Details</h2>
+                <ul class="list-group">
+                    <li class="list-group-item">
+                        <strong>Order Tracking ID:</strong> {{ order_tracking_id|default:"N/A" }}
+                    </li>
+                    <li class="list-group-item">
+                        <strong>Order Merchant Reference:</strong> {{ order_merchant_reference|default:"N/A" }}
+                    </li>
+                    {% if order_notification_type %}
+                    <li class="list-group-item">
+                        <strong>Order Notification Type:</strong> {{ order_notification_type }}
+                    </li>
+                    {% endif %}
+                </ul>
+                
+                <img src="https://themes.pixelstrap.com/sheltos/assets/images/inner-pages/1.svg" class="img-fluid mt-4" alt="" style="height:40%; max-width: 500px;">
+                
+                <!-- Contact Information -->
+                <div class="mt-5">
+                    <p class="font-roboto">Need help? Contact us:</p>
+                    <p class="font-roboto">
+                        <i class="fas fa-phone" style="margin-right: 5px; color: #667eea;"></i>
+                        <strong>{{ webdata.phone_number }}</strong> | 
+                        <i class="fas fa-envelope" style="margin-left: 15px; margin-right: 5px; color: #667eea;"></i>
+                        <strong>{{ webdata.email }}</strong>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    function copyBookingDetails() {
+        const bookingText = `🏡 BOOKING CONFIRMATION
+
+            Booking ID: {{ booking.booking_id }}
+            Name: {{ booking.first_name }} {{ booking.last_name }}
+            Email: {{ booking.email }}
+            Phone: {{ booking.phone }}
+            Property Location: {{ booking.property_location }}
+            Scheduled Date: {{ booking.preferred_date|date:"F d, Y" }} at {{ booking.preferred_time|time:"g:i A" }}
+            Service Type: {{ booking.get_booking_type_display }}
+            Amount Paid: KES {{ booking.amount|floatformat:2 }}
+            Order Tracking ID: {{ order_tracking_id|default:"N/A" }}
+            Order Reference: {{ order_merchant_reference|default:"N/A" }}
+            Payment Status: COMPLETED ✅`;
+
+        // Copy to clipboard
+        navigator.clipboard.writeText(bookingText).then(function() {
+            // Show success message
+            const successMsg = document.getElementById('copySuccessMessage');
+            successMsg.style.display = 'block';
+            
+            // Hide message after 3 seconds
+            setTimeout(function() {
+                successMsg.style.display = 'none';
+            }, 3000);
+        }).catch(function(err) {
+            alert('Failed to copy text. Please try again.');
+            console.error('Copy failed:', err);
+        });
+    }
+</script>
+{% endblock  %}

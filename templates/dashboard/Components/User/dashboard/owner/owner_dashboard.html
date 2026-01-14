@@ -1,0 +1,128 @@
+{% load static %}
+{% load custom_filters %}
+
+
+<div class="common-card">
+    <div class="widgets">
+        <div class="media">
+            <div>
+                <h2>Welcome to your Dashboard {{user.first_name}}.</h2>
+                <p>Sell or Rent Your Property with Ease.</p>
+                {% if latest_subscription and latest_subscription.subscription_package %}
+                    <a {% if not latest_subscription.is_active or latest_subscription.end_date < current_datetime %}href="{% url 'change_subscription' %}" {% else %} href="{% url 'change_subscription' %}"  {% endif %} class="btn btn-gradient btn-pill color-1" style="color: white;">
+                        Package: {{ latest_subscription.subscription_package.name|capfirst }} - KES {{ latest_subscription.subscription_package.price|compact_number }}
+                        {% if latest_subscription.end_date %}
+                            - Ends on: {{ latest_subscription.end_date|date:"M d, Y" }}
+                        {% endif %}
+                        {% if latest_subscription.subscription_package.name|lower == "free" %}
+                            - Free Subscription
+                        {% else %}
+                            {% if latest_subscription.pesapal_transaction_status == "Completed" %}
+                                {% if latest_subscription.end_date < current_datetime %}
+                                    - Subscription Expired
+                                {% else %}
+                                    - Paid Subscription
+                                {% endif %}
+                            {% else %}
+                                - Payment Pending
+                            {% endif %}
+                        {% endif %}
+                    </a>
+                {% else %}
+                    <a href="{% url 'change_subscription' %}" class="btn btn-gradient btn-pill color-1" style="color: white;">
+                        No Subscription Package Selected
+                    </a>
+                {% endif %}
+
+
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="col-md-4">
+    <div class="common-card">
+        <div class="widgets">
+            <div class="media">
+                <div class="media-body">
+                    <p>Total Properties Owned</p>
+                    <h5>{{owned_properties_count|compact_number}}</h5>
+                </div>
+                <div class="small-bar">
+                    <div class="small-chart"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="col-md-4">
+    <div class="common-card">
+        <div class="widgets widget-1">
+            <div class="media">
+                <div class="media-body">
+                    <p>Total Inactive Properties</p>
+                    <h5>{{owned_inactive_properties_count|compact_number}}</h5>
+                </div>
+                <div class="small-bar">
+                    <div class="small-chart1"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="col-md-4">
+    <div class="common-card">
+        <div class="widgets widget-2">
+            <div class="media">
+                <div class="media-body">
+                    <p>Total Active Properties</p>
+                    <h5>{{owned_active_properties_count|compact_number}}</h5>
+                </div>
+                <div class="small-bar">
+                    <div class="small-chart2"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="col-xl-12 col-md-12">
+    <div class="common-card overview">
+        <div class="common-header">
+            <h5>Sales overview</h5>
+        </div>
+        <ul class="overview-content">
+            <li>
+                <div class="d-flex">
+                    <div>
+                        <p>Total value of Properties Sold</p>
+                        <h4>Kes.{{total_value_sold|compact_number}}</h4>
+                    </div>
+                    <span><span class="label label-success">Sold</span></span>
+                </div>
+            </li>
+            <li>
+                <div class="d-flex">
+                    <div>
+                        <p>Total value of Unsold Properties</p>
+                        <h4>Kes.{{total_value_unsold|compact_number}}</h4>
+                    </div>
+                    <span><span class="label label-danger">UnSold</span></span>
+                </div>
+            </li>
+            <li>
+                <div class="d-flex">
+                    <div>
+                        <p>Combined value of Properties</p>
+                        <h4>Kes.{{combined_value|compact_number}}</h4>
+                    </div>
+                    <span><span class="label label-success">Total</span></span>
+                </div>
+                
+            </li>
+        </ul>
+        
+    </div>
+</div>
+
+{% include "dashboard/Components/User/dashboard/owner/owner_dashboard_tables.html" %}

@@ -1,0 +1,123 @@
+
+{% load static custom_filters session_tags %}
+
+<!-- property section tab start -->
+<section class="property-section bg-comman-2">
+    <div class="container">
+        <div class="row ratio_55">
+            <div class="col">
+                <div class="title-2 text-white">
+                    {% if groups %}
+                    <h4>What Are You Looking For? </h4>
+                    <h2>Top Featured Properties</h2>
+                    
+                    <p>Discover Kenya's best properties right here at Mirako Homes. We've Got it ALL!!</p>
+                    
+                    {% endif %}
+                </div>
+                {% if groups %}
+                    <ul id="tabs" class="nav nav-tabs">
+                        {% for type_value, type_label, properties in groups %}
+                        <li class="nav-item">
+                            <a href="#" data-bs-target="#{{ type_value }}" data-bs-toggle="tab" class="nav-link {% if forloop.first %}active{% endif %}">
+                                {{ type_label }}
+                            </a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    <div id="tabsContent" class="tab-content">
+                        {% for type_value, type_label, properties in groups %}
+                        <div id="{{ type_value }}" class="tab-pane fade {% if forloop.first %}active show{% endif %}">
+                            <div class="property-2 row column-space zoom-gallery">
+                                {% for property in properties %}
+                                <div class="col-xl-4 col-md-6">
+                                    <div class="property-box">
+                                        <div class="property-image">
+                                            <a href="{% url 'property_detail' property.slug %}">
+                                                <img src="{{ property.property_image_cover.url }}" class="bg-img" alt="{{ property.property_name }}" loading="lazy" decoding="async">
+                                            </a>
+                                            <div class="labels-left">
+                                                <span class="label label-success">{{ property.get_property_status_display }}</span>
+                                                {% if property.property_tag == 'No View Fees' %}
+                                                    <span class="label label-solid">No View fees</span>
+                                                {% else %}
+                                                    <span class="label label-dark">View Fees Applicable</span>
+                                                {% endif %}
+                                            </div>
+                                            <div class="seen-data">
+                                                <i data-feather="camera"></i>
+                                                <span>{{ property.property_gallery.count }}</span>
+                                            </div>
+                                            <div class="overlay-property-box">
+                                                <a href="{% url 'save_property' property.id %}" 
+                                                    class="effect-round like save-property 
+                                                            {% if user.is_authenticated and property in user.userprofile.saved_properties.all %}
+                                                                added
+                                                            {% elif property.id|stringformat:"s" in request.session.saved_properties %}
+                                                                added
+                                                            {% endif %}" 
+                                                    data-property-id="{{ property.id }}" 
+                                                    data-bs-toggle="tooltip" 
+                                                    data-bs-placement="left" 
+                                                    title="{% if user.is_authenticated and property in user.userprofile.saved_properties.all %}
+                                                                Remove from Likes
+                                                            {% elif property.id|stringformat:"s" in request.session.saved_properties %}
+                                                                Remove from Likes
+                                                            {% else %}
+                                                                Save to Likes
+                                                            {% endif %}">
+                                                            <i data-feather="heart"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+                                        <div class="property-details">
+                                            <span class="font-roboto">{{ property.city.name }}</span>
+                                            <a href="{% url 'property_detail' property.slug %}">
+                                                <h3>{{ property.property_name }}</h3>
+                                                
+                                            </a>
+                                            <h6 style="color:green;">Property ID: {{ property.id}}</h6>
+                                            <h6 class="color-2">{{ property.property_currency|upper }} {{ property.property_price|compact_number }}</h6>
+                                            <p class="font-roboto">{{ property.property_brief_description|truncatewords:20 }}</p>
+                                            <ul>
+                                                <li><img src="{% static 'assets/images/svg/icon/double-bed.svg' %}" class="img-fluid" alt="Beds : {{ property.property_beds|default:"0" }}" loading="lazy" decoding="async">Bedrooms : {{ property.property_beds|default:"0" }}</li>
+                                                <li><img src="{% static 'assets/images/svg/icon/bathroom.svg' %}" class="img-fluid" alt="Baths : {{ property.property_baths|default:"0" }}" loading="lazy" decoding="async">Bathrooms : {{ property.property_baths|default:"0" }}</li>
+                                                <!--<li><img src="{% static 'assets/images/svg/icon/double-bed.svg' %}" class="img-fluid" alt="Property Rooms : {{ property.property_rooms|default:"0"}}">All Rooms : {{ property.property_rooms|default:"0"}}</li>-->
+                                            </ul>
+                                            <div class="property-btn d-flex">
+                                                <span>{{ property.created_at|date:"F j, Y" }}</span>
+                                                <button type="button" onclick="document.location='{% url 'property_detail' property.slug %}'" class="btn btn-dashed btn-pill color-2">
+                                                    Details
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% empty %}
+                                <p>No properties of type {{ type_label }} are available at the moment.</p>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                <div class="title-2 text-white">
+                    <h4>We have the best..</h4>
+                    <h2>Top Featured Properties</h2>
+                    
+                    <p>Discover Kenya's best properties right here at Mirako Homes. We've Got it ALL!!</p>
+                    
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        <br/>
+        <br/>
+        {% if groups %}
+        <div style="display: flex; justify-content: center;">
+            <a href="{% url "property_list" %}" class="btn btn-gradient btn-pill color-1">More</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+<!-- SweetAlert2 JS -->

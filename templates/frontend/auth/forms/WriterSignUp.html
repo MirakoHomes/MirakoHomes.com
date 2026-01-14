@@ -1,0 +1,135 @@
+{% extends "frontend/base.html" %}
+{% load static %} 
+{% block content %}
+
+<!-- section start -->
+<section>
+    <div class="container">
+        <div class="row log-in sign-up">                
+            <div class="col-xl-6 col-lg-7 col-md-8 col-sm-10 col-12">
+                <div class="theme-card">
+                    {% if user.is_authenticated %}
+                    <h3>You are already logged in {{user.first_name}}!</h3>
+                    <div class="row text-center">
+                    <a href="{% url "Dashboard" %}" class="btn btn-dashed btn-pill color-2">Dashboard</a>
+                    <span class="text-muted">_</span>
+                    <a href="{% url "auth_logout" %}" class="btn btn-dashed btn-pill color-3">Logout</a>
+                    </div>
+                    {% else %}
+                    <div class="title-3 text-start">
+                        {% if messages %}
+                        <div id="messages-container">
+                            {% for message in messages %}
+                            <h3 class="become-volunter__title">
+                                    {{ message }}
+                            </h3>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <h2>Register below to start your writing career!</h2>
+                        <h6>Your earning journey starts here - Sign Up Below!</h6>
+                        {% endif %}
+                    </div>
+                    <form id="signupForm" action="{% url 'auth_signup_Writer' %}" method="POST" onsubmit="return validateForm()">
+                        {% csrf_token %}
+                        <div class="row gx-3">
+                            <div class="form-group col-md-6">
+                                <label for="first_name">First Name</label>
+                                <input class="form-control"type="text" name="first_name" placeholder="First Name" required>
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label for="last_name">Last Name</label>
+                                <input class="form-control" type="text" name="last_name" placeholder="Last Name" required>
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label for="email">Email</label>
+                                <input class="form-control" type="email" name="email" placeholder="Email Address" required>
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label for="phone">Phone <span class="important-note">i.e +2547...</span></label>
+                                <input class="form-control"  type="tel" minlength="13" maxlength="13" name="phone" placeholder="Phone No +2547..." required>
+                            </div>
+
+                            <div class="form-group col-md-12">
+                                <label for="bio">Tell us About Yourself</label>
+                                <textarea class="form-control" type="text" name="bio" placeholder="Bio" required></textarea>
+                            </div>
+                            <div class="form-group col-12">
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <div class="input-group-text">
+                                            <i data-feather="lock"></i>
+                                        </div>
+                                    </div>
+                                    <input name="password" type="password" id="pwd-input" placeholder="Enter Password" class="form-control" required>
+                                    <div class="input-group-apend">
+                                        <div class="input-group-text">
+                                            <i id="pwd-icon" class="far fa-eye-slash"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="important-note">
+                                    Password should be a minimum of 8 characters and should contain letters and numbers.
+                                </div>
+                            </div>
+                            <div class="form-group col-12">
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <div class="input-group-text">
+                                            <i data-feather="lock"></i>
+                                        </div>
+                                    </div>
+                                    <input name="confirm_password" type="password" id="pwd-input-c" placeholder="Confirm Password *" class="form-control" required>
+                                    <div class="input-group-apend">
+                                        <div class="input-group-text">
+                                            <i id="pwd-icon-c" class="far fa-eye-slash"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="password-match-status" class="text-muted" style="font-size: 0.9em; margin-top: 5px;"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <button type="submit" class="btn btn-gradient btn-pill color-2 me-sm-3 me-2">Create Account</button>
+                            <a href="{% url "auth_signin" %}" class="btn btn-dashed btn-pill color-2">Sign In</a>
+                        </div>
+                        <br/>
+                        <div class="divider">
+                            <h6>or</h6>
+                        </div>
+                        <br/>
+                        <div class="d-flex">
+                            Looking for a property to Sell or Rent Out...<a href="{% url "auth_signup_o" %}"  class="btn btn-dashed btn-pill color-2">Sign Up Here!</a>
+                        </div>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- section end -->
+<script>
+    function validateForm() {
+        const phoneRegex = /^(\+\d{1,3})?\d{9}$/;
+        const phone = document.getElementById("phone").value.trim();
+        const password = document.getElementById("password").value;
+        const confirmPassword = document.getElementById("confirm_password").value;
+
+        // Validate phone format
+        if (!phoneRegex.test(phone)) {
+            alert("Invalid phone number format. Include country code. i.e +2547...");
+            return false;
+        }
+
+        // Validate password match
+        if (password !== confirmPassword) {
+            alert("Passwords do not match. Please confirm your password.");
+            return false;
+        }
+
+        // All validations passed
+        return true;
+    }
+</script>
+{% endblock  %}

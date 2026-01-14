@@ -1,0 +1,42 @@
+{% load static %}
+
+<div id="comments-list">
+    {% for comment in comments %}
+        <div class="comment-box" id="comment-{{ comment.id }}">
+            <div class="media">
+                <img src="{{ comment.user.profile_picture.url }}" class="img-fluid" alt="{{ comment.user.user.first_name }}">
+                <div class="media-body">
+                    <div class="comment-title">
+                        <div class="comment-user">
+                            <i class="fa fa-user"></i>
+                            <h6>{{ comment.user.user.first_name }}</h6>
+                        </div>
+                        <div class="comment-date">
+                            <i class="fas fa-clock"></i>
+                            <h6>{{ comment.created_at|date:"M j, Y" }}</h6>
+                        </div>
+                        <!-- Delete Icon -->
+                        <div class="comment-date">
+                            {% if user_profile and user_profile == comment.user %}
+                            <i class="fas fa-trash delete-comment" data-comment-id="{{ comment.id }}" title="Delete Comment"></i>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="comment-detail">
+                        <p>{{ comment.comment }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <br />
+    {% endfor %}
+</div>
+
+{% if comments.has_next %}
+    <button id="load-more-comments" class="btn btn-gradient color-2 btn-flat" data-next-page="{{ comments.next_page_number }}">
+        Load More
+    </button>
+{% endif %}
+
+
+

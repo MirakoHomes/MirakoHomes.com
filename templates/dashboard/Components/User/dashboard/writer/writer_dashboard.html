@@ -1,0 +1,139 @@
+{% load static %}
+{% load custom_filters %}
+
+<div class="common-card">
+    <div class="widgets">
+        <div class="media">
+            <div>
+                <h2>Welcome to your Dashboard {{user.first_name}}.</h2>
+                <p>Write and Earn with Us all day everyday!.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="col-md-4">
+    <div class="common-card">
+        <div class="widgets">
+            <div class="media">
+                <div class="media-body">
+                    <p>Total Blogs written</p>
+                    <h5>{{ total_blogs }}</h5>
+                </div>
+                <div class="small-bar">
+                    <div class="small-chart"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="col-md-4">
+    <div class="common-card">
+        <div class="widgets widget-1">
+            <div class="media">
+                <div class="media-body">
+                    <p>Total Inactive Blogs</p>
+                    <h5>{{ total_inactive_blogs }}</h5>
+                </div>
+                <div class="small-bar">
+                    <div class="small-chart1"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="col-md-4">
+    <div class="common-card">
+        <div class="widgets widget-2">
+            <div class="media">
+                <div class="media-body">
+                    <p>Total Active Blogs</p>
+                    <h5>{{ total_active_blogs }}</h5>
+                </div>
+                <div class="small-bar">
+                    <div class="small-chart2"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="col-xl-12 col-md-12">
+    <div class="common-card overview">
+        
+        <ul class="overview-content">
+            <li>
+                <div class="d-flex">
+                    <div>
+                        <p>Number of Reports</p>
+                        <h4>{{ total_reports }}</h4>
+                    </div>
+                </div>
+            </li>
+            <li>
+                <div class="d-flex">
+                    <div>
+                        <p>Monthly Avg Views</p>
+                        <h4>{{ monthly_avg_views|floatformat:0 }}</h4>
+                    </div>
+                </div>
+            </li>
+            <li>
+                <div class="d-flex">
+                    <div>
+                        <p>Total Number of Views</p>
+                        <h4>{{ total_views }}</h4>
+                    </div>
+                </div>
+                
+            </li>
+        </ul>
+        
+    </div>
+</div>
+<div class="col-xl-12 col-md-12">
+    <div class="common-card overview">
+        <div class="common-header">
+            <h5>overview</h5>
+        </div>
+        <ul class="overview-content">
+            <li>
+                <div class="d-flex">
+                    <div>
+                        <p>Average Rating</p>
+                        <h4>{{ average_rating|floatformat:0 }}/5 ⭐'s</h4>
+                    </div>
+                </div>
+            </li>
+            <li>
+                <div class="d-flex">
+                    <div>
+                        <p>Active Since</p>
+                        <h4>{{user_profile.created_at|date:"M j, Y" }}</h4>
+                    </div>
+                </div>
+            </li>
+            <li>
+                <div class="d-flex">
+                    <div>
+                        <p>Available Earnings</p>
+                        <h4>Kes {{user_profile.available_earnings|compact_number}}</h4>
+                    </div>
+                </div>
+                
+            </li>
+            <li>
+                <div class="d-flex">
+                    <div>
+                        <p>Total Earned</p>
+                        <h4>Kes {{user_profile.calculate_blog_earnings|compact_number}}</h4>
+                    </div>
+                </div>
+                
+            </li>
+        </ul>
+        
+    </div>
+</div>
+{% include "dashboard/Components/Blog/blog_table.html" %}
+
+

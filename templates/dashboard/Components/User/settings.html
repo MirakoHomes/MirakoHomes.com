@@ -1,0 +1,66 @@
+
+
+{% extends "frontend/base.html" %}
+{% load static %} 
+{% block content %}
+
+<section class="user-dashboard small-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-3">
+                {% include "dashboard/Components/sidenav.html" %}
+            </div>
+            <div class="col-lg-9">
+                <div class="dashboard-content">
+                    <div class="privacy-setting" id="privacy">
+                        <div class="common-card">
+                            <div class="common-header">
+                                <h5>Privacy</h5>
+                                <p class="font-roboto">Your privacy settings</p>
+                            </div>
+                            <div class="privacy-content">
+                                <div class="media">
+                                    <div class="media-body">
+                                        <h6 class="font-roboto">Change Password</h6>
+                                        <p class="font-roboto">all peoples will be able to see my profile</p>
+                                    </div>
+                                    <button type="button" data-bs-toggle="modal" data-bs-target="#edit-password" class="btn btn-gradient color-2 btn-pill">Change Password</button>
+                                    {% comment %} <span data-bs-toggle="modal" data-bs-target="#edit-password" class="label label-light label-flat color-4">Change Password</span> {% endcomment %}
+                                </div>
+                                <div class="media">
+                                    <div class="media-body">
+                                        <h6 class="font-roboto">Update Profile.</h6>
+                                        <p class="font-roboto">all peoples will not be able to see my profile</p>
+                                    </div>
+                                    <button type="button" data-bs-toggle="modal" data-bs-target="#edit-profile" class="btn btn-gradient color-2 btn-pill">Update Profile</button>
+                                </div>
+                            </div>
+                            <div class="privacy-content">
+                                <h5>Account settings</h5>
+                                <div class="media">
+                                    <div class="media-body">
+                                        <h6 class="font-roboto">Deactivate Your Account!</h6>
+                                        <p class="font-roboto">Once your account is deactivated, you will be logged out and will be unable to log in back.</p>
+                                    </div>
+                                    <button type="button" class="btn btn-gradient color-2 btn-pill" data-bs-toggle="modal" data-bs-target="#deactivateAccountModal">
+                                        Deactivate Account
+                                    </button>
+                                </div>
+                                <div class="media">
+                                    <div class="media-body">
+                                        <h6 class="font-roboto">Deleting Your Account Will Temporary</h6>
+                                        <p class="font-roboto">Once your account is deleted, your data will be cleared and you will be logged out and you will have to create a new account </p>
+                                    </div>
+                                    <button type="button" class="btn btn-gradient color-2 btn-pill" data-bs-toggle="modal" data-bs-target="#deleteAccountModal">
+                                        Delete My Account
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock  %}

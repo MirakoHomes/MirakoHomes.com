@@ -1,0 +1,204 @@
+{% extends "frontend/base.html" %}
+{% load static custom_filters session_tags %}
+{% block title %}Mirako Homes | contact Us{% endblock title %}
+{% block description %}Get In Touch with us! we are open 24/7 just for you with the best human customer service ever since customer service was a thing{% endblock description %}
+{% block content %}
+
+
+    
+
+    <!-- Get in touch section start -->
+    <section class="small-section contact-3">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="log-in theme-card">
+                        <div class="title-3 text-start">
+                            <h2>Let's Get In Touch</h2>
+                        </div>
+                        <form id="contactForm" class="row gx-3 get-in-touch" method="POST">
+                            {% csrf_token %}
+                            <div class="form-group col-md-12">
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <div class="input-group-text">
+                                            <i data-feather="user"></i>
+                                        </div>
+                                    </div>
+                                    <input type="text" class="form-control" name="full_name" id="full_name" placeholder="Enter your name" required>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group col-md-6">
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <div class="input-group-text">
+                                            <i data-feather="phone"></i>
+                                        </div>
+                                    </div>
+                                    <input type="tel" class="form-control" name="phone_number" id="phone_number" placeholder="Phone number (+123456789123)" maxlength="15" required>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group col-md-6">
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <div class="input-group-text">
+                                            <i data-feather="mail"></i>
+                                        </div>
+                                    </div>
+                                    <input type="email" class="form-control" name="email" id="email" placeholder="Email address" required>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group col-md-12">
+                                <textarea class="form-control" name="message" id="message" rows="6" placeholder="Your message" required></textarea>
+                            </div>
+                            
+                            <!-- Honeypot field - hidden from humans, catches bots -->
+                            <div class="form-group col-md-12" style="position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden;">
+                                <label for="website">Website</label>
+                                <input type="text" name="website" id="website" tabindex="-1" autocomplete="off">
+                            </div>
+                            
+                            <div class="col-md-12 submit-btn">
+                                <button id="submitBtn" class="btn btn-gradient color-2 btn-pill" type="submit">Send Your Message</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="theme-card">
+                    <div class="contact-bottom">
+                        <div class="contact-map">
+                            <iframe title="contact location" 
+                                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d510564.6360820041!2d36.5177334104462!3d-1.3031873859975642!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x182f1172d84d49a7%3A0xf7cf0254b297924c!2sNairobi!5e0!3m2!1sen!2ske!4v1729744392747!5m2!1sen!2ske"
+                                    allowfullscreen></iframe>
+                        </div>
+                    </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 contact_section contact_right">
+                    <div class="row">
+                        {% if webdata.address %}
+                        <div class="col-lg-12 col-sm-6">
+                            <div class="contact_wrap">
+                                <i data-feather="map-pin"></i>
+                                <h4>Find Us here!</h4>
+                                <p class="font-roboto">{{webdata.address}}
+                                </p>
+                            </div>
+                        </div>
+                        {% endif %}
+
+
+                        <div class="col-lg-12 col-sm-6">
+                            <div class="contact_wrap">
+                              <i data-feather="phone"></i>
+                              <h4>Call Us</h4>
+                              <ul>
+                                {% if webdata.phone_inquiries %}
+                                <li class="showPhone" data-phone="{{ webdata.phone_inquiries }}">
+                                  <a >Inquiries: {{ webdata.phone_inquiries }}</a>
+                                </li>
+                                {% endif %}
+                                
+                                {% if webdata.phone_careers %}
+                                <li class="showPhone" data-phone="{{ webdata.phone_careers }}">
+                                  <a >Careers: {{ webdata.phone_careers }}</a>
+                                </li>
+                                {% endif %}
+                                
+                                {% if webdata.phone_support %}
+                                <li class="showPhone" data-phone="{{ webdata.phone_support }}">
+                                  <a >Support: {{ webdata.phone_support }}</a>
+                                </li>
+                                {% endif %}
+                              </ul>
+                            </div>
+                          </div>
+                          
+                          <div class="col-lg-12 col-sm-6">
+                            <div class="contact_wrap">
+                              <i data-feather="mail"></i>
+                              <h4>Email Us</h4>
+                              <ul>
+                                {% if webdata.email_inquiries %}
+                                <li class="showEmail" data-email="{{ webdata.email_inquiries }}">
+                                  <a >Inquiries: {{ webdata.email_inquiries }}</a>
+                                </li>
+                                {% endif %}
+                                
+                                {% if webdata.email_careers %}
+                                <li class="showEmail" data-email="{{ webdata.email_careers }}">
+                                  <a >Careers: {{ webdata.email_careers }}</a>
+                                </li>
+                                {% endif %}
+                                
+                                {% if webdata.email_support %}
+                                <li class="showEmail" data-email="{{ webdata.email_support }}">
+                                  <a >Support: {{ webdata.email_support }}</a>
+                                </li>
+                                {% endif %}
+                              </ul>
+                            </div>
+                          </div>
+                          
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Get in touch section end -->
+    {% if messages %}
+        <script id="messages" type="application/json">
+            [
+            {% for message in messages %}
+                {
+                    "message": "{{ message }}",
+                    "level": "{{ message.tags }}"
+                }{% if not forloop.last %},{% endif %}
+            {% endfor %}
+            ]
+        </script>
+    {% endif %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const contactForm = document.getElementById('contactForm');
+
+        contactForm.addEventListener('submit', function (event) {
+            const fullName = document.getElementById('full_name').value.trim();
+            const phoneNumber = document.getElementById('phone_number').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const message = document.getElementById('message').value.trim();
+
+            // Email validation regex
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            // Phone validation regex (basic format: +123 456 789 123)
+            const phoneRegex = /^\+?\d{1,3}(?:\s?\d{3}){2}\s?\d{3}$/;
+            
+
+            // Validate email format
+            if (!emailRegex.test(email)) {
+                alert('Please enter a valid email address.');
+                event.preventDefault();
+                return;
+            }
+
+            // Validate phone format
+            if (!phoneRegex.test(phoneNumber)) {
+                alert('Please enter a valid phone number format (e.g., +123 456 789 123).');
+                event.preventDefault();
+                return;
+            }
+        });
+
+        // Display Django messages as browser alerts
+        const messageData = JSON.parse(document.getElementById('messages').textContent || '[]');
+        messageData.forEach(msg => {
+            alert(msg.message); 
+        });
+    });
+</script>
+
+
+
+{% endblock  %}

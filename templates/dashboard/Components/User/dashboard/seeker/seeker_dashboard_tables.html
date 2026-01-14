@@ -1,0 +1,93 @@
+{% load static %}
+{% load custom_filters %}
+
+<div class="col-xl-12 col-md-12">
+    <div class="common-card property-overview">
+        {% if seeker_favorite_properties %}
+        <div class="common-header">
+            <!--<div class="next-btn text-end">-->
+            <!--    <a href="{% url "download_property_data" %}" class="btn btn-gradient color-2 next1 btn-pill">Download <i class="fas fa-arrow-down ms-2"></i></a>-->
+            <!--</div>-->
+            <div>
+                <h2>vMy Favourites Properties List</h2>
+                <a>
+                    <span><span class="label" style="background:blue;">Showing all ({{seeker_favorites_count}})</span></span>
+                </a>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-bordernone">
+                <thead>
+                    <tr>
+                        <th>Property</th>
+                        <th>Details</th>
+                        <th>Owner/Agent</th>
+                        <th>Contact</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for property in seeker_favorite_properties %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'property_detail' property.slug %}">
+                                <div class="d-flex">
+                                    <img src="{{property.property_image_cover.url}}" class="img-fluid" alt="{{property.property_name}}">
+                                    <h6>{{property.property_name}}..↗</h6>
+                                </div>
+                            </a>
+                        </td>
+                        
+                        <td>
+                            <div class="d-flex">
+                                {{property.property_type}}
+                            </div>
+                            <div class="d-flex">
+                                <h6>{{property.property_currency|upper }}.{{property.property_price|compact_number}}</h6>
+                            </div>
+                        </td>
+                        <td>
+                            
+                            <div class="d-flex">
+                                {% if property.owner.profile_picture %}
+                                <img src="{{property.owner.profile_picture.url}}" class="img-fluid" alt="{{property.property_name}}">
+                                {% else %}
+                                    <img src="{% static 'assets/images/profile_default.png' %}" class="img-fluid" alt="{{ blog.title }}">
+                                {% endif %}
+                                <div class="d-flex">
+                                    <h6>{{property.owner.user.first_name}} {{property.owner.user.last_name}}</h6>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <a href="#"
+                                data-phone="{{ property.owner.phone }}"
+                                class="btn btn-sm showPhone"
+                                style="background: green; color: #fff;">
+                                Call 
+                            </a>
+                            <a href="#"
+                                data-email="{{ property.owner.user.email }}"
+                                class="btn btn-sm showEmail"
+                                style="background: blue; color: #fff;">
+                                Email
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    
+                </tbody>
+            </table>
+        </div>
+        <br/>
+        {% else %}
+        <div>
+            <h4>You have no Favourite Properties to Show</h4>
+            
+        </div>
+        {% endif %}
+        {% if seeker_favorite_properties %}
+
+        <span class="show-result">Showing All <span>{{seeker_favorites_count}}</span> of your Favourite Properties.</span>
+        {% endif %}
+    </div>
+</div>

@@ -1,0 +1,101 @@
+{% extends "frontend/base.html" %}
+{% load static custom_filters session_tags %}
+
+{% block content %}
+<section class="property-section property-color-6">
+    <div class="container">
+        <div class="row ratio_55">
+            <div class="col">
+                <div class="title-1 color-6">
+                    {% if saved_properties %}
+                    <span class="label label-gradient color-6"> Hi {{user_profile.user.first_name}}, Here are Your Favorites Properties!</span>
+                    <h2>Your very Own top Pics {{user_profile.user.first_name}}!</h2>
+                    {% else %}
+                    
+                    <span class="label label-gradient color-6"> Hi {{user_profile.user.first_name}}, you have no Favorites Properties!</span>
+                    {% endif %}
+                    <hr>
+                </div>
+                {% if saved_properties %}
+                <div class="property-2 row column-space color-6">
+                    
+                        {% for property in saved_properties %}
+                        <div class="col-xl-4 col-md-6 wow fadeInUp">
+                            <div class="property-box">
+                                <div class="property-image">
+                                    <div class="property-slider color-6">
+                                        {% if property.property_gallery.all %}
+                                            {% for gallery in property.property_gallery.all %}
+                                            <a href="{% url 'property_detail' property.slug %}">
+                                                <img src="{{ gallery.image.url }}" class="bg-img" alt="" loading="lazy" decoding="async">
+                                            </a>
+                                            {% endfor %}
+                                        
+                                        {% endif %}
+                                    </div>
+                                    <div class="labels-left">
+                                        <span class="label label-success">{{ property.get_property_status_display }}</span>
+                                        {% if property.property_tag == 'No View Fees' %}
+                                            <span class="label label-solid">No View fees</span>
+                                        {% else %}
+                                            <span class="label label-dark">View Fees Applicable</span>
+                                        {% endif %}
+                                    
+                                    </div>
+                                    <div class="seen-data">
+                                        <i data-feather="camera"></i>
+                                        <span>{{ property.property_gallery.count }}</span>
+                                    </div>                 
+                                    <div class="overlay-property-box">
+                                        <a href="{% url 'save_property' property.id %}" 
+                                            class="effect-round like save-property {% if user.is_authenticated and property in user.userprofile.saved_properties.all %}added{% elif property.id|stringformat:"s" in request.session.saved_properties %}added{% endif %}" 
+                                            data-property-id="{{ property.id }}" 
+                                            data-bs-toggle="tooltip" 
+                                            data-bs-placement="left" 
+                                            title="{% if user.is_authenticated and property in user.userprofile.saved_properties.all %}Remove from Likes{% elif property.id|stringformat:"s" in request.session.saved_properties %}Remove from Likes{% else %}Save to Likes{% endif %}">
+                                                    <i data-feather="heart"></i>
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <div class="property-details">
+                                    <span class="font-roboto">{{property.city.name}}</span>
+                                    <a href="{% url 'property_detail' property.slug %}">
+                                        <h3>{{property.property_name}}</h3>
+                                    </a>
+                                    <h6 class="color-6">{{ property.property_currency|upper }} {{ property.property_price|compact_number }}</h6>
+                                    <p class="font-roboto">{{ property.property_brief_description|truncatewords:20 }}</p>
+                                    <ul>
+                                        <li><img src="{% static 'assets/images/svg/icon/double-bed.svg' %}" class="img-fluid" alt="Beds : {{ property.property_beds|default:"0" }}" loading="lazy" decoding="async">Bedrooms : {{ property.property_beds|default:"0" }}</li>
+                                        <li><img src="{% static 'assets/images/svg/icon/bathroom.svg' %}" class="img-fluid" alt="Baths : {{ property.property_baths|default:"0" }}" loading="lazy" decoding="async">Bathrooms : {{ property.property_baths|default:"0" }}</li>
+                                        <li><img src="{% static 'assets/images/svg/icon/double-bed.svg' %}" class="img-fluid" alt="Property Rooms : {{ property.property_rooms|default:"0"}}" loading="lazy" decoding="async">All Rooms : {{ property.property_rooms|default:"0"}}</li>
+                                    </ul>
+                                    
+                                    <div class="property-btn d-flex">
+                                        <span>{{ property.created_at|date:"Y" }}</span>
+                                        <button type="button"  onclick="document.location='{% url 'property_detail' property.slug %}'" class="btn btn-dashed btn-pill color-6">Details</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                </div>
+                {% else %}
+                <div class="title-2 text-white">
+                    <h2>Hi {{user_profile.user.first_name}}, you have not saved any properties as Favorites</h2>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if saved_properties %}
+        {% else %}
+        <br/>
+        <br/>
+        <div style="display: flex; justify-content: center;">
+            <a href="{% url "property_list" %}" class="btn btn-gradient btn-pill color-1">Explore Now and find Favorites!</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock  %}

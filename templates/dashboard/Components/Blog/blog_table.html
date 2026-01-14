@@ -1,0 +1,190 @@
+{% load static %}
+{% load custom_filters %}
+
+
+<div class="col-xl-12 col-md-12">
+    <div class="common-card property-overview">
+        <div class="common-header">
+            
+            <!--<div class="next-btn text-end">-->
+            <!--    <a href="{% url "download_blog_analytics" %}" class="btn btn-gradient color-2 next1 btn-pill" >Download <i class="fas fa-arrow-down ms-2"></i></a>-->
+            <!--</div>-->
+            <div>
+                <h2>Blogs Table</h2>
+                <a href="{% url 'add_blog' %}">
+                    <span><span class="label btn-success">Add Blog</span></span>
+                </a>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-bordernone responsive-table" ->
+                <thead>
+                    <tr>
+                        
+                        <th>Blog Title</th>
+                        <th>Status</th>
+                        <th>Details</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                {% if blogs %}
+                <tbody>
+                        {% for blog in blogs %}
+                        <tr style="white-space: nowrap;"> -
+                            <td>
+                                <div class="d-flex align-items-center" ->
+                                    <img src="{{ blog.cover_image.url }}" class="img-fluid" alt="Blog Cover">
+                                    <h6 class="text-truncate" style="margin: 0; max-width: calc(100% - 60px);"> 
+                                        <a href="{% url 'manager_blog_detail' blog.slug %}">
+                                            -{{ blog.title}}
+                                        </a>
+                                    </h6>
+                                </div>
+                            </td>
+                            <td style="white-space: nowrap;">
+                                {% if blog.is_active %}
+                                <span class="label label-success">Active</span>
+                                <span class="label btn-info">
+                                    <a href="{% url 'blog_detail' blog.slug %}" style="color:white;">Open</a>
+                                </span>
+                                {% else %}
+                                <span class="label label-danger">Inactive</span>
+                                {% endif %}
+                            </td> 
+                            <td style="white-space: nowrap;">
+                                <details>
+                                    <summary class="cursor-pointer text-blue-600 hover:underline">Blog Details</summary>
+                                    <ul class="pl-5">
+                                        <li>Views Count: <strong style="color:rgb(71, 250, 0)"> {{ blog.views_count }}</strong></li><br/>
+                                        <li>Created at: <strong style="color:rgb(71, 250, 0)"> {{ blog.created_at }}</strong></li><br/>
+                                        <li>Updated at: <strong style="color:rgb(71, 250, 0)"> {{ blog.updated_at }}</strong></li>
+                                    </ul>
+                                </details>
+                            </td>
+                            <td>
+                                
+                                <span class="label label-success">
+                                    <a href="{% url 'update_blog' blog.slug %}" style="color:white;"
+                                    onclick="confirmAction(event, 'Update', 'Are you sure you want to Update this blog?', '{% url 'update_blog' blog.slug %}')">Update</a>
+                                </span>
+                                <span class="label label-danger">
+                                    <a href="{% url 'delete_blog' blog.id %}" 
+                                       style="color:white;" 
+                                       onclick="confirmAction(event, 'Delete', 'Are you sure you want to delete this blog?', '{% url 'delete_blog' blog.id %}')">Delete</a>
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                    <tr>
+                        <td colspan="4">
+                            <h4>No Blogs to Show</h4>
+                            <br/>
+                            <a href="{% url 'add_blog' %}">
+                                <span class="label" style="background:green;">Add Blog</span>
+                            </a>
+                        </td>
+                    </tr>
+                </tbody>
+                {% endif %}
+                
+            </table>
+        </div>
+        <br/>
+        {% if blogs %}
+        <span class="show-result">Showing <span>{{blogs.count}} </span>Blog/s</span>
+        {% else %}
+        <span class="show-result">No Blogs Available</span>
+        {% endif %}
+    </div>
+
+    <div class="common-card property-overview">
+        <div class="common-header">
+            
+            
+            <div>
+                <h2>My Payment History</h2>
+                
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-bordernone responsive-table" ->
+                <thead>
+                    <tr>
+                        <th>Reference</th>
+                        <th>Date</th>
+                        <th>Method</th>
+                        <th>Amount (KES)</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                {% if payment_history %}
+                <tbody>
+                        {% for payment in payment_history %}
+                        <tr>
+                            <td><strong>REF No.</strong>{{ payment.payment_reference }}</td>
+                            <td><strong>Date.</strong>{{ payment.payment_date|date:"Y-m-d" }}</td>
+                            <td>{{ payment.payment_method }}</td>
+                            <td><strong>Ksh</strong>{{ payment.amount|compact_number }}</td>
+                            <td>
+                                {% if payment.is_confirmed %}
+                                    <span class="badge bg-success">Confirmed</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">Pending</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if not payment.is_confirmed %}
+                                    <a href="{% url 'confirm_payment' payment.id %}" class="btn btn-sm btn-primary">
+                                        Confirm
+                                    </a>
+                                {% else %}
+                                <span class="text-muted">Confirmed</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center">No payment history available.</td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                    <tr>
+                        <td colspan="4">
+                            <h4>No payment history available</h4>
+                            <br/>
+                            
+                        </td>
+                    </tr>
+                </tbody>
+                {% endif %}
+                
+            </table>
+        </div>
+        <br/>
+        {% if payment_history %}
+        <span class="show-result">Showing <span>{{payment_history.count}} </span>payment/s</span>
+        {% else %}
+        <span class="show-result">No payment history available</span>
+        {% endif %}
+    </div>
+</div>
+<script>
+    function confirmAction(event, action, message, url) {
+        event.preventDefault();
+        Swal.fire({
+            title: action + ' Blog',
+            text: message,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, ' + action.toLowerCase() + ' it!'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = url;
+            }
+        });
+    }
+</script>

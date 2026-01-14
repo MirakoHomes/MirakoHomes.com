@@ -1,0 +1,282 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <title>
+        New Contact Form Submission
+    </title>
+    <link href="https://fonts.googleapis.com/css?family=Roboto:400,400i,500,500i,700,700i&display=swap"
+        rel="stylesheet">
+    <style type="text/css">
+        body {
+            font-family: Roboto, sans-serif;
+            position: relative;
+            background: white;
+            font-size: 14px;
+            color: black;
+        }
+
+        ul {
+            margin: 0;
+            padding: 0;
+        }
+
+        li {
+            display: inline-block;
+            text-decoration: unset;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .main-logo {
+            margin: -6px 0 -15px -18px;
+        }
+
+        .btn {
+            background-color: #292929;
+            border-color: transparent;
+            -webkit-print-color-adjust: exact;
+            letter-spacing: 0.4px;
+            border-radius: 4px;
+            font-weight: 500;
+            font-size: 14px;
+            line-height: 19px;
+            color: #FFFFFF;
+            cursor: pointer;
+            padding: 7px 13px;
+            -webkit-box-shadow: 1px 11px 20px 0px rgba(233, 179, 14, 0.12);
+            box-shadow: 1px 11px 20px 0px rgba(233, 179, 14, 0.12);
+            text-transform: capitalize;
+
+        }
+
+        .btn:focus {
+            outline: none;
+        }
+
+        .text-center {
+            text-align: center
+        }
+
+        .template-width {
+            width: 724px;
+        }
+
+        .home-section {
+            height: 350px;
+            width: 100%;
+            position: relative;
+        }
+
+        .property-section .property-img {
+            width: 280px;
+            height: auto;
+            margin-top: 20px;
+            border-radius: 8px;
+        }
+        .property-section tr td a {
+            display: block;
+            position: relative;
+        }
+        .property-section tr td a .label {
+            position: absolute;
+            left: 10px;
+            top: 30px;
+        }
+        .label {
+            border-radius: 5px;
+            padding: 4px 10px 3px;
+            font-weight: 500;
+            font-size: 10px;
+            color: #fff;
+            display: inline-block;
+            text-transform: capitalize;
+        }
+        .label-shadow {
+            background-color: #f13439;
+            -webkit-box-shadow: 0 0 16px 5px rgba(241, 52, 57, 0.2);
+            box-shadow: 0 0 16px 5px rgba(241, 52, 57, 0.2);
+        }
+        .label-success {
+            background: #89c826;
+        }
+
+        .bottom-bg {
+            width: 100%;
+            height: 150px;
+            background-blend-mode: overlay;
+            background-repeat: no-repeat;
+            background-size: cover;
+            background-color: rgba(0, 0, 0, 0.16);
+        }
+
+        .choose-section {
+            width: 130px;
+        }
+
+        .choose-section img {
+            width: 55px;
+            opacity: 0.7;
+        }
+
+        @media (max-width: 767px) {
+            .template-width {
+                width: 550px;
+            }
+
+            .property-section .property-img {
+                width: 220px;
+            }
+
+            .choose-section img {
+                width: 50px;
+            }
+
+        }
+
+        @media (max-width: 576px) {
+            .template-width {
+                width: 420px;
+            }
+
+            .menu {
+                margin-top: 10px;
+            }
+
+            .header {
+                display: block;
+            }
+
+            .header td {
+                display: block;
+                text-align: center;
+            }
+
+            .top-bar table {
+                margin: 0 auto;
+                float: unset !important;
+            }
+
+            .top-bar table+table {
+                margin-top: 10px;
+            }
+
+            .home-section {
+                height: 250px;
+            }
+
+            .property-section .property-img {
+                width: 150px;
+            }
+
+            .choose-section {
+                width: 70px;
+            }
+
+            .choose-section img {
+                width: 36px;
+            }
+        }
+
+
+        @media (max-width: 480px) {
+            .template-width {
+                width: 300px;
+            }
+        }
+    </style>
+</head>
+
+<body style="margin: 80px auto;">
+    <table class="template-width" align="center" border="0" cellpadding="0" cellspacing="0"
+        style="background-color: #fff;  box-shadow: 0px 0px 14px -4px rgba(0, 0, 0, 0.2705882353);">
+        <tbody>
+            
+            <tr>
+                <td style="padding: 10px 20px;">
+                    <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+                        <tbody>
+                            <tr class="header">
+                                <td align="left" valign="top">
+                                    <a href="{% url "home" %}" style="display: block;">
+                                    </a>
+                                </td>
+                                <td class="menu" align="right">
+                                    <ul>
+                                        <li style="display: inline-block;text-decoration: unset">
+                                            <a href="{% url "home" %}"
+                                                style="text-transform: capitalize;color:#444;font-size:16px;margin-right:15px;text-decoration: none;font-weight: 500;">
+                                                Home
+                                            </a>
+                                        </li>
+                                        
+                                        <li style="display: inline-block;text-decoration: unset">
+                                            <a href="{% url "contact" %}" style="text-transform: capitalize;color:#444;font-size:16px;margin-right:15px;text-decoration: none;font-weight: 500;">
+                                                Dashboard
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+            
+            
+            <tr>
+                <td class="success-img" style="text-align: center;">
+                    
+                    <h2
+                        style="margin: 0 auto; width: 90%;  line-height: 1.5; font-size:calc(18px + (22 - 18) * ((100vw - 320px) / (1920 - 320)));">
+                        You have received a new message from the contact form on Mirako Homes website.</h2>
+                    <h3 style="width: 70%;margin: 5px auto 28px;line-height: 1.5;color: #9a9a9a;font-weight: 400;">
+                        {{ Senders_Name }} has sent the following message:
+                    </h3>
+                    <p style="text-align: left; margin-left: 21px;"><strong>Name:</strong> {{ Senders_Name }}</p>
+                    <p style="text-align: left; margin-left: 21px;"><strong>Email:</strong> {{ Senders_Email }}</p>
+                    <p style="text-align: left; margin-left: 21px;"><strong>Phone:</strong> {{ Senders_Phone }}</p>
+                    <p style="text-align: left; margin-left: 21px;"><strong>Date:</strong> {{ Senders_Message_date }}</p>
+                    <p style="text-align: left; margin-left: 21px;"><strong>Message:</strong></p>
+                    <p style="text-align: left; margin-left: 21px;">{{ Senders_Message }}</p>
+                    <br/>
+                    <br/>
+                    <br/>
+                    <p style="text-align: left; margin-left: 21px;">Please take a moment to respond to this inquiry.</p>
+                    <p style="text-align: left; margin-left: 21px;">Best regards,<br> The Mirako Homes System</p>
+
+                    
+                </td>
+            </tr>
+            <tr>
+                <td style="text-align: center;
+                padding-top: 30px; padding-bottom: 60px;">
+                    <a href="mailto:{{ Senders_Email }}" class="btn" style="text-decoration:none">Reply to {{ Senders_Name }}</a>
+                </td>
+            </tr>
+            <tr>
+            <td style="text-align: center;
+            padding-top: 30px; padding-bottom: 60px;">
+                <a href="{% url "home" %}" class="btn" style="text-decoration:none">Open Dashboard</a>
+            </td>
+            </tr>
+            
+            <tr>
+                <td style="background-color: #f7f7f7; padding: 10px; text-align: center;">
+                    <a style="color: black;">
+                        © Copyright All rights reserved. <script> document.write(new Date().getFullYear()) </script>.
+                    </a>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+
+</html>

@@ -1,0 +1,21 @@
+
+{% extends "frontend/base.html" %}
+{% load static %} 
+{% block content %}
+<!-- 404 section start -->
+<section class="error-section small-section">
+    <div class="container">
+        <div class="row">
+            <div class="col text-center not-found">
+                <img src="https://themes.pixelstrap.com/sheltos/assets/images/inner-pages/2.svg" class="img-fluid" alt="">
+                <h2>Whoops! something went wrong ?</h2>
+                <p class="font-roboto">we are sorry but the page you are looking for doesn't exist or has been removed. please check or search again.</p>
+                <div class="btns">
+                    <a href="javascript:void(0)" class="btn btn-gradient color-4">Call Us</a>
+                    <a href="javascript:void(0)" class="btn btn-dashed color-4 ms-2">Email Us</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock  %}

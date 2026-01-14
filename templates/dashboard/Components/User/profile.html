@@ -1,0 +1,104 @@
+
+{% extends "frontend/base.html" %}
+{% load static %} 
+{% block content %}
+
+
+<!-- user dashboard section start -->
+<section class="user-dashboard small-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-3">
+                    {% include "dashboard/Components/sidenav.html" %}
+                </div>
+                <div class="col-lg-9">
+                    <div class="dashboard-content">
+                        <div class="my-profile" id="profile">
+                            <div class="profile-info">
+                                <div class="common-card">
+                                    <div class="user-name media">
+                                        <div class="media-body">
+                                            <h5>{{user.first_name}} {{user.last_name}} <span class="label label-success">Verified</span></h5>
+                                            
+                                        </div>
+                                        <span data-bs-toggle="modal" data-bs-target="#edit-profile" class="label label-light label-flat color-4">Edit</span>
+                                    </div>
+                                    <ul class="user-detail">
+                                        <li>
+                                            <i data-feather="phone"></i>
+                                            <span>{{user_profile.phone}}</span>
+                                        </li>
+                                        <li>
+                                            <i data-feather="mail"></i>
+                                            <span>{{user.email}}</span>
+                                        </li>
+                                        <li>
+                                            <i data-feather="check-square"></i>
+                                            <span>Verified</span>
+                                        </li>
+                                    </ul>
+                                    <p class="font-roboto">Welcome {{user.first_name}} to Mirako Homes where you get what you love, when you want and need it! Feel at home as you buy sell and invest with us! </p>
+                                </div>
+                                <div class="common-card">
+                                    <div class="row">
+                                        <div class="col-xxl-6 col-xl-7">
+                                            <div class="information-detail">
+                                                <div class="common-header">
+                                                    <h5>About</h5>
+                                                </div>
+                                                <div class="information">
+                                                    <ul>
+                                                        <li>
+                                                            <span>Names :</span>
+                                                            <p>{{user.first_name}} {{user.last_name}}</p>
+                                                        </li>
+                                                        <li>
+                                                            <span>Email :</span>
+                                                            <p>{{user.email}}</p>
+                                                        </li>
+                                                        <li>
+                                                            <span>Phone number :</span>
+                                                            <a href="javascript:void(0)">
+                                                                {{user_profile.phone}}
+                                                            </a>
+                                                        </li>
+                                                        
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                            <div class="information-detail">
+                                                <div class="common-header">
+                                                    <h5>Login Details</h5>
+                                                </div>
+                                                <div class="information">
+                                                    <ul>
+                                                        <li>
+                                                            <span>Email :</span>
+                                                            <a href="javascript:void(0)">{{user.email}}</a>
+                                                            <span data-bs-toggle="modal" data-bs-target="#edit-profile" class="label label-light label-flat color-4">Edit</span>
+                                                        </li>
+                                                        <li>
+                                                            <span>Password :</span>
+                                                            <a href="javascript:void(0)">&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;</a>
+                                                            <span data-bs-toggle="modal" data-bs-target="#edit-password" class="label label-light label-flat color-4">Edit</span>
+                                                        </li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xxl-5 offset-xxl-1 col-xl-5 offset-xl-0">
+                                            <div class="about-img d-xl-block d-none">
+                                                <img src="{% static 'assets/images/inner-pages/2.png' %}" class="img-fluid" alt="">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+</section>
+<!-- user dashboard section end -->
+{% endblock  %}

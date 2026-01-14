@@ -1,0 +1,368 @@
+{% load static %}
+{% load custom_filters %}
+
+<style>
+    /* Ensure the input group fills available space */
+.status-form .input-group {
+  max-width: 100%;
+}
+
+/* Responsive adjustments for smaller screens */
+@media (max-width: 576px) {
+  /* Stack the input and button vertically */
+  .status-form .input-group {
+    flex-direction: column;
+  }
+  
+  /* Full width for select */
+  .status-form .status-select {
+    width: 100%;
+  }
+  
+  /* Make the button full-width and add a margin for spacing */
+  .status-form .status-update-btn {
+    width: 100%;
+    margin-top: 0.5rem;
+  }
+  
+  /* Remove default input group append styles on mobile if needed */
+  .input-group-append {
+    width: 100%;
+  }
+}
+
+</style>
+
+<div class="col-xl-12 col-md-12">
+    <div class="common-card property-overview">
+        {% if owned_properties %}
+        <div class="common-header">
+            <!--<div class="next-btn text-end">-->
+            <!--    <a href="{% url "download_property_data" %}" class="btn btn-gradient color-2 next1 btn-pill">Download <i class="fas fa-arrow-down ms-2"></i></a>-->
+            <!--</div>-->
+            <div>
+                <h2>Your Properties overview</h2>
+                
+                <a href="{% url 'add_listing' %}">
+                    <span><span class="label" style="background:green;">Add Property</span></span>
+                </a>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-bordernone responsive-table">
+                <thead>
+                    <tr>
+                        <th>Property Details</th>
+                        <th>Property Status</th>
+                        <th>Featured/Approval Status</th>
+                        <th>Main Service Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for property in owned_properties %}
+                    <tr style="white-space: nowrap; width: 100%;">
+                        <td>
+                            <a {% if property.is_active %}href="{% url 'property_detail' property.slug %}"{% else %}href="{% url 'manager_property_detail' property.slug %}"{% endif %}>
+                                <div class="d-flex align-items-center" >
+                                    <img src="{{property.property_image_cover.url}}" class="img-fluid" alt="{{property.property_name}}" >
+                                    <h6 style="text-wrap: pretty; margin: 0; width: 100%;"> -{{property.property_name}}{% if property.is_active %}..↗{% endif %}</h6>
+                                </div>
+                            </a>
+                        </td>
+                        
+                        
+                        <td>
+                            <div class="d-flex flex-wrap">
+                                <form action="{% url 'mark_property_status' property.slug %}" method="post" class="mb-0 status-form w-100">
+                                    {% csrf_token %}
+                                    <div class="input-group input-group-sm w-100">
+                                    <select name="status" class="form-control status-select">
+                                        <option value="">-- Select --</option>
+                                        <option value="sold" {% if property.is_sold %}selected{% endif %}>Sold</option>
+                                        <option value="leased" {% if property.is_leased %}selected{% endif %}>Fully Leased</option>
+                                        <option value="rented" {% if property.is_rented %}selected{% endif %}>Fully Rented</option>
+                                        <option value="invested" {% if property.is_invested %}selected{% endif %}>Fully Invested</option>
+                                    </select>
+                                    <span class="input-group-append input-group-text">
+                                        <button type="button" class="btn btn-sm status-update-btn">Change</button>
+                                    </span>
+                                    </div>
+                                </form>
+                            </div>
+                        </td>
+
+                        <td class="d-flex align-items-center flex-column gap-1">
+                            {% if property.is_active %}
+                            <span class="label btn-success">
+                                Approved
+                            </span>
+                            {% else %}
+                            <span class="label btn-danger">
+                                Pending Approval
+                            </span>
+                            {% endif %}
+                            {% if property.is_featured %}
+                            <span class="label btn-success">
+                                Featured
+                            </span>
+                            {% else %}
+                            <span class="label btn-danger">
+                                Not Featured
+                            </span>
+                            {% endif %}
+                        </td>
+
+                        
+                        
+                        <td>
+                            <div class="d-flex align-items-center flex-column gap-2">
+                                
+                        
+                                <!-- Update Button -->
+                                <a href="{% url 'update_listing' property.slug %}" class="btn btn-sm update-btn" data-url="{% url 'update_listing' property.slug %}"style="background: purple; color: #fff;">
+                                    Update
+                                </a>
+                        
+                                <!-- Delete Button -->
+                                <form id="delete-form-{{ property.slug }}" action="{% url 'delete_listing' property.slug %}" method="post" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="button" class="btn btn-sm btn-danger delete-btn" data-slug="{{ property.slug }}">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                        
+                    </tr>
+                    {% endfor %}
+                    <br/>
+                </tbody>
+            </table>
+        </div>
+        <br/>
+        {% else %}
+        <div>
+            <h4>You have no Properties to Show</h4>
+            <br/>
+            <br/>
+            <a href="{% url 'add_listing' %}">
+                <span><span class="label" style="background:green;">Add Property</span></span>
+            </a>
+        </div>
+        {% endif %}
+        {% if owned_properties %}
+
+        <span class="show-result">Showing <span>{{owned_properties_count}}</span> Properties You Own.</span>
+        {% endif %}
+    </div>
+</div>
+
+<div class="col-xl-12 col-md-12">
+    <div class="common-card property-overview">
+        {% if owner_favorite_properties %}
+        <div class="common-header">
+            <!--<div class="next-btn text-end">-->
+            <!--    <a href="{% url "download_property_data" %}" class="btn btn-gradient color-2 next1 btn-pill">Download <i class="fas fa-arrow-down ms-2"></i></a>-->
+            <!--</div>-->
+            <div>
+                <h2>My Favourites Properties List</h2>
+                <a>
+                    <span><span class="label" style="background:blue;">Showing all ({{owner_favorites_count}})</span></span>
+                </a>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-bordernone">
+                <thead>
+                    <tr>
+                        <th>Property</th>
+                        <th>Details</th>
+                        <th>Owner/Agent</th>
+                        <th>Contact</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for property in owner_favorite_properties %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'property_detail' property.slug %}">
+                                <div class="d-flex">
+                                    <img src="{{property.property_image_cover.url}}" class="img-fluid" alt="{{property.property_name}}">
+                                    <h6>{{property.property_name}}..↗</h6>
+                                </div>
+                            </a>
+                        </td>
+                        
+                        <td>
+                            <div class="d-flex">
+                                {{property.property_type}}
+                            </div>
+                            <div class="d-flex">
+                                <h6>{{property.property_currency|upper }}.{{property.property_price|compact_number}}</h6>
+                            </div>
+                        </td>
+                        <td>
+                            
+                            <div class="d-flex">
+                                {% if property.owner.profile_picture %}
+                                <img src="{{property.owner.profile_picture.url}}" class="img-fluid" alt="{{property.property_name}}">
+                                {% else %}
+                                    <img src="{% static 'assets/images/profile_default.png' %}" class="img-fluid" alt="{{ blog.title }}">
+                                {% endif %}
+                                <div class="d-flex">
+                                    <h6>{{property.owner.user.first_name}} {{property.owner.user.last_name}}</h6>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <a href="tel:{{ property.owner.phone }}"
+                                data-phone="{{ property.owner.phone }}"
+                                class="btn btn-sm showPhone"
+                                style="background: green; color: #fff;">
+                                Call
+                            </a>
+                            <a href="mailto:{{ property.owner.user.email }}"
+                                data-email="{{ property.owner.user.email }}"
+                                class="btn btn-sm showEmail"
+                                style="background: blue; color: #fff;">
+                                Email
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    
+                </tbody>
+            </table>
+        </div>
+        <br/>
+        {% else %}
+        <div>
+            <h4>You have no Favourite Properties to Show</h4>
+            
+        </div>
+        {% endif %}
+        {% if owner_favorite_properties %}
+
+        <span class="show-result">Showing All <span>{{owner_favorites_count}}</span> of your Favourite Properties.</span>
+        {% endif %}
+    </div>
+</div>
+
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Delete confirmation
+        document.querySelectorAll('.delete-btn').forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.preventDefault();
+                Swal.fire({
+                    title: 'Are you sure?',
+                    text: "Do you really want to delete this property?",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: 'Yes, delete it!'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        document.getElementById('delete-form-' + button.getAttribute('data-slug')).submit();
+                    }
+                });
+            });
+        });
+
+        // Update confirmation
+        document.querySelectorAll('.update-btn').forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.preventDefault();  // Prevent default link click
+
+                Swal.fire({
+                    title: 'Are you sure?',
+                    text: "Do you want to update this property listing?",
+                    icon: 'info',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Yes, update it!'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        window.location.href = button.getAttribute('data-url');
+                    }
+                });
+            });
+        });
+
+        // Activation confirmation
+        document.querySelectorAll('.activation-btn').forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.preventDefault();
+                let form = button.closest('.activation-form');
+                let action = button.innerText.trim();
+                Swal.fire({
+                    title: `Are you sure you want to ${action.toLowerCase()} this property?`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: action === 'Deactivate' ? '#d33' : '#28a745',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: `Yes, ${action.toLowerCase()} it!`
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        form.submit();
+                    }
+                });
+            });
+        });
+
+        // Featured confirmation
+        document.querySelectorAll('.featured-btn').forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.preventDefault();
+                let form = button.closest('.featured-form');
+                let action = button.innerText.trim();
+                Swal.fire({
+                    title: `Are you sure you want to ${action.toLowerCase()} this property?`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: action.includes('Remove') ? '#d33' : '#28a745',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: `Yes, ${action.toLowerCase()}!`
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        form.submit();
+                    }
+                });
+            });
+        });
+
+        // Status update confirmation
+        document.querySelectorAll('.status-update-btn').forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.preventDefault();
+                let form = button.closest('.status-form');
+                let selectedStatus = form.querySelector('.status-select').value;
+                if (selectedStatus) {
+                    Swal.fire({
+                        title: `Are you sure you want to update the status to "${selectedStatus}"?`,
+                        icon: 'info',
+                        showCancelButton: true,
+                        confirmButtonColor: '#3085d6',
+                        cancelButtonColor: '#d33',
+                        confirmButtonText: 'Yes, update it!'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            form.submit();
+                        }
+                    });
+                } else {
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Please select a status before updating.',
+                        icon: 'error',
+                        confirmButtonColor: '#d33'
+                    });
+                }
+            });
+        });
+    });
+</script>
+    

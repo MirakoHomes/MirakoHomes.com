@@ -1,0 +1,72 @@
+
+{% extends "frontend/base-admin.html" %}
+{% load static %} 
+{% block content %}
+   <section class="error-section small-section">
+    <div class="container">
+        <div class="row">
+            <div class="col text-center not-found">
+                {% if payment_success %}
+                    <div class="success-icon">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <h2>Payment Successful!</h2>
+                    {% if property_slug %}
+                        <a href="{% url 'property_detail' slug=property_slug %}" class="btn btn-gradient color-4">
+                            <i class="fas fa-eye"></i> View Property Details
+                        </a>
+                    {% endif %}
+                {% else %}
+                    <div class="error-icon">
+                        <i class="fas fa-times"></i>
+                    </div>
+                    <h2>Payment Failed</h2>
+                    {% if property_slug %}
+                        <a href="{% url 'property_detail' slug=property_slug %}" class="btn btn-gradient color-4">
+                            <i class="fas fa-arrow-left"></i> Back to Property
+                        </a>
+                    {% endif %}
+                {% endif %}
+                
+                <p class="font-roboto">{{ message }}</p>
+                
+                
+                <div class="btns">
+                    {% if payment_success %}
+                        <a href="/" class="btn btn-gradient color-4">Back to Home</a>
+                    {% else %}
+                        <a href="{% url 'property_detail' slug=property_slug %}" class="btn btn-gradient color-4">Try Again</a>
+                        <a href="/" class="btn btn-gradient color-4" style="margin-left: 10px;">Back to Home</a>
+                    {% endif %}
+                </div>
+                
+                <h2 class="mt-4">Transaction Details</h2>
+                <ul class="list-group">
+                    <li class="list-group-item">
+                        <strong>Order Tracking ID:</strong> {{ order_tracking_id|default:"N/A" }}
+                    </li>
+                    <li class="list-group-item">
+                        <strong>Order Merchant Reference:</strong> {{ order_merchant_reference|default:"N/A" }}
+                    </li>
+                    
+                </ul>
+                
+                <img src="https://themes.pixelstrap.com/sheltos/assets/images/inner-pages/1.svg" class="img-fluid mt-4" alt="" style="height:40%; max-width: 500px;">
+                
+                <!-- Contact Information -->
+                <div class="mt-5">
+                    <p class="font-roboto">Need help? Contact us:</p>
+                    <p class="font-roboto">
+                        <i class="fas fa-phone" style="margin-right: 5px; color: #667eea;"></i>
+                        <strong>{{ webdata.phone_number }}</strong> | 
+                        <i class="fas fa-envelope" style="margin-left: 15px; margin-right: 5px; color: #667eea;"></i>
+                        <strong>{{ webdata.email }}</strong>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+{% endblock  %}

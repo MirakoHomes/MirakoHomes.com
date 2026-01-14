@@ -1,0 +1,176 @@
+{% extends "frontend/base.html" %}
+{% load static custom_filters session_tags %}
+{% block title %}Mirako Homes | About Us{% endblock title %}
+{% block content %}
+
+
+<section class="banner-section new-property pricing-property">
+    <div class="container">
+        <div class="row ratio_landscape feature-section">
+            <div class="col">
+                <div class="title-2">
+                    <h2>ABOUT US</h2>
+                    <p>Mirako Homes.</p>
+                </div>
+                <div class="feature-wrap">
+                    <div class="row">
+                        <div class="col-xl-12 col-lg-12">
+                            <div class="feature-content">
+                                <div class="details">
+                                    <div class="title-2">
+                                        <h2>Karibu Nyumbani - Miliki Kesho Yako.</h2>
+                                        <h3>Miliki Kesho Yako na Uwekezaji wa Akili.</h3>
+                                    </div>
+                                    <p class="font-roboto" style="display: block; -webkit-line-clamp: unset; -webkit-box-orient: unset; text-overflow: initial; overflow: visible; white-space: normal; margin-top: 16px; line-height: 1.5; width: 100%;  margin-bottom: -2px;">
+                                        Owning property shouldn’t be a privilege reserved for the few. At Mirako Homes, you get more than just a place to live—you secure your financial future. Whether you're stepping into homeownership, seeking a low-risk real estate investment, or eager to turn your knowledge into income, you’re in the right place.
+                                    </p>
+                                    <br/>
+                                    <br/>
+                                    <h3><strong><span>The Challenge</span> : Locked-Out Opportunities</strong></h3>
+                                    <p class="font-roboto" style="display: block; -webkit-line-clamp: unset; -webkit-box-orient: unset; text-overflow: initial; overflow: visible; white-space: normal; margin-top: 16px; line-height: 1.5; width: 100%;  margin-bottom: -2px;">
+                                        For too long, real estate has been complex, expensive, and out of reach for everyday Kenyans. High capital requirements, opaque transactions, and limited opportunities kept property ownership in the hands of a few.
+                                    </p>
+                                    <br/>
+                                    <br/>
+                                    <h3><strong><span>The Solution</span> : Your Key to Real Estate Success</strong></h3>
+                                    <p class="font-roboto" style="display: block; -webkit-line-clamp: unset; -webkit-box-orient: unset; text-overflow: initial; overflow: visible; white-space: normal; margin-top: 16px; line-height: 1.5; width: 100%;  margin-bottom: -2px;">
+                                        Mirako Homes was built to break these barriers. Here, you don’t need millions to start investing—just KSh 10,000. You don’t need insider connections to navigate the market—just the right platform. Whether you’re looking for a home, a smart investment, or an opportunity to earn through real estate content, you’ll find it all under one roof. Plus, a portion of every transaction funds education and affordable housing projects.
+                                        Join The Fun
+                                    </p>
+                                    <br/>
+                                    <br/>
+                                    <h3><strong>Miliki Kesho Yako – <span>A Future You Can Trust</span></strong></h3>
+                                    <p class="font-roboto" style="display: block; -webkit-line-clamp: unset; -webkit-box-orient: unset; text-overflow: initial; overflow: visible; white-space: normal; margin-top: 16px; line-height: 1.5; width: 80%;  margin-bottom: -2px;">
+                                        Mirako Homes is committed to making real estate simple, transparent, and accessible so you can build wealth, secure your future, and create a lasting impact. We believe in:
+                                    </p>
+                                    <br/>
+                                    <br/>
+                                    <ul>
+                                        <li>
+                                            <h3>✔
+                                            <span style="font-style: italic;">Transparency</span>  – Clear, honest, and straightforward services.
+                                        </li>
+                                        <li>
+                                            <h3>✔
+                                            <span style="font-style: italic;">Innovation </span> – Smart, tech-driven solutions to simplify your investment journey.
+                                            </h3>
+                                        </li>
+                                        <li>
+                                            <h3>✔
+                                            <span style="font-style: italic;">Growth </span> – Helping you build sustainable financial success.
+                                            </h3>
+                                        </li>
+                                        <li>
+                                            <h3>✔
+                                            <span style="font-style: italic;">Community Impact </span> – Investing in education and housing to uplift lives.
+                                            </h3>
+                                            </li>
+                                    </ol>
+                                    <br/>
+                                    <br/>
+                                <h3 style="font-style: italic;">What’s Holding You Back?</h3>
+                                    </div>
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+            
+        </div>
+        <br/>
+        <br/>
+        
+    </div>
+</section>
+
+<section class="ratio2_1">
+    <div class="container">
+        <div class="title-1">
+            <span class="label label-gradient color-1">Our Blogs</span>
+            <h2>Read our recent Blogs.</h2>
+            <hr>
+        </div>
+        <div class="row">
+            <div class="col-xl-12 col-lg-12">
+                <div class="blog-grid row">
+                    {% if blogs %}
+                        {% for blog in blogs %}
+                        <div class="col-md-6">
+                                <a href="{% url 'blog_detail' slug=blog.slug %}">
+                                <div class="blog-wrap wow fadeInUp">
+                                    <div class="blog-image">
+                                        <div>
+                                            <img src="{{ blog.cover_image.url }}" class="bg-img img-fluid" alt="{{ blog.title }}" style="height: 336px; width: 168px;" loading="lazy" decoding="async">
+                                        </div>
+                                        <div class="blog-label">
+                                            <div>
+                                                <h3>{{ blog.created_at|date:"d" }}</h3>
+                                                <span>{{ blog.created_at|date:"M" }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="blog-details">
+                                        <div class="blog-title">
+                                            <ul class="post-detail">
+                                                <li><i class="fa fa-eye me-2"></i>{{ blog.views_count }} views </li>
+                                                <li> <i class="fa fa-comments me-2"></i><span id="comment-count"> {{ blog.comments.count }}</span> Comments. </li>
+                                            </ul>
+                                        </div>
+                                        <h3><a href="{% url 'blog_detail' slug=blog.slug %}">{{ blog.title }}</a>
+                                        
+                                        </h3>
+                                        <p class="font-roboto">{{ blog.details|striptags|truncatewords:20|safe }}</p>
+                                        <span><i data-feather="user"></i> {{ blog.owner.user.first_name }} {{ blog.owner.user.last_name }}</span>
+                                        <br/>
+                                        <a href="{% url 'blog_detail' slug=blog.slug %}">read more</a>
+                                    </div>
+                                </div>
+                            </a>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                    <h3>No Blogs Available Today!</h3>
+                    {% endif %}
+
+                </div>
+                <nav class="theme-pagination">
+                    <ul class="pagination">
+                      {% if blogs.has_previous %}
+                        <li class="page-item">
+                          <a class="page-link pagination-link" href="{% url 'blogs' %}?page={{ blogs.previous_page_number }}" aria-label="Previous">
+                            <span aria-hidden="true">«..Back</span>
+                            <span class="sr-only">Previous</span>
+                          </a>
+                        </li>
+                      {% endif %}
+                  
+                      {% for i in blogs.paginator.page_range %}
+                        {% if blogs.number == i %}
+                          <li class="page-item active">
+                            <a class="page-link" href="javascript:void(0)">{{ i }}</a>
+                          </li>
+                        {% else %}
+                          <li class="page-item">
+                            <a class="page-link pagination-link" href="{% url 'blogs' %}?page={{ i }}">{{ i }}</a>
+                          </li>
+                        {% endif %}
+                      {% endfor %}
+                  
+                      {% if blogs.has_next %}
+                        <li class="page-item">
+                          <a class="page-link pagination-link" href="{% url 'blogs' %}?page={{ blogs.next_page_number }}" aria-label="Next">
+                            <span aria-hidden="true">More..»</span>
+                            <span class="sr-only">Next</span>
+                          </a>
+                        </li>
+                      {% endif %}
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock  %}

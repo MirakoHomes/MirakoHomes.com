@@ -1,0 +1,60 @@
+{% extends "frontend/base.html" %}
+{% load static %} 
+{% block content %}
+<!--our new offer section start -->
+<section class="offer-section banner-section banner-4 slick-between ">
+    <div class="container" id="offer-slider">
+        <div class="row">
+            <div class="col">
+                <div class="title-1 text-white">
+                    <span class="label label-gradient color-6">Buy, Sell & Invest</span>
+                    <h2>Buy, Sell & Invest with us Today!</h2>
+                    <hr>
+                    <div>
+                        <div class="offer-wrapper" style="margin-left: 12%; margin-right: 12%;">
+                            <div class="media">
+                                <div class="offer-icon">
+                                    <img src="{% static 'assets/images/others/icon-1.png' %}" alt="">
+                                </div>
+                                <div class="media-body">
+                                    <h3>Looking for the new home to Buy/rent/invest?</h3>
+                                    <p>10 new offers every day. 350 offers on site, trusted
+                                        by a community of thousands of users.</p>
+                                </div>
+                            </div>
+                            <br/>
+                            <br/>
+                            <div style="display: flex; justify-content: center;">
+                                <a href="{% url "auth_signup_s" %}" class="btn btn-gradient btn-pill color-1">Sign Up to Find a Property</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <br/>
+                <br/>
+                <div>
+                    <div class="offer-wrapper" style="margin-left: 12%; margin-right: 12%;">
+                        <div class="media">
+                            <div class="offer-icon">
+                                <img src="{% static 'assets/images/others/icon-2.png' %}" alt="">
+                            </div>
+                            <div class="media-body">
+                                <h3>Are you renting or selling a property?</h3>
+                                <p>350+ buyers waiting, trusted by thousands. 10 new offers daily. Sell fast and easy today!</p>
+                            </div>
+                        </div>
+                        <br/>
+                        <br/>
+                        <div style="display: flex; justify-content: center;">
+                            <a href="{% url "auth_signup_o" %}" class="btn btn-gradient btn-pill color-1">Sign Up to List a Property</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+</section>
+<!--our new offer section end -->
+{% endblock  %}

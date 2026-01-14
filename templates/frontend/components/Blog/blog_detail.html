@@ -1,0 +1,797 @@
+{% extends "frontend/base.html" %}
+{% load static %} 
+{% load custom_filters %}
+{% block title %}{{ blog.meta_title|default:blog.title }} | Mirako Homes{% endblock title %}
+
+{% block description %}{{ blog.meta_description|default:blog.details|striptags|truncatewords:60|safe }}{% endblock description %}
+{% block head_extra %}
+    {% if blog.meta_keywords %}
+    <meta name="keywords" content="{{ blog.meta_keywords }}" />
+    {% endif %}
+    <!-- Open Graph Meta Tags -->
+    <meta property="og:title" content="{{ blog.meta_title|default:blog.title }}" />
+    <meta property="og:description" content="{{ blog.meta_description|default:blog.details|striptags|truncatewords:60 }}" />
+    <meta property="og:image" content="{{ cover_image_absolute_url }}" />
+    <meta property="og:url" content="{{ request.build_absolute_uri }}" />
+    <meta property="og:type" content="article" />
+
+    <!-- Twitter Card Meta Tags -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="{{ blog.meta_title|default:blog.title }}" />
+    <meta name="twitter:description" content="{{ blog.meta_description|default:blog.details|striptags|truncatewords:60 }}" />
+    <meta name="twitter:image" content="{{ cover_image_absolute_url }}" />
+{% endblock head_extra %}
+
+{% block content %}
+<style>
+    .comments-container {
+        max-height: 400px; /* Adjust height as needed */
+        overflow-y: auto;
+        padding: 10px;
+        border: 1px transparent;
+        border-radius: 5px;
+      }
+</style>
+<style>
+    
+</style>
+<section class="without-top property-main small-section" style="padding-bottom: 0;">
+    <div class="single-property-section">
+        <div class="container">
+            <div class="single-title">
+                <div class="left-single">
+                    <div class="d-flex">
+                        <h2 class="mb-0">{{ blog.title|truncatewords:7 }}</h2>
+                    </div>
+                    <p class="mt-1">By: {{ blog.owner.user.first_name }} {{ blog.owner.user.last_name }}</p>
+                    <ul>
+                        
+                        <li>
+                            <div>
+                                <i class="fa fa-eye me-2"></i>
+                                <span>{{ blog.views_count }} views</span>
+                            </div>
+                        </li>
+                        
+                        <li>
+                            <div>
+                                <i class="fa fa-comments me-2"></i>
+                                <span>{{ blog.comments.count }} Comments</span>
+                            </div>
+                        </li>
+                        
+                    </ul>
+                    <div class="share-buttons">
+                        <div class="d-inline-block">
+                            <a href="javascript:void(0)" class="btn btn-gradient btn-pill color-2" onclick="toggleShare()">
+                                <i class="far fa-share-square"></i> Share
+                            </a>
+                            
+                            <div class="share-hover" id="share-container" style="display: none;">
+                                <ul>
+                                    <li>
+                                        <a href="#" class="icon-facebook" id="share-facebook" target="_blank">
+                                            <i data-feather="facebook"></i>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="#" class="icon-twitter" id="share-twitter" target="_blank">
+                                            <i data-feather="twitter"></i>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="#" class="icon-whatsapp" id="share-whatsapp" target="_blank">
+                                            <i data-feather="message-circle"></i>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="javascript:void(0)" class="icon-link" onclick="copyLink()">
+                                            <i data-feather="link"></i>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="right-single">
+                    <div class="visual-rating">
+                        {% for i in "12345" %}
+                            {% if average_rating >= forloop.counter %}
+                                <i class="fas fa-star text-warning"></i>
+                            {% elif average_rating >= forloop.counter|add:'-0.5' %}
+                                <i class="fas fa-star-half-alt text-warning"></i>
+                            {% else %}
+                                <i class="far fa-star"></i>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    <h2 class="price">{{ blog.created_at|date:"F j, Y" }}</h2>
+                    <h4 class="price">Average Rating: {{ average_rating }} / 5</h4>
+                    <h4 class="price">(Rated By: {{ rating_count }} {{ rating_count|pluralize:"rater,raters" }})</h4>
+                    {% if user_profile.is_manager %}
+                    <h4 class="price">(Reported By: {{ blog.report_count }} {{ blog.report_count|pluralize:"User,Users" }})</h4>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<section class="ratio_40">
+    <div class="container">
+        <div class="row">
+            <div class="col-xl-9 col-lg-8">
+                <div class="blog-single-detail theme-card">
+                    <h3>{{ blog.title }}</h3>
+                    <br/>
+                    <div class="property-image">
+                        <div class="property-slider">
+                            
+                            <div class="single-gallery">
+                                <div class="gallery-for">
+                                    {% for image in blog.gallery_images.all %}
+                                    <div>
+                                        <div class="bg-size">
+                                            <img src="{{ image.image.url }}" class="bg-img" alt="">
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                <div class="gallery-nav">
+                                    {% for image in blog.gallery_images.all %}
+                                    <div>
+                                        <img src="{{ image.image.url }}" class="img-fluid" alt="" style="height:53px; width:71px;">
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="blog-title">
+                        <ul class="post-detail">
+                            <li>{{ blog.created_at|date:"F j, Y" }}</li>
+                            <li>Posted By : {{ blog.owner.user.first_name }} {{ blog.owner.user.last_name }}</li>
+                            <li><i class="fa fa-eye me-2"></i>{{ blog.views_count }} views</li>
+                            <li><i class="fa fa-comments me-2"></i><span id="comment-count">{{ blog.comments.count }}</span> Comments</li>
+                        </ul>
+                        
+                    </div>
+                    <div class="details-property">
+                        <div class="row">
+                            <p>{{ blog.details|safe }}</p>
+                        </div>
+                    </div>
+                    
+
+                    <div class="comment-section">
+                        <h4>Comments:</h4>
+                        <div id="comments-container" class="comments-container">
+                            <div id="comments-list">
+                                {% for comment in comments %}
+                                <div class="comment-box" id="comment-{{ comment.id }}">
+                                    <div class="media">
+                                        {% if comment.user.profile_picture %}
+                                        <img src="{{ comment.user.profile_picture.url }}" class="img-fluid" alt="{{ comment.user.user.first_name }}">
+                                        {% else %}
+                                        <img src="{% static 'assets/images/profile_default.png' %}" class="img-fluid" alt="{{ comment.user.user.first_name }}">
+                                        {% endif %}
+                                        <div class="media-body">
+                                            <div class="comment-title">
+                                                <div class="comment-user">
+                                                    <i class="fa fa-user"></i>
+                                                    <h6>{{ comment.user.user.first_name }}</h6>
+                                                </div>
+                                                <div class="comment-date">
+                                                    <i class="fas fa-clock"></i>
+                                                    <h6>{{ comment.created_at|date:"M j, Y" }}</h6>
+                                                </div>
+                                                <!-- Delete Icon -->
+                                                <div class="comment-date">
+                                                    {% if user_profile and user_profile == comment.user %}
+                                                    <i class="fas fa-trash delete-comment" data-comment-id="{{ comment.id }}" title="Delete Comment"></i>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                            
+                                                <p>{{ comment.comment }}</p>
+                                            
+                                        </div>
+                                    </div>
+                                </div>
+                                <br/>
+                                {% empty %}
+                                
+                                {% endfor %}
+                                
+                            </div>
+                            {% if comments.has_next %}
+                                <button id="load-more-comments" class="btn btn-gradient color-2 btn-flat" data-next-page="{{ comments.next_page_number }}">
+                                    Load More
+                                </button>
+                            {% endif %}
+
+                        </div>
+                    </div>
+                    {% if user.is_authenticated %}
+                    <div class="leave-comment comment-section">
+                        <h4>Leave a Comment</h4>
+                        <form id="comment-form" class="review-form">
+                            {% csrf_token %}
+                            <div class="row gx-3">
+                                <div class="form-group col-md-12">
+                                    <textarea name="comment" id="comment-text" class="form-control" placeholder="Leave a Comment"></textarea>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <button type="button" id="submit-comment" class="btn btn-gradient color-2 btn-flat">Post Comment</button>
+                            </div>
+                        </form>
+                    </div>
+                    {% else %}
+                    <p>Please <a href="{% url 'auth_signin' %}">login</a> to leave a comment.</p>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-xl-3 col-lg-4">
+                <div class="left-sidebar sticky-cls single-sidebar">
+                    <div class="filter-cards">
+                        <div class="advance-card">
+                            <h6>Blog By:</h6>
+                            <div class="category-property">
+                                <div class="agent-info">
+                                    <a href="{% url 'blog_writer_detail' blog.owner.slug %}" >
+                                        <div class="media">
+                                                {% if blog.owner.profile_picture %}
+                                                <img src="{{ blog.owner.profile_picture.url }}" class="img-50" alt="">
+                                                {% else %}
+                                                <img src="{% static 'assets/images/profile_default.png' %}" class="img-50" alt="">
+                                                {% endif %}
+                                                <div class="media-body ms-2">
+                                                    <h6>{{ blog.owner.user.first_name }} {{ blog.owner.user.last_name }}</h6>
+                                                    <span class="label label-success">✔ Verified</span>
+                                                </div>
+                                        </div>
+                                    </a>
+                                </div>
+                                <ul>
+                                    <li>
+                                        <i data-feather="calendar" class="me-2"></i>{{ blog.owner.created_at|date:"F j, Y" }}
+                                    </li>
+                                    <li>
+                                        <a href="{% url 'blog_writer_detail' blog.owner.slug %}" >
+                                        <span  class="btn btn-gradient color-2 btn-block btn-pill"><i data-feather="user" class="me-2"></i> View Profile</span>
+                                        </a>
+                                    </li>
+                                    
+                                </ul>
+                                
+                            </div>
+                        </div>
+                        {% if blog.is_active %}
+                        <div class="advance-card">
+                            {% if user.is_authenticated%}
+                                <h6>Rate {{ blog.owner.user.first_name }} {{ blog.owner.user.last_name }}</h6>
+                                <div class="category-property" id="rating-section">
+                                    {% if user_profile %}
+                                                {% if user_has_rated %}
+                                                <p>Your rating: {{ user_rating }} <br/> 
+                                                    {% for i in "12345" %}
+                                                        {% if average_rating >= forloop.counter %}
+                                                            <i class="fas fa-star text-warning"></i>
+                                                        {% elif average_rating >= forloop.counter|add:"-0.5" %}
+                                                            <i class="fas fa-star-half-alt text-warning"></i>
+                                                        {% else %}
+                                                            <i class="far fa-star"></i>
+                                                        {% endif %}
+                                                    {% endfor %}
+                                                </p>
+                                            {% else %}
+                                            <form id="rating-form" method="post" action="{% url 'rate_user' user_id=blog.owner.id %}">
+                                                {% csrf_token %}
+                                                <div class="rating" aria-label="Rate this user">
+                                                    <i class="fas fa-star" data-value="1" tabindex="0" aria-label="1 star"></i>
+                                                    <i class="fas fa-star" data-value="2" tabindex="0" aria-label="2 stars"></i>
+                                                    <i class="fas fa-star" data-value="3" tabindex="0" aria-label="3 stars"></i>
+                                                    <i class="fas fa-star" data-value="4" tabindex="0" aria-label="4 stars"></i>
+                                                    <i class="fas fa-star" data-value="5" tabindex="0" aria-label="5 stars"></i>
+                                                </div>
+                                                <input type="hidden" name="score" id="rating-score" value="5">
+                                                <br/>
+                                                <button type="submit" class="btn btn-gradient color-2 btn-block btn-pill">
+                                                    Rate
+                                                </button>
+                                            </form>
+                                        {% endif %}
+                                    {% endif %}
+                                </div>
+                                <br/>
+                                <br/>
+                            {% else %}
+                            <h6>Rate {{ blog.owner.user.first_name }} {{ blog.owner.user.last_name }}</h6>
+                            <div class="category-property" id="rating-section">
+                                <form id="rating-form-login">
+                                    <div class="rating" aria-label="Rate this user">
+                                        <i class="fas fa-star" data-value="1" tabindex="0" aria-label="1 star"></i>
+                                        <i class="fas fa-star" data-value="2" tabindex="0" aria-label="2 stars"></i>
+                                        <i class="fas fa-star" data-value="3" tabindex="0" aria-label="3 stars"></i>
+                                        <i class="fas fa-star" data-value="4" tabindex="0" aria-label="4 stars"></i>
+                                        <i class="fas fa-star" data-value="5" tabindex="0" aria-label="5 stars"></i>
+                                    </div>
+                                    <input type="hidden" name="score" id="rating-score" value="5">
+                                    <br/>
+                                    <button type="button" id="login-rate-button" class="btn btn-gradient color-2 btn-block btn-pill">
+                                        Rate
+                                    </button>
+                                </form>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <br/>
+                            <br/>
+                            {% if user_profile %}
+                            <h6>Report this Blog </h6>
+                            <div class="category-property" id="report-section">
+                                    {% if user_has_reported %}
+                                        <p>You reported this blog on {{ report_date }}.</p>
+                                    {% else %}
+                                        <form id="report-form" method="post" action="{% url 'report_blog' blog.slug %}">
+                                            {% csrf_token %}
+                                            <div class="form-group">
+                                                <textarea name="reason" placeholder="Message" class="form-control" rows="3" required></textarea>
+                                            </div>
+                                            <button type="submit" class="btn btn-gradient color-2 btn-block btn-pill">
+                                                Report
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                            </div>
+                            {% else %}
+                            <h6>Report this Blog </h6>
+                            <div class="category-property" id="report-section">
+                                
+                                    <form id="report-login-form">
+                                        
+                                        <div class="form-group">
+                                            <textarea name="reason" placeholder="Message" class="form-control" rows="3" required></textarea>
+                                        </div>
+                                        <button type="button" id="login-report-button" class="btn btn-gradient color-2 btn-block btn-pill">
+                                            Report
+                                        </button>
+                                    </form>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var rateButton = document.getElementById("login-report-button");
+
+        rateButton.addEventListener("click", function(event) {
+            event.preventDefault(); 
+
+            Swal.fire({
+                title: "Report Now!",
+                text: "To report this blog- '{{ blog.title|truncatewords:5 }}', kindly login below.",
+                icon: "info",
+                confirmButtonText: 'Log In',
+                
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = "{% url 'auth_signin' %}";
+                }
+            });
+        });
+    });
+</script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var rateButton = document.getElementById("login-rate-button");
+
+        rateButton.addEventListener("click", function(event) {
+            event.preventDefault(); 
+
+            Swal.fire({
+                title: "Rate Now!",
+                text: "To rate {{ blog.owner.user.first_name }}, kindly login below.",
+                icon: "info",
+                confirmButtonText: 'Log In',
+                
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = "{% url 'auth_signin' %}";
+                }
+            });
+        });
+    });
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Function to get CSRF token from cookies
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        const csrftoken = getCookie('csrftoken');
+
+        // Handle Star Rating Selection and Hover Effects
+        const stars = document.querySelectorAll('#rating-section .rating .fas.fa-star');
+        const scoreInput = document.getElementById('rating-score');
+
+        stars.forEach(function(star, index) {
+            // Hover Effects
+            star.addEventListener('mouseover', function() {
+                highlightStars(index + 1);
+            });
+
+            star.addEventListener('mouseout', function() {
+                resetStars();
+            });
+
+            // Click Event to Select Rating
+            star.addEventListener('click', function() {
+                const rating = this.getAttribute('data-value');
+                scoreInput.value = rating;
+                highlightStars(rating);
+            });
+
+            // Keyboard Accessibility: Allow rating via Enter or Space keys
+            star.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    const rating = this.getAttribute('data-value');
+                    scoreInput.value = rating;
+                    highlightStars(rating);
+                    // Optionally, submit the form automatically on key press
+                    // ratingForm.dispatchEvent(new Event('submit'));
+                }
+            });
+        });
+
+        // Function to highlight stars up to the given rating
+        function highlightStars(rating) {
+            stars.forEach(function(star, index) {
+                if (index < rating) {
+                    star.classList.add('text-warning');
+                } else {
+                    star.classList.remove('text-warning');
+                }
+            });
+        }
+
+        // Function to reset stars based on the current score input value
+        function resetStars() {
+            const currentRating = scoreInput.value;
+            highlightStars(currentRating);
+        }
+
+        // Initialize stars based on the current score input
+        resetStars();
+
+        // Handle Rating Form Submission via AJAX
+        const ratingForm = document.getElementById('rating-form');
+        if (ratingForm) {
+            ratingForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const formData = new FormData(ratingForm);
+
+                fetch(ratingForm.action, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrftoken,
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                    body: formData,
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Success',
+                            text: data.message,
+                        }).then(() => {
+                            // Update the rating section to display the user's rating
+                            const ratingSection = document.getElementById('rating-section');
+                            let starsHtml = '';
+                            for (let i = 0; i < data.score; i++) {
+                                starsHtml += '<i class="fas fa-star text-warning"></i>';
+                            }
+                            for (let i = data.score; i < 5; i++) {
+                                starsHtml += '<i class="fas fa-star"></i>';
+                            }
+
+                            ratingSection.innerHTML = `<p>Your rating: ${data.score} ${starsHtml}</p>`;
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: data.message,
+                        });
+                    }
+                })
+                .catch(error => {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: 'An unexpected error occurred.',
+                    });
+                    console.error('Error:', error);
+                });
+            });
+        }
+
+        // Handle Report Form Submission via AJAX
+        const reportForm = document.getElementById('report-form');
+        if (reportForm) {
+            reportForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const formData = new FormData(reportForm);
+
+                fetch(reportForm.action, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrftoken,
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                    body: formData,
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Success',
+                            text: data.message,
+                        }).then(() => {
+                            // Update the report section to show the report status
+                            const reportSection = document.getElementById('report-section');
+                            reportSection.innerHTML = `<p>You have reported this blog on ${data.report_date}.</p>`;
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: data.message,
+                        });
+                    }
+                })
+                .catch(error => {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: 'An unexpected error occurred.',
+                    });
+                    console.error('Error:', error);
+                });
+            });
+        }
+    });
+</script>
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const pageUrl = window.location.href;
+        const pageTitle = document.title;
+    
+        // Set social share links
+        document.getElementById("share-facebook").href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}`;
+        document.getElementById("share-twitter").href = `https://twitter.com/intent/tweet?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(pageTitle)}`;
+        document.getElementById("share-whatsapp").href = `https://api.whatsapp.com/send?text=${encodeURIComponent(pageTitle + " " + pageUrl)}`;
+    });
+    
+    // Function to toggle share buttons
+    function toggleShare() {
+        const shareContainer = document.getElementById("share-container");
+        shareContainer.style.display = shareContainer.style.display === "none" ? "block" : "none";
+    }
+    
+    // Function to copy link to clipboard
+    function copyLink() {
+        navigator.clipboard.writeText(window.location.href).then(() => {
+            alert("Link copied to clipboard!");
+        }).catch(err => {
+            console.error("Failed to copy link: ", err);
+        });
+    }
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        document.addEventListener('click', async function (event) {
+            if (event.target.classList.contains('delete-comment')) {
+                const commentId = event.target.getAttribute('data-comment-id');
+                const csrfToken = document.querySelector('input[name="csrfmiddlewaretoken"]').value;
+        
+                Swal.fire({
+                    title: 'Are you sure?',
+                    text: 'This action cannot be undone!',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes, delete it!',
+                    cancelButtonText: 'Cancel',
+                }).then(async (result) => {
+                    if (result.isConfirmed) {
+                        try {
+                            const response = await fetch(`/comment/${commentId}/delete/`, {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'X-CSRFToken': csrfToken,
+                                },
+                            });
+        
+                            const data = await response.json();
+                            console.log('Response data:', data); // Debugging log
+        
+                            if (data.success) {
+                                // Attempt to find and remove the comment element
+                                const commentElement = document.getElementById(`comment-${commentId}`);
+                                console.log('Comment Element:', commentElement); // Debugging log
+        
+                                if (commentElement) {
+                                    commentElement.remove();
+                                } else {
+                                    console.error(`Element with id comment-${commentId} not found.`);
+                                }
+        
+                                Swal.fire('Deleted!', data.message, 'success');
+                            } else {
+                                Swal.fire('Error', data.message, 'error');
+                            }
+                        } catch (error) {
+                            Swal.fire('Error', 'Something went wrong!', 'error');
+                            console.error('Error:', error);
+                        }
+                    }
+                });
+            }
+        });
+        
+        
+        // Handle submit-comment button
+        document.getElementById('submit-comment').addEventListener('click', async function () {
+            const commentText = document.getElementById('comment-text').value;
+            const csrfToken = document.querySelector('input[name="csrfmiddlewaretoken"]').value;
+            const slug = '{{ blog.slug }}';
+            const defImage = '{% static 'assets/images/profile_default.png' %}';
+        
+            if (!commentText.trim()) {
+                Swal.fire('Error', 'Comment cannot be empty!', 'error');
+                return;
+            }
+        
+            Swal.fire({
+                title: 'Submit Comment?',
+                text: commentText,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Submit',
+                cancelButtonText: 'Cancel',
+            }).then(async (result) => {
+                if (result.isConfirmed) {
+                    try {
+                        const response = await fetch(`/blog/${slug}/add-comment/`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/x-www-form-urlencoded',
+                                'X-CSRFToken': csrfToken,
+                            },
+                            body: `comment=${encodeURIComponent(commentText)}`,
+                        });
+        
+                        const data = await response.json();
+                        console.log('Response data:', data);
+        
+                        if (response.ok) {
+                            // Add the new comment to the comment list
+                            const commentsList = document.getElementById('comments-list');
+                            const deleteButton = data.is_owner
+                                ? `<i class="fas fa-trash delete-comment" data-comment-id="${data.comment_id}" title="Delete Comment"></i>`
+                                : '';
+                            const newComment = `
+                                <div class="comment-box" id="comment-${data.comment_id}">
+                                    <div class="media">
+                                        <img src="${data.profile_picture || defImage}" class="img-fluid" alt="${data.username}">
+                                        <div class="media-body">
+                                            <div class="comment-title">
+                                                <div class="comment-user">
+                                                    <i class="fa fa-user"></i>
+                                                    <h6>${data.username}</h6>
+                                                </div>
+                                                <div class="comment-date">
+                                                    <i class="fas fa-clock"></i>
+                                                    <h6>${data.created_at}</h6>
+                                                </div>
+                                                <div class="comment-date">
+                                                    ${deleteButton} 
+                                                </div>
+                                            </div>
+                                            <div class="comment-detail">
+                                                <p>${data.comment}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>`;
+                            commentsList.insertAdjacentHTML('afterbegin', newComment);
+        
+                            // Update the comment count
+                            const commentCount = document.getElementById('comment-count');
+                            if (commentCount) {
+                                commentCount.textContent = data.comment_count;
+                            }
+        
+                            // Clear the input field
+                            document.getElementById('comment-text').value = '';
+                            Swal.fire('Success', 'Your comment has been posted!', 'success');
+                        } else {
+                            Swal.fire('Error', data.error || 'Failed to add comment.', 'error');
+                        }
+                    } catch (error) {
+                        Swal.fire('Error', 'Something went wrong!', 'error');
+                        console.error('Error:', error);
+                    }
+                }
+            });
+        });
+        
+    
+        // Handle Load More Comments button
+        const loadMoreButton = document.getElementById('load-more-comments');
+        if (loadMoreButton) {
+            loadMoreButton.addEventListener('click', function () {
+                const nextPage = loadMoreButton.getAttribute('data-next-page');
+                const slug = "{{ blog.slug }}"; // Assuming the blog slug is available
+                const url = `/blog/detail/${slug}/?page=${nextPage}`;
+                fetch(url, {
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                })
+                    .then((response) => {
+                        if (!response.ok) {
+                            throw new Error('Failed to load more comments.');
+                        }
+                        return response.json();
+                    })
+                    .then((data) => {
+                        // Append new comments to the existing list
+                        const commentsList = document.getElementById('comments-list');
+                        commentsList.insertAdjacentHTML('beforeend', data.comments_html);
+            
+                        // Update the "Load More" button or remove it if no more pages
+                        if (data.has_next) {
+                            loadMoreButton.setAttribute('data-next-page', data.next_page_number);
+                        } else {
+                            loadMoreButton.remove();
+                        }
+                    })
+                    .catch((error) => {
+                        console.error('Error loading comments:', error);
+                    });
+            });
+        }
+    });
+    
+
+</script>
+{% endblock  %}

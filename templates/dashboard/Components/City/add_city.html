@@ -1,0 +1,94 @@
+{% extends "frontend/base.html" %}
+{% load static %} 
+{% block content %}
+
+    <!-- user dashboard section start -->
+    <section class="user-dashboard small-section">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-3">
+                        {% include "dashboard/Components/sidenav.html" %}
+                    </div>
+                    <div class="col-lg-9">
+                        <div class="dashboard-content">
+                            <div class="create-tab" id="create-property">
+                                <div class="property-wizard common-card">
+                                    <div class="common-header">
+                                        <h5>Add County</h5>
+                                    </div>
+                                    <div class="create-property-form">
+                                        <div class="form-inputs">
+                                            <h6>Add County</h6>
+                                            <form id="addCityForm" method="POST" action="{% url 'add_city' %}" enctype="multipart/form-data" class="row gx-2 gx-sm-3">
+                                                {% csrf_token %}
+                                                <div class="form-group col-sm-12">
+                                                    <label for="name">County Name</label>
+                                                    <input type="text" name="name" id="name" class="form-control" placeholder="Enter City Name" required>
+                                                </div>
+                                                
+                                                <div class="text-end col-sm-12">
+                                                    <button type="button" id="submitBtn" class="btn btn-gradient color-2 btn-pill">Add</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    </section>
+    <!-- user dashboard section end -->
+    
+
+    <script>
+        
+        // Handle form submission when the submit button is clicked.
+        document.getElementById('submitBtn').addEventListener('click', () => {
+            const form = document.getElementById('addCityForm');
+            
+            // Perform basic validation on all required inputs.
+            const inputs = form.querySelectorAll('input, textarea, select');
+            let isValid = true;
+            inputs.forEach((input) => {
+                input.classList.remove('border-red-500');
+                if (input.type === 'file') {
+                    if (input.hasAttribute('required') && input.files.length === 0) {
+                        input.classList.add('border-red-500');
+                        isValid = false;
+                    }
+                } else if (input.hasAttribute('required') && !input.value.trim()) {
+                    input.classList.add('border-red-500');
+                    isValid = false;
+                }
+            });
+
+            if (!isValid) {
+                Swal.fire({
+                    title: 'Missing Fields',
+                    text: 'Please fill in all required fields highlighted in red.',
+                    icon: 'warning',
+                    confirmButtonText: 'Okay',
+                });
+                return;
+            }
+
+            // Confirmation dialog before submitting the form.
+            Swal.fire({
+                title: 'Are you sure?',
+                text: 'Do you want to add this City/Town?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, add it!',
+                cancelButtonText: 'Cancel',
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
+    </script>
+    
+    
+    {% endblock  %}
