@@ -577,7 +577,7 @@ def pay_for_property_access(request, slug):
     if not request.user.is_authenticated:
         if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
             return JsonResponse({'success': False, 'message': 'Authentication required.'}, status=401)
-        return redirect('login')
+        return redirect('auth_signin')
     
     property_instance = get_object_or_404(Property, slug=slug, is_active=True)
     
@@ -622,7 +622,7 @@ def pay_for_property_access(request, slug):
         
         # Generate unique payment reference
         payment_id = uuid.uuid4().hex
-        amount = Decimal('300.00') 
+        amount = settings.PROPERTY_ACCESS_PRICE 
         
         # Create or get existing payment record
         payment, created = PropertyAccessPayment.objects.get_or_create(
@@ -2202,7 +2202,11 @@ def dashboard(request):
 
     return render(request, 'dashboard/dashboard.html', context)
 
+@user_authenticated
 def dashboard_all_blogs(request):
+    if not user_is_manager(request.user):
+        messages.error(request, "You are not authorized to view this page.")
+        return redirect("Dashboard")
     
     webdata = WebData.objects.first()
     
@@ -2222,7 +2226,12 @@ def dashboard_all_blogs(request):
     
     return render(request, 'dashboard/Components/User/dashboard/admin/all_blogs.html', context)
 
+@user_authenticated
 def dashboard_all_properties(request):
+    if not user_is_manager(request.user):
+        messages.error(request, "You are not authorized to view this page.")
+        return redirect("Dashboard")
+    
     webdata = WebData.objects.first()
     
     # The user profile is needed in all cases.
@@ -2315,7 +2324,11 @@ def dashboard_all_properties(request):
     
     return render(request, 'dashboard/Components/User/dashboard/admin/all_properties.html', context)
 
+@user_authenticated
 def dashboard_all_users(request):
+    if not user_is_manager(request.user):
+        messages.error(request, "You are not authorized to view this page.")
+        return redirect("Dashboard")
     
     webdata = WebData.objects.first()
     
@@ -2793,8 +2806,15 @@ def add_listings(request):
             parking_type = request.POST.get("parking_type")
             
             property_image_cover = request.FILES.get("property_image_cover")
-            gallery_images = request.FILES.getlist("gallery_images")
+            gallery_images = request.FILES.getlist("gallery_images")[:10]
             gallery_videos = request.FILES.getlist("gallery_videos")
+
+            # Server-side video size validation (100 MB per file)
+            VIDEO_SIZE_LIMIT = 250 * 1024 * 1024  # 250 MB
+            for video in gallery_videos:
+                if video.size > VIDEO_SIZE_LIMIT:
+                    messages.error(request, f"Video '{video.name}' exceeds the 250 MB limit. Please upload a smaller file.")
+                    return redirect("Dashboard")
 
             # Validate required fields
             if not all([property_name, property_type, property_status, property_currency, property_price, 
@@ -3047,9 +3067,19 @@ def update_listing(request, slug):
                     except PropertyVideo.DoesNotExist:
                         continue
                     
-            gallery_images = request.FILES.getlist("gallery_images")
-            gallery_videos = request.FILES.getlist("gallery_videos")           
-            
+            current_gallery_count = property_instance.property_gallery.count()
+            allowed_new = 10 - current_gallery_count
+            gallery_images = request.FILES.getlist("gallery_images")[:max(0, allowed_new)]
+            gallery_videos = request.FILES.getlist("gallery_videos")
+
+            # Server-side video size validation (100 MB per file)
+            VIDEO_SIZE_LIMIT = 250 * 1024 * 1024  # 250 MB
+            for video in gallery_videos:
+                if video.size > VIDEO_SIZE_LIMIT:
+                    messages.error(request, f"Video '{video.name}' exceeds the 250 MB limit. Please upload a smaller file.")
+
+                    return redirect("update_listing", slug=slug)
+
             # Validate that the required fields are provided
             required_fields = [
                 property_name, property_type, property_status, property_currency,
@@ -4804,7 +4834,7 @@ def property_list(request):
         qs = qs.filter(property_type=type_mapping.get(property_type, property_type.lower()))
     
     page_number = request.GET.get('page', 1)
-    paginator = Paginator(qs, 10)
+    paginator = Paginator(qs.order_by('-created_at'), 10)
     properties_page = paginator.get_page(page_number)
     
     context = {
@@ -5038,7 +5068,7 @@ def property_ai_search(request):
     
     # Paginate results
     page_number = request.GET.get('page', 1)
-    paginator = Paginator(qs, 10)
+    paginator = Paginator(qs.order_by('-created_at'), 10)
     properties_page = paginator.get_page(page_number)
     
     # Build additional context
@@ -5137,7 +5167,7 @@ def property_search(request):
     
     # Paginate the filtered results.
     page_number = request.GET.get('page', 1)
-    paginator = Paginator(qs, 10)
+    paginator = Paginator(qs.order_by('-created_at'), 10)
     properties_page = paginator.get_page(page_number)
     
     # Build additional context.
@@ -5175,8 +5205,13 @@ def property_search(request):
     
     return render(request, 'frontend/components/Property/property_list.html', context)
 
-@require_POST
 def save_property(request, property_id):
+    if request.method != 'POST' and not request.headers.get('x-requested-with') == 'XMLHttpRequest':
+        # If not POST and not AJAX, redirect back to property detail or list
+        property_obj = get_object_or_404(Property, id=property_id)
+        messages.info(request, "Property favorite status can only be toggled via the heart icon.")
+        return redirect('property_detail', slug=property_obj.slug)
+    
     if request.user.is_authenticated:
         try:
             property_obj = get_object_or_404(Property, id=property_id)
@@ -5521,8 +5556,8 @@ def contact(request):
             messages.error(
                 request, 
                 f"You have reached the daily message limit. "
-                f"Please call us at {webdata.phone if webdata else 'our office'} or "
-                f"email us directly at {webdata.support_email if webdata else 'support@mirakohomes.com'}. "
+                f"Please call us at {webdata.phone_inquiries if webdata else 'our office'} or "
+                f"email us directly at {webdata.email_support if webdata else 'support@mirakohomes.com'}. "
                 f"You can also try again tomorrow."
             )
             return redirect('contact')
@@ -5541,8 +5576,8 @@ def contact(request):
             messages.warning(
                 request, 
                 f"You are sending messages too quickly. Please wait a few minutes and try again, "
-                f"or call us at {webdata.phone if webdata else 'our office'} or "
-                f"email us directly at {webdata.support_email if webdata else 'support@mirakohomes.com'}."
+                f"or call us at {webdata.phone_inquiries if webdata else 'our office'} or "
+                f"email us directly at {webdata.email_support if webdata else 'support@mirakohomes.com'}."
             )
             return redirect('contact')
         
@@ -5613,28 +5648,6 @@ def contact(request):
             # Add newsletter subscription if not exists
             if not NewsletterSubscription.objects.filter(email=email).exists():
                 NewsletterSubscription.objects.create(email=email)
-
-            # Prepare context with senders data for the senders email
-            sender_context = {
-                'webdata': webdata,
-                'Senders_Name': full_name,
-                'Senders_Email': email,  
-                'Senders_Phone': phone_number,  
-                'Senders_Message': message_text,
-                'latest_privacy_policy': latest_privacy_policy,
-                'latest_terms_and_conditions': latest_terms_and_conditions,
-                'Senders_Message_date': contact.created_at.strftime('%Y-%m-%d')
-            }
-
-            # Send thank you email to sender
-            sender_email_subject = 'Thank You for reaching out to us!'
-            sender_email_body = render_to_string('frontend/components/Emails/thank_you_contact_form_to_senders.html', sender_context)
-            send_html_email(
-                to_email=email,
-                subject=sender_email_subject,
-                html_content=sender_email_body,
-                from_email=settings.DEFAULT_FROM_EMAIL
-            )
 
             # Prepare context for admin email
             admin_context = {
@@ -5716,4 +5729,46 @@ def sender_email(request):
     'latest_terms_and_conditions': latest_terms_and_conditions,
     }
     return render(request, 'frontend/components/Emails/thank_you_contact_form_to_senders.html',context)
+
+
+def robots_txt(request):
+    """Serve robots.txt from the root directory."""
+    try:
+        with open(os.path.join(settings.BASE_DIR, 'robots.txt'), 'r') as f:
+            content = f.read()
+        return HttpResponse(content, content_type="text/plain")
+    except FileNotFoundError:
+        return HttpResponse("User-agent: *\nDisallow:", content_type="text/plain")
+
+
+def sitemap_xml(request):
+    """Serve sitemap.xml from the root directory."""
+    try:
+        with open(os.path.join(settings.BASE_DIR, 'sitemap.xml'), 'r') as f:
+            content = f.read()
+        return HttpResponse(content, content_type="application/xml")
+    except FileNotFoundError:
+        return HttpResponse(status=404)
+
+
+def favicon(request):
+    """Serve favicon.ico if it exists in the static directory."""
+    # Try to find favicon in static files or from WebData
+    webdata = WebData.objects.first()
+    if webdata and webdata.favicon:
+        return redirect(webdata.favicon.url)
+    
+    # Fallback to static/favicon.ico
+    return redirect(settings.STATIC_URL + 'assets/images/favicon.ico')
+
+
+def asset_links(request):
+    """Serve .well-known/assetlinks.json for Android App Links."""
+    file_path = os.path.join(settings.BASE_DIR, '.well-known', 'assetlinks.json')
+    if os.path.exists(file_path):
+        with open(file_path, 'r') as f:
+            return HttpResponse(f.read(), content_type="application/json")
+    
+    # Return empty list if not found
+    return JsonResponse([], safe=False)
 

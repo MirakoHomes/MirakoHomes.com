@@ -1,1 +1,1 @@
-web: python manage.py migrate --fake-initial && python manage.py migrate --noinput && python manage.py collectstatic --noinput && python manage.py compress --force && gunicorn website.wsgi:application --bind 0.0.0.0:8100 --workers 4 --timeout 120
+web: python manage.py migrate && python manage.py collectstatic --noinput && python manage.py compress --force && gunicorn --bind 0.0.0.0:8115 --timeout 600 --workers 2 website.wsgi:application

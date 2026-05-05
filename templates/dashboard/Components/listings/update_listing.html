@@ -470,7 +470,7 @@
                                     <div class="form-group col-sm-12">
                                         <label for="gallery_images">Gallery Images <span style="color:green;">*Optional</span></label>
                                         <div id="dropzone" class="custom-dropzone">
-                                            <p style="color:blue;">Drag & drop images here or click to upload. (Recommended 3)</p>
+                                            <p style="color:blue;">Drag & drop images here or click to upload. (Upto 10 images)</p>
                                             <input type="file" id="gallery_images" name="gallery_images" accept="image/*" multiple hidden />
                                         </div>
                                         <!-- Display existing gallery images with removal checkboxes -->
@@ -575,9 +575,10 @@
             alert("Please upload no more than " + allowedToAdd + " videos.");
         }
         fileArray.slice(0, allowedToAdd).forEach(file => {
-            // Check size limit of 100MB
-            if(file.size > 100 * 1024 * 1024) {
-                alert("Video file size must not exceed 50 MB");
+            // Check size limit of 250MB
+            if(file.size > 250 * 1024 * 1024) {
+                alert("Video file size must not exceed 250 MB");
+
                 return;
             }
             const reader = new FileReader();
@@ -642,7 +643,7 @@
         const fileArray = Array.from(files).filter(file => file.type.startsWith('image/'));
         // Get current count
         let currentImageCount = preview.querySelectorAll('.img-wrapper').length;
-        const allowedToAdd = 3 - currentImageCount;
+        const allowedToAdd = 10 - currentImageCount;
         if(fileArray.length > allowedToAdd) {
             alert("Please upload no more than " + allowedToAdd + " images.");
         }

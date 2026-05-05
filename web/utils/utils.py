@@ -147,8 +147,10 @@ def send_expiration_email(user):
         email = resend.Emails.send(params)
         return email
     except Exception as e:
-        # Log the error or handle it appropriately
-        print(f"Failed to send expiration email to {user.email}: {str(e)}")
+        error_msg = str(e)
+        print(f"Failed to send expiration email to {user.email}: {error_msg}")
+        if "quota" in error_msg.lower():
+            return None
         raise
 
 
@@ -263,8 +265,10 @@ def notify_support(user, action, entity_type, entity_name, support_email=None):
         email = resend.Emails.send(params)
         return email
     except Exception as e:
-        print(f"Failed to send support notification: {str(e)}")
-        # You might want to log this or handle it differently
+        error_msg = str(e)
+        print(f"Failed to send support notification: {error_msg}")
+        if "quota" in error_msg.lower():
+            return None
         raise
 
 class CustomStorage(FileSystemStorage):
@@ -285,6 +289,8 @@ def log_activity(user=None, action='', details='', ip_address=None, user_agent=N
     activity.save()
 
 def user_is_manager(user):
+    if not user.is_authenticated:
+        return False
     try:
         user_profile = UserProfile.objects.get(user=user)
         return user_profile.is_manager
@@ -292,6 +298,8 @@ def user_is_manager(user):
         return False
     
 def user_is_manager_or_writer(user):
+    if not user.is_authenticated:
+        return False
     try:
         user_profile = UserProfile.objects.get(user=user)
         return user_profile.is_manager or user_profile.is_writer
@@ -299,6 +307,8 @@ def user_is_manager_or_writer(user):
         return False
     
 def user_is_manager_or_is_property_owner(user):
+    if not user.is_authenticated:
+        return False
     try:
         user_profile = UserProfile.objects.get(user=user)
         return user_profile.is_manager or user_profile.is_property_owner
@@ -401,7 +411,11 @@ def send_resend_email(to_email, subject, html_content, from_email=None):
         email = resend.Emails.send(params)
         return email
     except Exception as e:
-        print(f"Failed to send email: {str(e)}")
+        error_msg = str(e)
+        print(f"Failed to send email to {to_email}: {error_msg}")
+        if "quota" in error_msg.lower():
+            # If it's a quota error, don't re-raise, just log it.
+            return None
         raise
     
 def send_html_email(to_email, subject, html_content, from_email=None):
@@ -428,5 +442,8 @@ def send_html_email(to_email, subject, html_content, from_email=None):
         email = resend.Emails.send(params)
         return email
     except Exception as e:
-        print(f"Failed to send email to {to_email}: {str(e)}")
+        error_msg = str(e)
+        print(f"Failed to send email to {to_email}: {error_msg}")
+        if "quota" in error_msg.lower():
+            return None
         raise

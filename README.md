@@ -1,2 +1,2 @@
-# MirakoHomes.com
-MirakoHomes.com
+# mirakohomes.com
+mirakohomes.com

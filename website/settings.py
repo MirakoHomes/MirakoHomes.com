@@ -43,7 +43,11 @@ CSRF_TRUSTED_ORIGINS = [origin.strip()for origin in os.getenv("DJANGO_CSRF_TRUST
 
 
 INSTALLED_APPS = [
-    'django.contrib.admin',
+    "unfold",
+    "unfold.contrib.filters",
+    "unfold.contrib.forms",
+    "unfold.contrib.inlines",
+    "django.contrib.admin",
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
@@ -170,6 +174,9 @@ AUTH_PASSWORD_VALIDATORS = [
 ROOT_URLCONF = 'website.urls'
 WSGI_APPLICATION = 'website.wsgi.application'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+LOGIN_URL = 'auth_signin'
+LOGIN_REDIRECT_URL = 'Dashboard'
+
 
 
 
@@ -205,6 +212,8 @@ STATICFILES_FINDERS = [
 ]
 
 DATA_UPLOAD_MAX_NUMBER_FIELDS = 10000
+DATA_UPLOAD_MAX_MEMORY_SIZE = 367001600  # 350MB (supports up to 3×100MB videos + overhead)
+FILE_UPLOAD_MAX_MEMORY_SIZE = 10485760   # 10MB (large files are spooled to disk)
 
 COMPRESS_ENABLED = True
 COMPRESS_OFFLINE = True
@@ -244,7 +253,7 @@ PESAPAL_BOOKING_CALLBACK_URL= os.getenv('PESAPAL_BOOKING_CALLBACK_URL')
 PESAPAL_BOOKING_CANCEL_URL= os.getenv('PESAPAL_BOOKING_CANCEL_URL')
 #new
 PESAPAL_PROPERTY_ACCESS_CALLBACK_URL= os.getenv('PESAPAL_PROPERTY_ACCESS_CALLBACK_URL')
-PESAPAL_PROPERTY_ACCESS_IPN_URL = os.getenv('PESAPAL_PROPERTY_ACCESS_CALLBACK_URL')
+PESAPAL_PROPERTY_ACCESS_IPN_URL = os.getenv('PESAPAL_PROPERTY_ACCESS_IPN_URL')
 
 
 def _to_decimal(val: str | float | int | None, fallback: str) -> Decimal:
@@ -261,17 +270,27 @@ BOOKING_PRICE_BY_TYPE = {
     "full_tour":      _to_decimal(os.getenv("BOOKING_FULL_TOUR", "2000.00"), "2000.00"),
 }
 
+PROPERTY_ACCESS_PRICE = _to_decimal(os.getenv("PROPERTY_ACCESS_PRICE", "300.00"), "300.00")
+
 BOOKING_OFFICE_WHATSAPP_NUMBER=os.getenv('BOOKING_OFFICE_WHATSAPP_NUMBER')
 # Resend Email Service Configuration
 DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL')
 RESEND_API_KEY = os.getenv('RESEND_API_KEY')
 SUPPORT_EMAIL = os.getenv('SUPPORT_EMAIL')
 
-# Celery Configuration
-CELERY_BROKER_URL = os.getenv('CELERY_BROKER_URL', 'redis://localhost:6379/0')
-CELERY_RESULT_BACKEND = os.getenv('CELERY_RESULT_BACKEND', 'redis://localhost:6379/0')
-CELERY_ACCEPT_CONTENT = ['json']
-CELERY_TASK_SERIALIZER = 'json'
-CELERY_RESULT_SERIALIZER = 'json'
-CELERY_TIMEZONE = TIME_ZONE
 
+
+
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Unfold Admin Configuration
+# ──────────────────────────────────────────────────────────────────────────────
+UNFOLD = {
+    "SITE_TITLE": "Mirako Homes Admin",
+    "SITE_HEADER": "Mirako Homes Admin",
+    "INDEX_TITLE": "Mirako Homes Admin",
+    "SITE_SYMBOL": "home",  # Font Awesome icon name
+    "SHOW_HISTORY": True, # show history button in model admin
+    "SHOW_VIEW_ON_SITE": True, # show view on site button in model admin
+}

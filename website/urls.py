@@ -5,6 +5,10 @@ from django.conf.urls.static import static
 from django.views.static import serve
 from django.urls import re_path
 
+admin.site.site_header = "Mirako Homes Admin"
+admin.site.site_title = "Mirako Homes Admin"
+admin.site.index_title = "Mirako Homes Admin"
+
 urlpatterns = [
     # path('admin/', admin.site.urls),
     path('HQ/', admin.site.urls),

@@ -118,4 +118,10 @@ urlpatterns = [
     
     path('search/', property_search, name='property_search'),
     path('ai-search/', views.property_ai_search, name='property_ai_search'),
+    
+    # Static SEO and System Files
+    path('robots.txt', views.robots_txt, name='robots_txt'),
+    path('sitemap.xml', views.sitemap_xml, name='sitemap_xml'),
+    path('favicon.ico', views.favicon, name='favicon'),
+    path('.well-known/assetlinks.json', views.asset_links, name='asset_links'),
 ]

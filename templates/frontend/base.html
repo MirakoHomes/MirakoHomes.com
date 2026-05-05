@@ -281,7 +281,7 @@
                                         </a>
                                         <div class="media-body">
                                             <h6><a href="{% url 'blog_detail' slug=blog.slug %}">{{ blog.title }}</a></h6>
-                                            <p class="font-roboto mb-0"><a href="blog-detail-right-sidebar.html">{{ blog.details|striptags|truncatewords:7|safe }}</a></p>
+                                            <p class="font-roboto mb-0"><a href="{% url 'blog_detail' slug=blog.slug %}">{{ blog.details|striptags|truncatewords:7|safe }}</a></p>
                                         </div>
                                     </div>
                                     {% endfor %}
@@ -479,7 +479,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-dashed color-2 btn-pill" data-bs-dismiss="modal">no</button>
-                <button type="button" onclick="document.location='{% url "auth_logout" %}'" class="btn btn-gradient color-2 btn-pill">yes</button>
+                <a href="{% url 'auth_logout' %}" class="btn btn-gradient color-2 btn-pill">yes</a>
             </div>
         </div>
     </div>
@@ -502,7 +502,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-dashed color-2 btn-pill" data-bs-dismiss="modal">no</button>
-                <button type="button" onclick="document.location='{% url "auth_logout" %}'" class="btn btn-gradient color-2 btn-pill">yes</button>
+                <a href="{% url 'auth_logout' %}" class="btn btn-gradient color-2 btn-pill">yes</a>
             </div>
         </div>
     </div>
@@ -799,13 +799,13 @@
                 return new bootstrap.Tooltip(tooltipTriggerEl)
             });
 
-            // Handle Save Property Click
-            $('.save-property').click(function(event) {
+            // Handle Save Property Click (Using event delegation)
+            $(document).on('click', '.save-property', function(event) {
                 event.preventDefault();
 
                 const $button = $(this);
                 const propertyId = $button.data('property-id');
-                const url = $button.attr('href');
+                const url = $button.attr('href') || $button.data('href');
 
                 // Disable the button to prevent multiple clicks
                 $button.prop('disabled', true);
@@ -1000,49 +1000,33 @@
 
     <!-- log out modal end -->
     {% if messages %}
+    <div id="django-messages" style="display: none;">
+        {% for message in messages %}
+        <span class="django-message" data-level="{{ message.tags }}" data-content="{{ message }}"></span>
+        {% endfor %}
+    </div>
     <script>
-            const messages = [];
-            {% for message in messages %}
-                messages.push({
-                    level: "{{ message.tags }}",
-                    content: "{{ message }}",
-                });
-            {% endfor %}
-
-            messages.forEach(msg => {
-                displayMessage(msg.level, msg.content);
-            });
+        (function() {
+            const messageElements = document.querySelectorAll('.django-message');
 
             function displayMessage(level, content) {
-                // Using SweetAlert2 for user-friendly alerts (optional)
                 if (level === 'error') {
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Error',
-                        text: content,
-                    });
+                    Swal.fire({ icon: 'error', title: 'Error', text: content });
                 } else if (level === 'success') {
-                    Swal.fire({
-                        icon: 'success',
-                        title: 'Success',
-                        text: content,
-                    });
+                    Swal.fire({ icon: 'success', title: 'Success', text: content });
                 } else if (level === 'info') {
-                    Swal.fire({
-                        icon: 'info',
-                        title: 'Info',
-                        text: content,
-                    });
+                    Swal.fire({ icon: 'info', title: 'Info', text: content });
                 } else if (level === 'warning') {
-                    Swal.fire({
-                        icon: 'warning',
-                        title: 'Warning',
-                        text: content,
-                    });
+                    Swal.fire({ icon: 'warning', title: 'Warning', text: content });
                 } else {
-                    alert(content); // Fallback for plain alerts
+                    alert(content);
                 }
             }
+
+            messageElements.forEach(function(el) {
+                displayMessage(el.getAttribute('data-level'), el.getAttribute('data-content'));
+            });
+        })();
     </script>
     {% endif %}
 
